@@ -4,5 +4,8 @@ window.CONFIG = {
   PAYPAL_URL: "",
   // ID de editor de AdSense (p. ej. ca-pub-1234567890123456) y ID del bloque de anuncio
   ADSENSE_CLIENT: "",
-  ADSENSE_SLOT: ""
+  ADSENSE_SLOT: "",
+  // Infolinks: tu PID y WSID (los da Infolinks al registrar el sitio; WSID suele ser 0)
+  INFOLINKS_PID: "",
+  INFOLINKS_WSID: "0"
 };
