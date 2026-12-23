@@ -1,8 +1,7 @@
 # Corredera de Convocatorias
-Agregador estático de convocatorias (empleo, empleo público, oposiciones, ayudas, becas, subvenciones) de los últimos 31 días.
+Agregador de convocatorias (empleo, empleo público, oposiciones, ayudas, becas, subvenciones) de los últimos 31 días.
 
-- `scripts/feeds.json`: lista de feeds RSS (añade los que quieras).
-- `scripts/fetch-feeds.mjs`: descarga, normaliza y escribe `public/data/convocatorias.json` (sin dependencias, Node 20).
-- `.github/workflows/actualizar.yml`: cada 3 h actualiza datos y despliega en Cloudflare Pages.
-- `public/config.js`: URL del botón PayPal (1 €) y datos de Infolinks.
-- Secretos de GitHub necesarios para desplegar: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; variable `CF_PAGES_PROJECT`.
+- `public/`: web estática (Cloudflare Pages, proyecto `corredera-convocatorias`, dominio convocatorias.xyz).
+- `public/config.js`: URL de datos, enlace del botón PayPal (1 €) y PID/WSID de Infolinks.
+- `worker/worker.js`: Worker de Cloudflare `corredera-feeds` (cron cada 3 h). Descarga los feeds, guarda el JSON en KV y lo sirve con CORS. La lista de feeds vive en KV (clave `feeds`); `scripts/feeds.json` es su copia.
+- `scripts/fetch-feeds.mjs`: versión local para pruebas (`node scripts/fetch-feeds.mjs`).

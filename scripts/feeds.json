@@ -1,20 +1,105 @@
 [
-  {"id":"boe","name":"BOE - Sumario diario","url":"https://www.boe.es/rss/boe.php","cat":"auto","oficial":true},
-  {"id":"gn-oposiciones","name":"Noticias: oposiciones","url":"https://news.google.com/rss/search?q=oposiciones+convocatoria+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"oposiciones"},
-  {"id":"gn-oposiciones-plazas","name":"Noticias: plazas oposiciones","url":"https://news.google.com/rss/search?q=convocatoria+plazas+oposiciones+BOE+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"oposiciones"},
-  {"id":"gn-empleo-publico","name":"Noticias: empleo público","url":"https://news.google.com/rss/search?q=%22empleo+p%C3%BAblico%22+convocatoria+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"empleo-publico"},
-  {"id":"gn-bolsa-empleo","name":"Noticias: bolsas de empleo públicas","url":"https://news.google.com/rss/search?q=bolsa+de+empleo+ayuntamiento+OR+diputaci%C3%B3n+OR+junta+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"empleo-publico"},
-  {"id":"gn-empleo","name":"Noticias: ofertas de empleo","url":"https://news.google.com/rss/search?q=ofertas+de+empleo+Espa%C3%B1a+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"empleo"},
-  {"id":"gn-empleo-sepe","name":"Noticias: SEPE y empleo","url":"https://news.google.com/rss/search?q=SEPE+empleo+convocatoria+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"empleo"},
-  {"id":"gn-ayudas","name":"Noticias: ayudas","url":"https://news.google.com/rss/search?q=ayudas+convocatoria+plazo+solicitud+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"ayudas"},
-  {"id":"gn-ayudas-autonomos","name":"Noticias: ayudas autónomos y empresas","url":"https://news.google.com/rss/search?q=ayudas+aut%C3%B3nomos+pymes+convocatoria+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"ayudas"},
-  {"id":"gn-ayudas-vivienda","name":"Noticias: ayudas vivienda y alquiler","url":"https://news.google.com/rss/search?q=ayudas+alquiler+vivienda+convocatoria+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"ayudas"},
-  {"id":"gn-becas","name":"Noticias: becas","url":"https://news.google.com/rss/search?q=becas+convocatoria+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"becas"},
-  {"id":"gn-becas-estudios","name":"Noticias: becas de estudios","url":"https://news.google.com/rss/search?q=becas+estudios+universidad+plazo+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"becas"},
-  {"id":"gn-becas-int","name":"Noticias: becas internacionales (Erasmus, Fundación)","url":"https://news.google.com/rss/search?q=becas+Erasmus+OR+Fulbright+OR+%22Fundaci%C3%B3n%22+convocatoria+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"becas"},
-  {"id":"gn-subvenciones","name":"Noticias: subvenciones","url":"https://news.google.com/rss/search?q=subvenciones+convocatoria+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"subvenciones"},
-  {"id":"gn-subv-ue","name":"Noticias: subvenciones y fondos europeos","url":"https://news.google.com/rss/search?q=subvenciones+fondos+europeos+NextGeneration+convocatoria+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"subvenciones"},
-  {"id":"gn-subv-rural","name":"Noticias: subvenciones agricultura y rural","url":"https://news.google.com/rss/search?q=subvenciones+agricultura+rural+convocatoria+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"subvenciones"},
-  {"id":"gn-policia","name":"Noticias: oposiciones Policía y Guardia Civil","url":"https://news.google.com/rss/search?q=oposiciones+Polic%C3%ADa+Nacional+OR+%22Guardia+Civil%22+OR+%22Polic%C3%ADa+Local%22+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"oposiciones"},
-  {"id":"gn-docentes","name":"Noticias: oposiciones docentes y sanidad","url":"https://news.google.com/rss/search?q=oposiciones+docentes+OR+enfermer%C3%ADa+OR+SAS+OR+Osakidetza+when:30d&hl=es&gl=ES&ceid=ES:es","cat":"oposiciones"}
+ {
+  "id": "boe",
+  "name": "BOE - Sumario diario",
+  "url": "https://www.boe.es/rss/boe.php",
+  "cat": "auto",
+  "oficial": true
+ },
+ {
+  "id": "bn-oposiciones",
+  "name": "Noticias: oposiciones",
+  "url": "https://www.bing.com/news/search?q=oposiciones%20convocatoria%20plazas&format=rss&setlang=es-ES&cc=ES",
+  "cat": "oposiciones"
+ },
+ {
+  "id": "bn-policia",
+  "name": "Noticias: oposiciones Policía y Guardia Civil",
+  "url": "https://www.bing.com/news/search?q=oposiciones%20Polic%C3%ADa%20Nacional%20Guardia%20Civil%20convocatoria&format=rss&setlang=es-ES&cc=ES",
+  "cat": "oposiciones"
+ },
+ {
+  "id": "bn-docentes",
+  "name": "Noticias: oposiciones docentes y sanidad",
+  "url": "https://www.bing.com/news/search?q=oposiciones%20docentes%20enfermer%C3%ADa%20SAS%20convocatoria&format=rss&setlang=es-ES&cc=ES",
+  "cat": "oposiciones"
+ },
+ {
+  "id": "bn-empleo-publico",
+  "name": "Noticias: empleo público",
+  "url": "https://www.bing.com/news/search?q=empleo%20p%C3%BAblico%20convocatoria%20plazas&format=rss&setlang=es-ES&cc=ES",
+  "cat": "empleo-publico"
+ },
+ {
+  "id": "bn-bolsa",
+  "name": "Noticias: bolsas de empleo públicas",
+  "url": "https://www.bing.com/news/search?q=bolsa%20de%20empleo%20ayuntamiento%20convocatoria&format=rss&setlang=es-ES&cc=ES",
+  "cat": "empleo-publico"
+ },
+ {
+  "id": "bn-empleo",
+  "name": "Noticias: ofertas de empleo",
+  "url": "https://www.bing.com/news/search?q=ofertas%20de%20empleo%20Espa%C3%B1a&format=rss&setlang=es-ES&cc=ES",
+  "cat": "empleo"
+ },
+ {
+  "id": "bn-sepe",
+  "name": "Noticias: SEPE y empleo",
+  "url": "https://www.bing.com/news/search?q=SEPE%20empleo%20convocatoria&format=rss&setlang=es-ES&cc=ES",
+  "cat": "empleo"
+ },
+ {
+  "id": "bn-ayudas",
+  "name": "Noticias: ayudas",
+  "url": "https://www.bing.com/news/search?q=ayudas%20convocatoria%20plazo%20solicitud&format=rss&setlang=es-ES&cc=ES",
+  "cat": "ayudas"
+ },
+ {
+  "id": "bn-ayudas-autonomos",
+  "name": "Noticias: ayudas autónomos y empresas",
+  "url": "https://www.bing.com/news/search?q=ayudas%20aut%C3%B3nomos%20pymes%20convocatoria&format=rss&setlang=es-ES&cc=ES",
+  "cat": "ayudas"
+ },
+ {
+  "id": "bn-ayudas-vivienda",
+  "name": "Noticias: ayudas vivienda y alquiler",
+  "url": "https://www.bing.com/news/search?q=ayudas%20alquiler%20vivienda%20convocatoria&format=rss&setlang=es-ES&cc=ES",
+  "cat": "ayudas"
+ },
+ {
+  "id": "bn-becas",
+  "name": "Noticias: becas",
+  "url": "https://www.bing.com/news/search?q=becas%20convocatoria&format=rss&setlang=es-ES&cc=ES",
+  "cat": "becas"
+ },
+ {
+  "id": "bn-becas-estudios",
+  "name": "Noticias: becas de estudios",
+  "url": "https://www.bing.com/news/search?q=becas%20estudios%20universidad%20plazo%20solicitud&format=rss&setlang=es-ES&cc=ES",
+  "cat": "becas"
+ },
+ {
+  "id": "bn-becas-int",
+  "name": "Noticias: becas internacionales",
+  "url": "https://www.bing.com/news/search?q=becas%20Erasmus%20Fulbright%20Fundaci%C3%B3n%20convocatoria&format=rss&setlang=es-ES&cc=ES",
+  "cat": "becas"
+ },
+ {
+  "id": "bn-subvenciones",
+  "name": "Noticias: subvenciones",
+  "url": "https://www.bing.com/news/search?q=subvenciones%20convocatoria&format=rss&setlang=es-ES&cc=ES",
+  "cat": "subvenciones"
+ },
+ {
+  "id": "bn-subv-ue",
+  "name": "Noticias: subvenciones y fondos europeos",
+  "url": "https://www.bing.com/news/search?q=subvenciones%20fondos%20europeos%20convocatoria&format=rss&setlang=es-ES&cc=ES",
+  "cat": "subvenciones"
+ },
+ {
+  "id": "bn-subv-rural",
+  "name": "Noticias: subvenciones agricultura y rural",
+  "url": "https://www.bing.com/news/search?q=subvenciones%20agricultura%20rural%20convocatoria&format=rss&setlang=es-ES&cc=ES",
+  "cat": "subvenciones"
+ }
 ]

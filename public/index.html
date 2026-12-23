@@ -34,13 +34,14 @@ input{flex:1;min-width:200px}
 <button class="chip" id="mas" hidden>Ver más</button>
 <div class="ads"></div>
 </main>
-<footer>Agregador automático de fuentes RSS públicas. Cada enlace lleva a la fuente original. <a href="data/convocatorias.json">Datos JSON</a></footer>
+<footer>Agregador automático de fuentes RSS públicas. Cada enlace lleva a la fuente original. </footer>
 <a id="cafe" href="#" target="_blank" rel="noopener">☕ Donar un café · 1 €</a>
 <script src="config.js"></script>
 <script>
 const CATS={todas:'Todas',empleo:'Empleo','empleo-publico':'Empleo público',oposiciones:'Oposiciones',ayudas:'Ayudas',becas:'Becas',subvenciones:'Subvenciones'};
 let datos=[],cat='todas',vis=40;
 const $=id=>document.getElementById(id);
+const dec=s=>{const t=document.createElement('textarea');t.innerHTML=s;return t.value};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function pintaChips(){$('chips').innerHTML=Object.entries(CATS).map(([k,v])=>{const n=k==='todas'?datos.length:datos.filter(d=>d.categoria===k).length;return `<button class="chip ${k===cat?'on':''}" data-k="${k}">${v} (${n})</button>`}).join('')}
 function pinta(){
@@ -53,7 +54,7 @@ function pinta(){
 }
 $('chips').onclick=e=>{const k=e.target.dataset.k;if(k){cat=k;vis=40;pinta()}};
 $('q').oninput=()=>{vis=40;pinta()};$('orden').onchange=pinta;$('mas').onclick=()=>{vis+=40;pinta()};
-fetch('data/convocatorias.json').then(r=>r.json()).then(j=>{datos=j.items;
+fetch((window.CONFIG&&CONFIG.DATA_URL)||'data/convocatorias.json').then(r=>r.json()).then(j=>{datos=j.items.map(d=>({...d,titulo:dec(d.titulo),resumen:dec(d.resumen),fuente:dec(d.fuente)}));
   $('act').textContent=j.actualizado?`${j.total} convocatorias de los últimos ${j.dias} días · actualizado ${new Date(j.actualizado).toLocaleString('es-ES')}`:'Aún sin datos: la primera actualización automática está pendiente.';pinta()});
 // PayPal
 const c=window.CONFIG||{};const cafe=$('cafe');
