@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corredera de Convocatorias · empleo, ayudas, becas, subvenciones y oposiciones</title>
+<meta name="description" content="Todas las convocatorias de empleo, ayudas, becas, subvenciones, oposiciones y empleo público del último mes, actualizadas automáticamente.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b2430;--mut:#667085;--ac:#0b6bcb;--bd:#e3e7ee}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#18202a;--tx:#e8edf3;--mut:#93a0b1;--ac:#5aa9f5;--bd:#27323f}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:20px 16px 8px;max-width:960px;margin:auto}h1{margin:0;font-size:1.6rem}.sub{color:var(--mut);font-size:.9rem}
+main{max-width:960px;margin:auto;padding:0 16px 120px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}input,select{padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
+input{flex:1;min-width:200px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 12px;border-radius:99px;cursor:pointer;font:inherit;font-size:.9rem}.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.item{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.item a{color:var(--ac);font-weight:600;text-decoration:none}.item a:hover{text-decoration:underline}
+.meta{font-size:.8rem;color:var(--mut);margin-top:4px}.tag{display:inline-block;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:0 6px;margin-right:6px}
+.res{font-size:.9rem;color:var(--mut);margin-top:4px}
+#cafe{position:fixed;right:14px;bottom:14px;background:#ffc439;color:#111;font-weight:700;padding:12px 16px;border-radius:99px;text-decoration:none;box-shadow:0 4px 14px #0004;z-index:9}
+#cafe.off{opacity:.6}
+.ads{margin:28px 0;text-align:center;min-height:90px}footer{color:var(--mut);font-size:.8rem;text-align:center;padding:16px}
+</style>
+</head>
+<body>
+<header><h1>☕ Corredera de Convocatorias</h1>
+<div class="sub" id="act">Cargando…</div></header>
+<main>
+<div class="bar"><input id="q" type="search" placeholder="Buscar: auxiliar administrativo, beca Erasmus, autónomos…">
+<select id="orden"><option value="f">Más recientes</option><option value="a">A–Z</option></select></div>
+<div class="chips" id="chips"></div>
+<div id="lista"></div>
+<button class="chip" id="mas" hidden>Ver más</button>
+<div class="ads" id="ads"></div>
+</main>
+<footer>Agregador automático de fuentes RSS públicas. Cada enlace lleva a la fuente original. <a href="data/convocatorias.json">Datos JSON</a></footer>
+<a id="cafe" href="#" target="_blank" rel="noopener">☕ Donar un café · 1 €</a>
+<script src="config.js"></script>
+<script>
+const CATS={todas:'Todas',empleo:'Empleo','empleo-publico':'Empleo público',oposiciones:'Oposiciones',ayudas:'Ayudas',becas:'Becas',subvenciones:'Subvenciones'};
+let datos=[],cat='todas',vis=40;
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function pintaChips(){$('chips').innerHTML=Object.entries(CATS).map(([k,v])=>{const n=k==='todas'?datos.length:datos.filter(d=>d.categoria===k).length;return `<button class="chip ${k===cat?'on':''}" data-k="${k}">${v} (${n})</button>`}).join('')}
+function pinta(){
+  const q=$('q').value.trim().toLowerCase();
+  let l=datos.filter(d=>(cat==='todas'||d.categoria===cat)&&(!q||(d.titulo+' '+d.resumen).toLowerCase().includes(q)));
+  if($('orden').value==='a')l=[...l].sort((a,b)=>a.titulo.localeCompare(b.titulo,'es'));
+  $('lista').innerHTML=l.slice(0,vis).map(d=>`<div class="item"><a href="${esc(d.enlace)}" target="_blank" rel="noopener nofollow">${esc(d.titulo)}</a>
+  <div class="meta"><span class="tag">${CATS[d.categoria]}</span>${esc(d.fuente)} · ${new Date(d.fecha).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'})}</div></div>`).join('')||'<p>Sin resultados.</p>';
+  $('mas').hidden=l.length<=vis;pintaChips();
+}
+$('chips').onclick=e=>{const k=e.target.dataset.k;if(k){cat=k;vis=40;pinta()}};
+$('q').oninput=()=>{vis=40;pinta()};$('orden').onchange=pinta;$('mas').onclick=()=>{vis+=40;pinta()};
+fetch('data/convocatorias.json').then(r=>r.json()).then(j=>{datos=j.items;
+  $('act').textContent=j.actualizado?`${j.total} convocatorias de los últimos ${j.dias} días · actualizado ${new Date(j.actualizado).toLocaleString('es-ES')}`:'Aún sin datos: la primera actualización automática está pendiente.';pinta()});
+// PayPal
+const c=window.CONFIG||{};const cafe=$('cafe');
+if(c.PAYPAL_URL){cafe.href=c.PAYPAL_URL}else{cafe.classList.add('off');cafe.onclick=e=>{e.preventDefault();alert('Botón de PayPal pendiente de configurar')}}
+// AdSense (al final de la página)
+if(c.ADSENSE_CLIENT&&c.ADSENSE_SLOT){const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+c.ADSENSE_CLIENT;document.head.appendChild(s);
+$('ads').innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${c.ADSENSE_CLIENT}" data-ad-slot="${c.ADSENSE_SLOT}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;(window.adsbygoogle=window.adsbygoogle||[]).push({})}
+</script>
+</body>
+</html>
