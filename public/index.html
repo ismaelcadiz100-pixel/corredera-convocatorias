@@ -32,7 +32,7 @@ input{flex:1;min-width:200px}
 <div class="chips" id="chips"></div>
 <div id="lista"></div>
 <button class="chip" id="mas" hidden>Ver más</button>
-<div class="ads" id="ads"></div>
+<div class="ads"></div>
 </main>
 <footer>Agregador automático de fuentes RSS públicas. Cada enlace lleva a la fuente original. <a href="data/convocatorias.json">Datos JSON</a></footer>
 <a id="cafe" href="#" target="_blank" rel="noopener">☕ Donar un café · 1 €</a>
@@ -58,9 +58,6 @@ fetch('data/convocatorias.json').then(r=>r.json()).then(j=>{datos=j.items;
 // PayPal
 const c=window.CONFIG||{};const cafe=$('cafe');
 if(c.PAYPAL_URL){cafe.href=c.PAYPAL_URL}else{cafe.classList.add('off');cafe.onclick=e=>{e.preventDefault();alert('Botón de PayPal pendiente de configurar')}}
-// AdSense (al final de la página)
-if(c.ADSENSE_CLIENT&&c.ADSENSE_SLOT){const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+c.ADSENSE_CLIENT;document.head.appendChild(s);
-$('ads').innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${c.ADSENSE_CLIENT}" data-ad-slot="${c.ADSENSE_SLOT}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;(window.adsbygoogle=window.adsbygoogle||[]).push({})}
 // Infolinks
 if(c.INFOLINKS_PID){window.infolinks_pid=Number(c.INFOLINKS_PID);window.infolinks_wsid=Number(c.INFOLINKS_WSID||0);const i=document.createElement('script');i.async=true;i.src='//resources.infolinks.com/js/infolinks_main.js';document.body.appendChild(i)}
 </script>
