@@ -81,6 +81,11 @@ async function probar(f) {
   return n;
 }
 
+// Los boletines oficiales a veces cortan la conexión: se reintentan antes de darlos por fallidos
+async function conReintentos(f) {
+  for (let i = 0; ; i++) try { return await probar(f); } catch (e) { if (!f.oficial || i === 3 || /HTTP 404/.test(e.message)) throw e; await dormir(4000 * (i + 1)); }
+}
+
 async function carril(nombre, lista, hilos, pausa, repetir) {
   const activa = (f) => (estado[f.id] || [0, 0])[1] > 0, hora = (f) => (estado[f.id] || [0])[0];
   // primero las activas; luego las de reserva, empezando por las que llevan más tiempo sin probarse
@@ -89,7 +94,7 @@ async function carril(nombre, lista, hilos, pausa, repetir) {
   await Promise.all(Array.from({ length: hilos }, async () => {
     while (i < cola.length && Date.now() - inicio < LIMITE && seguidos < 60) {
       const f = cola[i++];
-      try { const n = await probar(f); estado[f.id] = [Date.now(), n]; ok++; if (f.oficial) console.log('  oficial', f.id, n); seguidos = 0; espera = Math.max(pausa, espera * 0.8); }
+      try { const n = await conReintentos(f); estado[f.id] = [Date.now(), n]; ok++; if (f.oficial) console.log('  oficial', f.id, n); seguidos = 0; espera = Math.max(pausa, espera * 0.8); }
       catch (e) { mal++; seguidos++; const m = nombre + ' ' + (e.name === 'TimeoutError' ? 'sin respuesta' : e.message); if (f.oficial) console.log('  oficial', f.id, 'FALLA', e.message); errores[m] = (errores[m] || 0) + 1; espera = Math.min(15000, Math.max(500, espera * 1.5)); }
       await dormir(espera);
     }
