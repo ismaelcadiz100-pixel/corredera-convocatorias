@@ -3,7 +3,7 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { consultas } from './consultas.mjs';
 
-const DIAS = 31, desde = Date.now() - DIAS * 864e5;
+const DIAS = 7, desde = Date.now() - DIAS * 864e5;
 const decode = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&');
 const limpia = (s = '') => decode(decode(s)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const tag = (b, t) => { const m = b.match(new RegExp(`<${t}(?:\\s[^>]*)?>([\\s\\S]*?)</${t}>`, 'i')); return m ? m[1] : ''; };
@@ -14,7 +14,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const todos = new Map(), estado = [];
 let esperar = 1200;
 for (const c of consultas) {
-  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(c.q + ' when:30d')}&hl=es&gl=ES&ceid=ES:es`;
+  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(c.q + ' when:7d')}&hl=es&gl=ES&ceid=ES:es`;
   try {
     const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36' }, signal: AbortSignal.timeout(25000) });
     if (!r.ok) throw new Error('HTTP ' + r.status);
