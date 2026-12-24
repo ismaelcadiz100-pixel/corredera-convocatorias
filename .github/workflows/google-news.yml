@@ -1,0 +1,24 @@
+name: Google News
+on:
+  schedule: [{cron: '23 */2 * * *'}]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  google:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: node scripts/fetch-google.mjs
+      - name: Publicar en la rama "datos"
+        run: |
+          git config user.name "convocatorias-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git checkout --orphan datos
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          git add -f public/data/google.json
+          git commit -qm "Datos de Google News $(date -u +%FT%TZ)"
+          git push -f origin datos
