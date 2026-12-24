@@ -96,6 +96,10 @@ html,body{max-width:100%;overflow-x:hidden}.bar>*{min-width:0}.bar select{width:
 <button id="arr" aria-label="Volver arriba" hidden>↑</button>
 <div id="ck" role="dialog" aria-label="Aviso de cookies" hidden><p>Usamos cookies de terceros (publicidad) solo si las aceptas. Más información en la <a href="legal.html#cookies">política de cookies</a>.</p><div><button id="ckn">Rechazar</button><button id="cks">Aceptar</button></div></div>
 <a id="cafe" href="#" target="_blank" rel="noopener" aria-label="Donar un café (1 euro) con PayPal" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.5 2.5 0 0 1 0 5h-2M7 2v3M10 2v3M13 2v3"/></svg><span><b>Donar un café</b><small>Gracias por ayudar · 1 €</small></span></a>
+<script type="text/javascript">
+var infolinks_pid = 3450974;
+var infolinks_wsid = 0;
+</script>
 <script src="config.js"></script>
 <script>
 const CATS={todas:'Todas',empleo:'Empleo','empleo-publico':'Empleo público',oposiciones:'Oposiciones',ayudas:'Ayudas',becas:'Becas',subvenciones:'Subvenciones'};
@@ -152,7 +156,7 @@ const up=$('arr');addEventListener('scroll',()=>{up.hidden=scrollY<800},{passive
 const c=window.CONFIG||{};
 if(c.PAYPAL_BUTTON_ID){$('cafe').href='https://www.paypal.com/donate/?hosted_button_id='+encodeURIComponent(c.PAYPAL_BUTTON_ID);$('cafe').hidden=false}
 // Infolinks (solo con consentimiento)
-const cargaIL=()=>{if(c.INFOLINKS_PID&&!window._il){window._il=1;window.infolinks_pid=Number(c.INFOLINKS_PID);window.infolinks_wsid=Number(c.INFOLINKS_WSID||0);const i=document.createElement('script');i.async=true;i.src='//resources.infolinks.com/js/infolinks_main.js';document.body.appendChild(i)}};
+const cargaIL=()=>{if(c.INFOLINKS_PID&&!window._il){window._il=1;window.infolinks_pid=Number(c.INFOLINKS_PID);window.infolinks_wsid=Number(c.INFOLINKS_WSID||0);const i=document.createElement('script');i.async=true;i.src='https://resources.infolinks.com/js/infolinks_main.js';document.body.appendChild(i)}};
 const ck=localStorage.getItem('cookies-ok');
 if(ck==='1')cargaIL();else if(ck===null)$('ck').hidden=false;
 $('cks').onclick=()=>{localStorage.setItem('cookies-ok','1');$('ck').hidden=true;cargaIL()};
