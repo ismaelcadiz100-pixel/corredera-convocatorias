@@ -10,14 +10,17 @@
 <meta name="theme-color" content="#0b6bcb">
 <link rel="canonical" href="https://convocatorias.xyz/">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="/icono-192.png">
+<link rel="apple-touch-icon" href="/icono-192.png">
+<link rel="alternate" type="application/rss+xml" title="Corredera de Convocatorias" href="/rss/todo.xml">
 <meta property="og:title" content="Corredera de Convocatorias">
 <meta property="og:description" content="Empleo, oposiciones, ayudas, becas y subvenciones de toda España en un solo sitio.">
 <meta property="og:url" content="https://convocatorias.xyz/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
 <meta property="og:site_name" content="Corredera de Convocatorias">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://convocatorias.xyz/portada.png">
+<meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Corredera de Convocatorias","url":"https://convocatorias.xyz/","inLanguage":"es","potentialAction":{"@type":"SearchAction","target":"https://convocatorias.xyz/?q={q}","query-input":"required name=q"}}</script>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--tx:#1b2430;--mut:#667085;--ac:#0b6bcb;--bd:#e3e7ee;--new:#15803d}
@@ -78,6 +81,12 @@ html,body{max-width:100%;overflow-x:hidden}.bar>*{min-width:0}.bar select{width:
 #arr{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:8;width:48px;height:48px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:1.3rem;cursor:pointer;box-shadow:0 3px 10px #0003}#arr[hidden]{display:none}@media print{#arr{display:none}}
 .ads:empty{display:none}main{padding-bottom:24px!important}footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}footer a,footer .lnk{display:inline-block;padding:8px 4px}
 @media(prefers-color-scheme:dark){.nuevo{color:#052e16}.chip.on,#ck #cks{background:#0b6bcb;border-color:#0b6bcb}.tag{color:color-mix(in srgb,var(--c,#93a0b1) 45%,#fff)}}
+
+.sv{background:none;border:0;cursor:pointer;color:var(--mut);min-width:44px;min-height:44px;margin-left:auto}.sv .ic{margin:0}.sv[aria-pressed=true]{color:#c2410c}.sv[aria-pressed=true] .ic{fill:currentColor}.sv,.sh{margin-left:0}.ac{margin-left:auto;white-space:nowrap}
+.acc{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.acc .chip[hidden],#nov[hidden]{display:none}.acc a.chip{display:inline-flex;align-items:center;text-decoration:none}
+#nov{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--new);border-radius:12px;padding:8px 14px;margin-bottom:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.nav{display:flex;gap:4px 14px;flex-wrap:wrap}.nav a{color:var(--ac);padding:8px 0}
+@media(prefers-color-scheme:dark){.sv[aria-pressed=true]{color:#fb923c}}@media print{.acc,#nov,.sv{display:none!important}}
 </style>
 </head>
 <body>
@@ -92,14 +101,17 @@ html,body{max-width:100%;overflow-x:hidden}.bar>*{min-width:0}.bar select{width:
 <select id="fuente" aria-label="Fuente"><option value="">Todas las fuentes</option></select>
 <select id="orden" aria-label="Orden"><option value="f">Más recientes</option><option value="a">A–Z</option></select></div>
 <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
+<div class="acc"><button class="chip" id="gua" aria-pressed="false">Guardadas (0)</button><button class="chip" id="rec">Recordar esta búsqueda</button><button class="chip" id="ins" hidden>Instalar la app</button><a class="chip" href="/estadisticas">Estadísticas</a></div>
+<div id="nov" hidden><span id="novt"></span><button class="lnk" id="novb">Ver solo lo nuevo</button></div>
 <div id="cnt" role="status" aria-live="polite"></div>
 <div id="lista"></div>
 <noscript><p>Convocatorias de empleo, empleo público, oposiciones, ayudas, becas y subvenciones de toda España, actualizadas automáticamente cada pocos minutos desde miles de fuentes oficiales y medios. Activa JavaScript para ver el listado.</p></noscript>
 <button class="chip" id="mas" hidden>Ver más</button>
 <div class="ads"></div>
+<section class="info"><h2>Explora por tipo y territorio</h2><nav class="nav" aria-label="Categorías"><a href="/empleo">Empleo</a><a href="/empleo-publico">Empleo público</a><a href="/oposiciones">Oposiciones</a><a href="/ayudas">Ayudas</a><a href="/becas">Becas</a><a href="/subvenciones">Subvenciones</a></nav><nav class="nav" aria-label="Territorios"><a href="/zona/andalucia">Andalucía</a><a href="/zona/aragon">Aragón</a><a href="/zona/asturias">Asturias</a><a href="/zona/baleares">Baleares</a><a href="/zona/canarias">Canarias</a><a href="/zona/cantabria">Cantabria</a><a href="/zona/castilla-la-mancha">Castilla-La Mancha</a><a href="/zona/castilla-y-leon">Castilla y León</a><a href="/zona/cataluna">Cataluña</a><a href="/zona/comunidad-valenciana">Comunidad Valenciana</a><a href="/zona/extremadura">Extremadura</a><a href="/zona/galicia">Galicia</a><a href="/zona/la-rioja">La Rioja</a><a href="/zona/comunidad-de-madrid">Comunidad de Madrid</a><a href="/zona/murcia">Murcia</a><a href="/zona/navarra">Navarra</a><a href="/zona/pais-vasco">País Vasco</a><a href="/zona/ceuta">Ceuta</a><a href="/zona/melilla">Melilla</a><a href="/zona">Todas las provincias</a></nav></section>
 <section class="info"><h2>¿Qué es esto?</h2>Agregador automático de fuentes públicas (BOE, boletines oficiales, ayuntamientos, diputaciones, comunidades autónomas, universidades, ministerios y medios) con convocatorias de empleo, empleo público, oposiciones, ayudas, becas y subvenciones de toda España: nacional, autonómico, provincial y local. Se actualiza solo cada pocos minutos. Cada enlace lleva a la fuente original: comprueba siempre las bases y los plazos oficiales.</section>
 </main>
-<footer>Corredera de Convocatorias · convocatorias.xyz · <a href="/legal#aviso">Aviso legal</a> · <a href="/legal#privacidad">Privacidad</a> · <a href="/legal#cookies">Cookies</a> · <button class="lnk" id="gc">Gestionar cookies</button></footer>
+<footer>Corredera de Convocatorias · convocatorias.xyz · <a href="/legal#aviso">Aviso legal</a> · <a href="/legal#privacidad">Privacidad</a> · <a href="/legal#cookies">Cookies</a> · <a href="/estadisticas">Estadísticas</a> · <a href="/rss/todo.xml">RSS</a> · <button class="lnk" id="gc">Gestionar cookies</button></footer>
 <button id="arr" aria-label="Volver arriba" hidden>↑</button>
 <div id="ck" role="dialog" aria-label="Aviso de cookies" hidden><p>Usamos cookies de terceros (publicidad) solo si las aceptas. Más información en la <a href="/legal#cookies">política de cookies</a>.</p><div><button id="ckn">Rechazar</button><button id="cks">Aceptar</button></div></div>
 <aside aria-label="Donaciones"><a id="cafe" href="#" target="_blank" rel="noopener" aria-label="Donar un café (1 euro) con PayPal" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.5 2.5 0 0 1 0 5h-2M7 2v3M10 2v3M13 2v3"/></svg><span><b>Donar un café</b><small>Gracias por ayudar · 1 €</small></span></a></aside>
@@ -115,45 +127,59 @@ subvenciones:'<circle cx="12" cy="12" r="9"/><path d="M14.500 9a2.500 2 0 0 0-2.
 todas:'<path d="M4 6h16M4 12h16M4 18h16"/>'};
 const COL={empleo:'#0b6bcb','empleo-publico':'#7c3aed',oposiciones:'#c2410c',ayudas:'#be185d',becas:'#0f766e',subvenciones:'#a16207'};
 const ic=k=>`<svg class="ic" aria-hidden="true" viewBox="0 0 24 24">${P[k]||''}</svg>`;
-let datos=[],cat='todas',vis=40;
+const N={useGrouping:'always'};
+let datos=[],cat='todas',vis=40,soloG=false,desdeV=0;
+const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}},del:k=>{try{localStorage.removeItem(k)}catch(_){}}};
+let guardadas=Array.isArray(ls.get('guardadas'))?ls.get('guardadas').filter(d=>d&&typeof d.titulo==='string'&&typeof d.fuente==='string'&&/^https?:/.test(d.enlace)):[];
 const $=id=>document.getElementById(id);
 const dec=s=>{const t=document.createElement('textarea');t.innerHTML=s;return t.value};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function hace(f){const m=(Date.now()-f)/6e4;if(m<60)return 'hace '+Math.max(1,Math.round(m))+' min';if(m<1440)return 'hace '+Math.round(m/60)+' h';const d=Math.round(m/1440);return d<2?'ayer':d<=30?'hace '+d+' días':new Date(f).toLocaleDateString('es-ES')}
+const prepara=d=>({...d,t:Date.parse(d.fecha),bus:norm(d.titulo+' '+(d.resumen||'')+' '+d.fuente+' '+CATS[d.categoria]+' '+(d.zonas||[]).join(' '))});
 function filtra(ignoraCat){
   const q=norm($('q').value).split(/\s+/).filter(Boolean),dias=+$('plazo').value,fu=$('fuente').value,te=$('terr').value,lim=Date.now()-(dias||7)*864e5;
-  return datos.filter(d=>(ignoraCat||cat==='todas'||d.categoria===cat)&&d.t>=lim&&(!fu||d.fuente===fu)&&(!te||(d.zonas||[]).includes($('terr').value))&&q.every(w=>d.bus.includes(w)));
+  return (soloG?guardadas.map(prepara):datos).filter(d=>(ignoraCat||cat==='todas'||d.categoria===cat)&&(soloG||d.t>=lim)&&d.t>desdeV&&(!fu||d.fuente===fu)&&(!te||(d.zonas||[]).includes($('terr').value))&&q.every(w=>d.bus.includes(w)));
 }
 function pintaChips(){const l=filtra(true);$('chips').innerHTML=Object.entries(CATS).map(([k,v])=>{const n=k==='todas'?l.length:l.filter(d=>d.categoria===k).length;return `<button class="chip ${k===cat?'on':''}" data-k="${k}">${ic(k)}${v} (${n})</button>`}).join('')}
 function pinta(){
   let l=filtra(false);
   if($('orden').value==='a')l=[...l].sort((a,b)=>a.titulo.localeCompare(b.titulo,'es'));
-  $('cnt').textContent=l.length.toLocaleString('es-ES')+(l.length===1?' convocatoria':' convocatorias');
+  $('cnt').textContent=l.length.toLocaleString('es-ES',N)+(l.length===1?' convocatoria':' convocatorias');
   $('lista').innerHTML=l.slice(0,vis).map((d,i)=>`<div class="item" style="--c:${COL[d.categoria]}"><a class="t" href="${esc(d.enlace)}" target="_blank" rel="noopener nofollow">${esc(d.titulo)}</a>
   ${d.resumen&&d.resumen!==d.titulo?`<div class="res">${esc(d.resumen.slice(0,200))}${d.resumen.length>200?'…':''}</div>`:''}
-  <div class="meta">${Date.now()-d.t<864e5?'<span class="nuevo">NUEVO</span>':''}<span class="tag">${ic(d.categoria)}${CATS[d.categoria]}</span><span>${esc(d.fuente)}</span><span>· ${hace(d.t)}</span><button class="sh" data-i="${i}" title="Compartir" aria-label="Compartir">↗</button></div></div>`).join('')||'<p>Sin resultados. Prueba con otra búsqueda o amplía el plazo.</p>';
-  window._l=l;$('mas').hidden=l.length<=vis;pintaChips();guardaURL();
+  <div class="meta">${Date.now()-d.t<864e5?'<span class="nuevo">NUEVO</span>':''}<span class="tag">${ic(d.categoria)}${CATS[d.categoria]}</span><span>${esc(d.fuente)}</span><span>· ${hace(d.t)}</span><span class="ac"><button class="sv" data-i="${i}" aria-pressed="${guardadas.some(g=>g.enlace===d.enlace)}" title="Guardar" aria-label="Guardar"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg></button><button class="sh" data-i="${i}" title="Compartir" aria-label="Compartir">↗</button></span></div></div>`).join('')||(soloG&&!guardadas.length?'<p>Todavía no has guardado ninguna. Pulsa el marcador de una convocatoria y la tendrás aquí, aunque pasen los 7 días.</p>':'')||'<p>Sin resultados. Prueba con otra búsqueda o amplía el plazo.</p>';
+  window._l=l;$('gua').textContent='Guardadas ('+guardadas.length+')';$('gua').classList.toggle('on',soloG);$('gua').setAttribute('aria-pressed',soloG);$('mas').hidden=l.length<=vis;pintaChips();guardaURL();
 }
-$('lista').onclick=async e=>{const b=e.target.closest('.sh');if(!b)return;const d=window._l[+b.dataset.i];const data={title:d.titulo,text:d.titulo,url:d.enlace};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(d.enlace);b.textContent='✓'}}catch(_){}};
+$('lista').onclick=async e=>{const g=e.target.closest('.sv');if(g){const {t,bus,...d}=window._l[+g.dataset.i],ya=guardadas.some(x=>x.enlace===d.enlace);guardadas=ya?guardadas.filter(x=>x.enlace!==d.enlace):[d,...guardadas].slice(0,300);ls.set('guardadas',guardadas);if(soloG)pinta();else{g.setAttribute('aria-pressed',!ya);$('gua').textContent='Guardadas ('+guardadas.length+')'}return}
+const b=e.target.closest('.sh');if(!b)return;const d=window._l[+b.dataset.i];const data={title:d.titulo,text:d.titulo,url:d.enlace};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(d.enlace);b.textContent='✓'}}catch(_){}};
 $('chips').onclick=e=>{const k=e.target.closest('.chip')?.dataset.k;if(k){cat=k;vis=40;pinta()}};
 let tm;$('q').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{vis=40;pinta()},150)};
 ['plazo','fuente','orden','terr'].forEach(i=>$(i).onchange=()=>{vis=40;pinta()});$('mas').onclick=()=>{vis+=40;pinta()};
-const UP=new URLSearchParams(location.search);const qp=UP.get('q');if(qp)$('q').value=qp;if(CATS[UP.get('c')])cat=UP.get('c');
-function guardaURL(){const u=new URLSearchParams();if($('q').value.trim())u.set('q',$('q').value.trim());if(cat!=='todas')u.set('c',cat);if($('plazo').value!=='0')u.set('p',$('plazo').value);if($('terr').value)u.set('t',$('terr').value);const x=u.toString();try{history.replaceState(null,'',x?'?'+x:location.pathname)}catch(_){}}
+$('gua').onclick=()=>{soloG=!soloG;desdeV=0;$('novb').textContent='Ver solo lo nuevo';vis=40;pinta()};
+const params=()=>{const u=new URLSearchParams();if($('q').value.trim())u.set('q',$('q').value.trim());if(cat!=='todas')u.set('c',cat);if($('plazo').value!=='0')u.set('p',$('plazo').value);if($('terr').value)u.set('t',$('terr').value);return u.toString()};
+const pintaRec=()=>{$('rec').textContent=params()&&params()===ls.get('mi-busqueda')?'Olvidar esta búsqueda':'Recordar esta búsqueda'};
+$('rec').onclick=()=>{const p=params();if(!p){$('rec').textContent='Elige antes un filtro';return}if(p===ls.get('mi-busqueda'))ls.del('mi-busqueda');else ls.set('mi-busqueda',p);pintaRec()};
+const RECORDADA=ls.get('mi-busqueda');const UP=new URLSearchParams(location.search||(typeof RECORDADA==='string'?RECORDADA:''));const qp=UP.get('q');if(qp)$('q').value=qp;if(CATS[UP.get('c')])cat=UP.get('c');
+function guardaURL(){const x=params();pintaRec();try{history.replaceState(null,'',x?'?'+x:location.pathname)}catch(_){}}
 const carga=n=>fetch((window.CONFIG&&CONFIG.DATA_URL)||'data/convocatorias.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{if(n>0)return new Promise(s=>setTimeout(s,2500)).then(()=>carga(n-1));throw e});
 carga(3).then(j=>{
-  datos=j.items.map(d=>({...d,titulo:dec(d.titulo),resumen:dec(d.resumen||''),fuente:dec(d.fuente),t:Date.parse(d.fecha)})).filter(d=>/^https?:/.test(d.enlace)&&CATS[d.categoria]&&Date.now()-d.t<7*864e5).map(d=>({...d,bus:norm(d.titulo+' '+d.resumen+' '+d.fuente+' '+CATS[d.categoria]+' '+(d.zonas||[]).join(' '))}));
+  datos=j.items.map(d=>({...d,titulo:dec(d.titulo),resumen:dec(d.resumen||''),fuente:dec(d.fuente),t:Date.parse(d.fecha)})).filter(d=>/^https?:/.test(d.enlace)&&CATS[d.categoria]&&Date.now()-d.t<7*864e5).map(prepara);
   const cu={};datos.forEach(d=>cu[d.fuente]=(cu[d.fuente]||0)+1);
   $('fuente').innerHTML='<option value="">Todas las fuentes</option>'+Object.entries(cu).sort((a,b)=>b[1]-a[1]).slice(0,80).map(([f,n])=>`<option value="${esc(f)}">${esc(f)} (${n})</option>`).join('');
   const zc={};datos.forEach(d=>(d.zonas||[]).forEach(z=>zc[z]=(zc[z]||0)+1));$('terr').innerHTML='<option value="">Toda España</option>'+Object.entries(zc).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${n})</option>`).join('');
   const hoy=datos.filter(d=>Date.now()-d.t<864e5).length,fo=j.fuentesOk!=null?j.fuentesOk:(j.feeds||[]).filter(f=>f.ok).length;
   $('act').textContent=j.actualizado?`Últimos ${j.dias} días · actualizado ${new Date(j.actualizado).toLocaleString('es-ES')}`:'Aún sin datos: la primera actualización automática está pendiente.';
-  $('stats').innerHTML=`<div class="stat"><b>${datos.length.toLocaleString('es-ES')}</b>convocatorias</div><div class="stat"><b>${hoy.toLocaleString('es-ES')}</b>últimas 24 h</div><div class="stat"><b>${fo.toLocaleString('es-ES')}</b>fuentes activas</div>`;
-  if(UP.get('p'))$('plazo').value=UP.get('p');if(UP.get('t'))$('terr').value=UP.get('t');
+  $('stats').innerHTML=`<div class="stat"><b>${datos.length.toLocaleString('es-ES',N)}</b>convocatorias</div><div class="stat"><b>${hoy.toLocaleString('es-ES',N)}</b>últimas 24 h</div><div class="stat"><b>${fo.toLocaleString('es-ES',N)}</b>fuentes activas</div>`;
+  if(['1','3'].includes(UP.get('p')))$('plazo').value=UP.get('p');const zt=UP.get('t');if(zt){if(![...$('terr').options].some(o=>o.value===zt))$('terr').add(new Option(zt+' (0)',zt));$('terr').value=zt}
+  // Lo publicado desde la última visita (solo cuenta si pasó más de media hora)
+  const ant=Number(ls.get('visita'))||0;if(!ant||Date.now()-ant>18e5){const n=ant?filtra(false).filter(d=>d.t>ant).length:0;if(n){$('novt').textContent=`Desde tu última visita hay ${n.toLocaleString('es-ES',N)} ${n===1?'convocatoria nueva':'convocatorias nuevas'}.`;$('nov').hidden=false;$('novb').onclick=()=>{soloG=false;desdeV=desdeV?0:ant;$('novb').textContent=desdeV?'Ver todas':'Ver solo lo nuevo';vis=40;pinta()}}ls.set('visita',Date.now())}
   pinta()}).catch(()=>{$('act').innerHTML='No se han podido cargar los datos. <button class="lnk" style="color:inherit" onclick="location.reload()">Reintentar</button>'});
 if('IntersectionObserver' in window)new IntersectionObserver(e=>{if(e[0].isIntersecting&&!$('mas').hidden&&vis<160){vis+=40;pinta()}},{rootMargin:'600px'}).observe($('mas'));
 const up=$('arr');addEventListener('scroll',()=>{up.hidden=scrollY<800},{passive:true});up.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+// Instalar como aplicación
+let ins;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ins=e;$('ins').hidden=false});$('ins').onclick=async()=>{if(!ins)return;$('ins').hidden=true;ins.prompt();ins=null};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 // Donación (enlace directo a PayPal, sin cargar scripts de terceros)
 const c=window.CONFIG||{};
 if(c.PAYPAL_BUTTON_ID){$('cafe').href='https://www.paypal.com/donate/?hosted_button_id='+encodeURIComponent(c.PAYPAL_BUTTON_ID);$('cafe').hidden=false}
@@ -166,5 +192,6 @@ $('cks').onclick=()=>{mem.set('1');$('ck').hidden=true;cargaIL()};
 $('ckn').onclick=()=>{mem.set('0');$('ck').hidden=true};
 $('gc').onclick=()=>{$('ck').hidden=false};
 </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"8a11158106d44a8aa41089e414e3b4bf"}'></script>
 </body>
 </html>

@@ -2,7 +2,7 @@ name: Desplegar web en Cloudflare Pages
 on:
   push:
     branches: [claude/project-thread-05kwa8]
-    paths: ['public/**']
+    paths: ['public/**', 'functions/**']
   workflow_dispatch:
 jobs:
   deploy:
