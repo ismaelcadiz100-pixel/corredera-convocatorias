@@ -18,8 +18,7 @@ input{flex:1;min-width:200px}
 .item a{color:var(--ac);font-weight:600;text-decoration:none}.item a:hover{text-decoration:underline}
 .meta{font-size:.8rem;color:var(--mut);margin-top:4px}.tag{display:inline-block;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:0 6px;margin-right:6px}
 .res{font-size:.9rem;color:var(--mut);margin-top:4px}
-#cafe{position:fixed;right:14px;bottom:14px;background:#ffc439;color:#111;font-weight:700;padding:12px 16px;border-radius:99px;text-decoration:none;box-shadow:0 4px 14px #0004;z-index:9}
-#cafe.off{opacity:.6}
+#cafe{position:fixed;right:12px;bottom:12px;z-index:9;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px;box-shadow:0 4px 14px #0004}#cafe img{display:block;max-width:150px;height:auto}
 .ads{margin:28px 0;text-align:center;min-height:90px}footer{color:var(--mut);font-size:.8rem;text-align:center;padding:16px}
 </style>
 </head>
@@ -35,7 +34,7 @@ input{flex:1;min-width:200px}
 <div class="ads"></div>
 </main>
 <footer>Agregador automático de fuentes RSS públicas. Cada enlace lleva a la fuente original. </footer>
-<a id="cafe" href="#" target="_blank" rel="noopener">☕ Donar un café · 1 €</a>
+<div id="cafe"><div id="donate-button"></div></div>
 <script src="config.js"></script>
 <script>
 const CATS={todas:'Todas',empleo:'Empleo','empleo-publico':'Empleo público',oposiciones:'Oposiciones',ayudas:'Ayudas',becas:'Becas',subvenciones:'Subvenciones'};
@@ -56,9 +55,9 @@ $('chips').onclick=e=>{const k=e.target.dataset.k;if(k){cat=k;vis=40;pinta()}};
 $('q').oninput=()=>{vis=40;pinta()};$('orden').onchange=pinta;$('mas').onclick=()=>{vis+=40;pinta()};
 fetch((window.CONFIG&&CONFIG.DATA_URL)||'data/convocatorias.json').then(r=>r.json()).then(j=>{datos=j.items.map(d=>({...d,titulo:dec(d.titulo),resumen:dec(d.resumen),fuente:dec(d.fuente)}));
   $('act').textContent=j.actualizado?`${j.total} convocatorias de los últimos ${j.dias} días · actualizado ${new Date(j.actualizado).toLocaleString('es-ES')}`:'Aún sin datos: la primera actualización automática está pendiente.';pinta()});
-// PayPal
-const c=window.CONFIG||{};const cafe=$('cafe');
-if(c.PAYPAL_URL){cafe.href=c.PAYPAL_URL}else{cafe.classList.add('off');cafe.onclick=e=>{e.preventDefault();alert('Botón de PayPal pendiente de configurar')}}
+// PayPal (botón fijo de donación)
+const c=window.CONFIG||{};
+if(c.PAYPAL_BUTTON_ID){const p=document.createElement('script');p.src='https://www.paypalobjects.com/donate/sdk/donate-sdk.js';p.charset='UTF-8';p.onload=()=>PayPal.Donation.Button({env:'production',hosted_button_id:c.PAYPAL_BUTTON_ID,image:{src:'https://www.paypalobjects.com/es_ES/ES/i/btn/btn_donateCC_LG.gif',alt:'Donar con PayPal',title:'PayPal - Donar un café'}}).render('#donate-button');document.body.appendChild(p)}else{$('cafe').hidden=true}
 // Infolinks
 if(c.INFOLINKS_PID){window.infolinks_pid=Number(c.INFOLINKS_PID);window.infolinks_wsid=Number(c.INFOLINKS_WSID||0);const i=document.createElement('script');i.async=true;i.src='//resources.infolinks.com/js/infolinks_main.js';document.body.appendChild(i)}
 </script>
