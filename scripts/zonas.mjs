@@ -42,3 +42,13 @@ export function pruebaZona(nombre) {
   const z = EQ[hit[0]] || hit[0], p = PAT[z] || hit[1];
   return (texto) => { const t = sinTildes(texto); return p.test(PAT[z] ? limpiaZ(z, t) : t); };
 }
+
+// Pueblos: el texto debe nombrar el pueblo y además su provincia o comunidad, o "Ayuntamiento de <pueblo>".
+// Así "Mora", "Roda" o "Sada" no cuentan cuando son otra cosa.
+export function pruebaPueblo(pueblo, prov) {
+  const n = sinTildes(pueblo).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), z = EQ[prov] || prov;
+  const nombre = re(n), oficial = new RegExp(`(?:Ayuntamiento|Concello|Ajuntament|Udala|Consistorio|municipio) (?:de |do |da |d')?${n}(?![\\p{L}])`, 'iu');
+  const cerca = [z, PADRE[z]].filter((x) => PAT[x]).map((x) => PAT[x]);
+  return (texto) => { const t = sinTildes(texto); return oficial.test(t) || (nombre.test(t) && cerca.some((p) => p.test(t.replace(nombre, ' ')))); };
+}
+export const zonasDe = (prov) => { const z = EQ[prov] || prov; return [z, PADRE[z]].filter((x) => PAT[x]); };

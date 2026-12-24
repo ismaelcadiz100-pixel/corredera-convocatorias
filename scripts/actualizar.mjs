@@ -7,7 +7,7 @@
 // vuelven a probar poco a poco; si dan noticias, entran solas.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { candidatas } from './candidatas.mjs';
-import { territorios, pruebaZona, sinTildes } from './zonas.mjs';
+import { territorios, pruebaZona, pruebaPueblo, zonasDe, sinTildes } from './zonas.mjs';
 
 const DIR = new URL('../public/data/', import.meta.url);
 const MIN = 6e4, H = 60 * MIN, DIAS = 7, inicio = Date.now(), desde = inicio - DIAS * 24 * H;
@@ -50,7 +50,7 @@ async function probar(f) {
   const juego = ((r.headers.get('content-type') || '').match(/charset=["']?([\w-]+)/i) || new TextDecoder('latin1').decode(buf.slice(0, 200)).match(/encoding=["']([\w-]+)/i) || [])[1] || 'utf-8';
   let xml = new TextDecoder(juego).decode(buf); if (xml.includes('\ufffd')) xml = new TextDecoder('windows-1252').decode(buf);
   if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('no es RSS');
-  const enZona = pruebaZona(f.nombre); let n = 0;
+  const enZona = f.pueblo ? pruebaPueblo(f.pueblo, f.prov) : pruebaZona(f.nombre); let n = 0;
   for (const b of xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || []) {
     const fecha = Date.parse(limpia(tag(b, 'pubDate'))), titulo = limpia(tag(b, 'title')), enlace = real(limpia(tag(b, 'link')));
     if (!titulo || !/^https?:/.test(enlace) || !(fecha >= desde) || fecha > Date.now() + 24 * H) continue;
@@ -59,11 +59,12 @@ async function probar(f) {
     if (fuera(titulo) || FUERA.test(host) || !RELEVANTE.test(f.oficial ? txt : titulo)) continue;
     const cat = (REGLAS.find(([, x]) => x.test(titulo)) || REGLAS.find(([, x]) => x.test(resumen)) || [f.cat])[0];
     if (cat === 'auto') continue;
-    if (!enZona || enZona(txt)) n++;
-    const k = clave(titulo), ya = almacen.get(k);
+    const acierta = !enZona || enZona(txt); if (acierta) n++;
+    const k = clave(titulo), ya = almacen.get(k), zonas = [...new Set([...territorios(txt), ...(f.pueblo && acierta ? zonasDe(f.prov) : [])])];
+    if (ya && zonas.length && !ya.zonas?.length) ya.zonas = zonas;
     if (ya && !(/msn\.com|news\.google/.test(ya.enlace) && !/msn\.com|news\.google/.test(enlace))) continue;
     const fuente = limpia(tag(b, 'News:Source') || tag(b, 'source')) || (f.oficial ? f.nombre : host.replace(/^www\./, ''));
-    almacen.set(k, { titulo, enlace, fecha: new Date(fecha).toISOString(), resumen: sinTildes(resumen).startsWith(sinTildes(titulo).slice(0, 40)) ? '' : resumen.slice(0, 200), categoria: cat, fuente, zonas: territorios(txt) });
+    almacen.set(k, { titulo, enlace, fecha: new Date(fecha).toISOString(), resumen: sinTildes(resumen).startsWith(sinTildes(titulo).slice(0, 40)) ? '' : resumen.slice(0, 200), categoria: cat, fuente, zonas });
   }
   return n;
 }

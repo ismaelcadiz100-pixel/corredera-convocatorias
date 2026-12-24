@@ -4,7 +4,7 @@ import { consultas } from './consultas.mjs';
 import { MUNICIPIOS } from './zonas.mjs';
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const bing = [], google = [], vistas = new Set();
-const add = (id, nombre, q, cat) => { const k = slug(q); if (!vistas.has(k)) { vistas.add(k); bing.push({ id, nombre, q, cat, motor: 'bing' }); } };
+const add = (id, nombre, q, cat, mas) => { const k = slug(q); if (!vistas.has(k)) { vistas.add(k); bing.push({ id, nombre, q, cat, motor: 'bing', ...mas }); } };
 for (const [id, nombre, q, cat] of JSON.parse(readFileSync(new URL('./fuentes.json', import.meta.url)))) add(id, nombre, q, cat);
 
 const PROV = ['Álava', 'Albacete', 'Alicante', 'Almería', 'Asturias', 'Ávila', 'Badajoz', 'Baleares', 'Barcelona', 'Burgos', 'Cáceres', 'Cádiz', 'Cantabria', 'Castellón', 'Ciudad Real', 'Córdoba', 'A Coruña', 'Cuenca', 'Girona', 'Granada', 'Guadalajara', 'Gipuzkoa', 'Huelva', 'Huesca', 'Jaén', 'León', 'Lleida', 'Lugo', 'Madrid', 'Málaga', 'Murcia', 'Navarra', 'Ourense', 'Palencia', 'Las Palmas', 'Pontevedra', 'La Rioja', 'Salamanca', 'Tenerife', 'Segovia', 'Sevilla', 'Soria', 'Tarragona', 'Teruel', 'Toledo', 'Valencia', 'Valladolid', 'Bizkaia', 'Zamora', 'Zaragoza', 'Ceuta', 'Melilla'];
@@ -28,6 +28,21 @@ const ORG = ['Policía Nacional', 'Guardia Civil', 'Correos', 'Renfe', 'Adif', '
 for (const o of ORG) for (const [t, c] of [['empleo', 'empleo'], ['plazas', 'oposiciones'], ['oferta de empleo 2027', 'empleo']]) add(`o-${slug(o)}-${slug(t)}`, `${o} (organismo): ${t}`, `${t} ${o}`, c);
 const AYU = ['Plan Auto', 'coche eléctrico', 'placas solares', 'bono social', 'bono cultural', 'ingreso mínimo vital', 'subsidio desempleo', 'cheque bebé', 'familia numerosa', 'familia monoparental', 'alquiler', 'hipoteca joven', 'PAC', 'jóvenes agricultores', 'olivar', 'viñedo', 'ganadería', 'pesca', 'LEADER', 'kit digital', 'kit consulting', 'inteligencia artificial empresas', 'startups ENISA', 'CDTI', 'PERTE', 'Next Generation', 'fondos FEDER', 'cine', 'teatro', 'música', 'editoriales', 'museos', 'eficiencia energética', 'ascensores', 'víctimas violencia de género', 'celiacos', 'gafas', 'dentista', 'autónomos', 'tarifa plana', 'cooperativas', 'hostelería', 'taxi', 'transportistas', 'guarderías', 'mascotas ayuntamientos', 'investigación cáncer', 'doctorado', 'máster', 'Erasmus', 'Fulbright', 'La Caixa', 'MEC', 'FP Dual', 'idiomas', 'deportistas', 'opositores', 'comedor', 'transporte escolar', 'bachillerato'];
 for (const a of AYU) for (const [t, c] of [['ayudas', 'ayudas'], ['subvenciones', 'subvenciones'], ['becas', 'becas'], ['plazo solicitud', 'ayudas']]) add(`k-${slug(a)}-${slug(t)}`, `Tema ${a.toLowerCase()}: ${t}`, `${t} ${a} España`, c);
+
+// Tanda: profesiones y puestos por provincia y comunidad
+const PUESTOS = ['enfermería', 'auxiliar de enfermería', 'celador', 'médicos', 'auxiliar administrativo', 'conserje', 'limpieza', 'maestros', 'bombero forestal', 'trabajador social', 'informáticos', 'conductores autobús', 'socorristas', 'ayuda a domicilio', 'peones', 'técnico educación infantil', 'arquitecto', 'ingenieros', 'músicos banda', 'hostelería'];
+for (const z of [...PROV, ...CCAA]) for (const t of PUESTOS) add(`p-${slug(z)}-${slug(t)}`, `${z}: plazas ${t}`, `plazas empleo ${t} ${z}`, 'oposiciones');
+
+// Tanda: todos los demás municipios de España (nombres oficiales del INE), con su provincia
+const PUEBLOS = JSON.parse(readFileSync(new URL('./pueblos.json', import.meta.url)));
+for (const [prov, lista] of Object.entries(PUEBLOS)) for (const m of lista) for (const [t, c] of [['empleo plazas', 'empleo'], ['ayudas subvenciones', 'ayudas']]) add(`q-${slug(prov)}-${slug(m)}-${slug(t)}`, `${m} (${prov}): ${t}`, `ayuntamiento "${m}" ${prov} ${t}`, c, { pueblo: m, prov });
+
+// Tanda automática: medios españoles nuevos que van apareciendo en las noticias ya publicadas
+let publicadas = []; try { publicadas = JSON.parse(readFileSync(new URL('../public/data/almacen.json', import.meta.url))); } catch {}
+const NO_MEDIO = /(^|\.)(msn|google|bing|yahoo|infobae|sdpnoticias|eldestapeweb|directoriocubano|notigram|charrytv|as|marca)\.|\.(it|mx|ar|pe|cl|co|br)$/;
+const cuenta = {};
+for (const x of publicadas) { let h = ''; try { h = new URL(x.enlace).hostname.replace(/^www\./, ''); } catch { continue; } if (x.zonas?.length && !NO_MEDIO.test(h)) cuenta[h] = (cuenta[h] || 0) + 1; }
+for (const h of Object.keys(cuenta).filter((h) => !MEDIOS.includes(h)).sort()) for (const [t, c] of POR_MEDIO) add(`s-${slug(h)}-${slug(t)}`, `${h}: ${t}`, `site:${h} ${t}`, c);
 
 // Tanda: Google News por zona, municipio y medio
 const gv = new Set(consultas.map((c) => slug(c.q)));
