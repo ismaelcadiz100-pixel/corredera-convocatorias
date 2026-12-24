@@ -4,36 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Corredera de Convocatorias · empleo, ayudas, becas, subvenciones y oposiciones</title>
-<meta name="description" content="Todas las convocatorias de empleo, ayudas, becas, subvenciones, oposiciones y empleo público del último mes, actualizadas automáticamente.">
+<meta name="description" content="Miles de convocatorias de empleo, empleo público, oposiciones, ayudas, becas y subvenciones de toda España, del último mes y actualizadas automáticamente.">
+<meta name="theme-color" content="#0b6bcb">
+<link rel="canonical" href="https://convocatorias.xyz/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+<meta property="og:title" content="Corredera de Convocatorias">
+<meta property="og:description" content="Empleo, oposiciones, ayudas, becas y subvenciones de toda España en un solo sitio.">
+<meta property="og:url" content="https://convocatorias.xyz/">
+<meta property="og:type" content="website">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Corredera de Convocatorias","url":"https://convocatorias.xyz/","inLanguage":"es","potentialAction":{"@type":"SearchAction","target":"https://convocatorias.xyz/?q={q}","query-input":"required name=q"}}</script>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#1b2430;--mut:#667085;--ac:#0b6bcb;--bd:#e3e7ee}
-@media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#18202a;--tx:#e8edf3;--mut:#93a0b1;--ac:#5aa9f5;--bd:#27323f}}
+:root{--bg:#f4f6f9;--card:#fff;--tx:#1b2430;--mut:#667085;--ac:#0b6bcb;--bd:#e3e7ee;--new:#16a34a}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#18202a;--tx:#e8edf3;--mut:#93a0b1;--ac:#5aa9f5;--bd:#27323f;--new:#4ade80}}
 *{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
-header{padding:20px 16px 8px;max-width:960px;margin:auto}h1{margin:0;font-size:1.6rem}.sub{color:var(--mut);font-size:.9rem}
-main{max-width:960px;margin:auto;padding:0 16px 120px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}input,select{padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
+header{background:linear-gradient(135deg,#0b6bcb,#0a4a8f);color:#fff;padding:22px 16px 18px}
+.w{max-width:980px;margin:auto}h1{margin:0;font-size:1.65rem}.sub{opacity:.9;font-size:.92rem;margin-top:4px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.stat{background:#ffffff22;border-radius:10px;padding:6px 12px;font-size:.85rem}.stat b{font-size:1.1rem;display:block}
+main{max-width:980px;margin:auto;padding:0 16px 140px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}input,select{padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
 input{flex:1;min-width:200px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 12px;border-radius:99px;cursor:pointer;font:inherit;font-size:.9rem}.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.item{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin-bottom:8px}
-.item a{color:var(--ac);font-weight:600;text-decoration:none}.item a:hover{text-decoration:underline}
-.meta{font-size:.8rem;color:var(--mut);margin-top:4px}.tag{display:inline-block;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:0 6px;margin-right:6px}
-.res{font-size:.9rem;color:var(--mut);margin-top:4px}
+.item{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.item a.t{color:var(--tx);font-weight:600;text-decoration:none}.item a.t:hover{color:var(--ac);text-decoration:underline}
+.meta{font-size:.8rem;color:var(--mut);margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.tag{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:0 6px}
+.nuevo{background:var(--new);color:#fff;border-radius:6px;padding:0 6px;font-weight:700}
+.res{font-size:.88rem;color:var(--mut);margin-top:6px}
+.sh{margin-left:auto;background:none;border:0;cursor:pointer;color:var(--mut);font-size:1rem}
+#cnt{color:var(--mut);font-size:.85rem;margin:4px 0 10px}
+#mas{display:block;margin:14px auto}
 #cafe{position:fixed;right:12px;bottom:12px;z-index:9;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px;box-shadow:0 4px 14px #0004}#cafe img{display:block;max-width:150px;height:auto}
-.ads{margin:28px 0;text-align:center;min-height:90px}footer{color:var(--mut);font-size:.8rem;text-align:center;padding:16px}
+.ads{margin:28px 0;text-align:center;min-height:90px}
+.info{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-top:22px;font-size:.9rem;color:var(--mut)}.info h2{font-size:1rem;margin:0 0 6px;color:var(--tx)}
+footer{color:var(--mut);font-size:.8rem;text-align:center;padding:16px}
 </style>
 </head>
 <body>
-<header><h1>☕ Corredera de Convocatorias</h1>
-<div class="sub" id="act">Cargando…</div></header>
+<header><div class="w"><h1>☕ Corredera de Convocatorias</h1>
+<div class="sub" id="act">Cargando…</div>
+<div class="stats" id="stats"></div></div></header>
 <main>
-<div class="bar"><input id="q" type="search" placeholder="Buscar: auxiliar administrativo, beca Erasmus, autónomos…">
+<div class="bar"><input id="q" type="search" placeholder="Buscar: auxiliar administrativo, beca Erasmus, autónomos, Cádiz…">
+<select id="plazo"><option value="0">Todo el mes</option><option value="1">Últimas 24 h</option><option value="7">Última semana</option><option value="15">Últimos 15 días</option></select>
+<select id="fuente"><option value="">Todas las fuentes</option></select>
 <select id="orden"><option value="f">Más recientes</option><option value="a">A–Z</option></select></div>
 <div class="chips" id="chips"></div>
+<div id="cnt"></div>
 <div id="lista"></div>
 <button class="chip" id="mas" hidden>Ver más</button>
 <div class="ads"></div>
+<section class="info"><h2>¿Qué es esto?</h2>Agregador automático de fuentes públicas (BOE, boletines oficiales, ayuntamientos, diputaciones, comunidades autónomas, universidades, ministerios y medios) con convocatorias de empleo, empleo público, oposiciones, ayudas, becas y subvenciones de toda España: nacional, autonómico, provincial y local. Se actualiza solo varias veces al día. Cada enlace lleva a la fuente original: comprueba siempre las bases y los plazos oficiales.</section>
 </main>
-<footer>Agregador automático de fuentes RSS públicas. Cada enlace lleva a la fuente original. </footer>
+<footer>Corredera de Convocatorias · convocatorias.xyz</footer>
 <div id="cafe"><div id="donate-button"></div></div>
 <script src="config.js"></script>
 <script>
@@ -41,20 +63,37 @@ const CATS={todas:'Todas',empleo:'Empleo','empleo-publico':'Empleo público',opo
 let datos=[],cat='todas',vis=40;
 const $=id=>document.getElementById(id);
 const dec=s=>{const t=document.createElement('textarea');t.innerHTML=s;return t.value};
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function pintaChips(){$('chips').innerHTML=Object.entries(CATS).map(([k,v])=>{const n=k==='todas'?datos.length:datos.filter(d=>d.categoria===k).length;return `<button class="chip ${k===cat?'on':''}" data-k="${k}">${v} (${n})</button>`}).join('')}
-function pinta(){
-  const q=$('q').value.trim().toLowerCase();
-  let l=datos.filter(d=>(cat==='todas'||d.categoria===cat)&&(!q||(d.titulo+' '+d.resumen).toLowerCase().includes(q)));
-  if($('orden').value==='a')l=[...l].sort((a,b)=>a.titulo.localeCompare(b.titulo,'es'));
-  $('lista').innerHTML=l.slice(0,vis).map(d=>`<div class="item"><a href="${esc(d.enlace)}" target="_blank" rel="noopener nofollow">${esc(d.titulo)}</a>
-  <div class="meta"><span class="tag">${CATS[d.categoria]}</span>${esc(d.fuente)} · ${new Date(d.fecha).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'})}</div></div>`).join('')||'<p>Sin resultados.</p>';
-  $('mas').hidden=l.length<=vis;pintaChips();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function hace(f){const m=(Date.now()-f)/6e4;if(m<60)return 'hace '+Math.max(1,Math.round(m))+' min';if(m<1440)return 'hace '+Math.round(m/60)+' h';const d=Math.round(m/1440);return d<2?'ayer':d<=30?'hace '+d+' días':new Date(f).toLocaleDateString('es-ES')}
+function filtra(ignoraCat){
+  const q=norm($('q').value.trim()),dias=+$('plazo').value,fu=$('fuente').value,lim=dias?Date.now()-dias*864e5:0;
+  return datos.filter(d=>(ignoraCat||cat==='todas'||d.categoria===cat)&&d.t>=lim&&(!fu||d.fuente===fu)&&(!q||d.bus.includes(q)));
 }
+function pintaChips(){const l=filtra(true);$('chips').innerHTML=Object.entries(CATS).map(([k,v])=>{const n=k==='todas'?l.length:l.filter(d=>d.categoria===k).length;return `<button class="chip ${k===cat?'on':''}" data-k="${k}">${v} (${n})</button>`}).join('')}
+function pinta(){
+  let l=filtra(false);
+  if($('orden').value==='a')l=[...l].sort((a,b)=>a.titulo.localeCompare(b.titulo,'es'));
+  $('cnt').textContent=l.length.toLocaleString('es-ES')+' convocatorias';
+  $('lista').innerHTML=l.slice(0,vis).map((d,i)=>`<div class="item"><a class="t" href="${esc(d.enlace)}" target="_blank" rel="noopener nofollow">${esc(d.titulo)}</a>
+  ${d.resumen&&d.resumen!==d.titulo?`<div class="res">${esc(d.resumen.slice(0,200))}${d.resumen.length>200?'…':''}</div>`:''}
+  <div class="meta">${Date.now()-d.t<864e5*2?'<span class="nuevo">NUEVO</span>':''}<span class="tag">${CATS[d.categoria]}</span><span>${esc(d.fuente)}</span><span>· ${hace(d.t)}</span><button class="sh" data-i="${i}" title="Compartir" aria-label="Compartir">↗</button></div></div>`).join('')||'<p>Sin resultados. Prueba con otra búsqueda o amplía el plazo.</p>';
+  window._l=l;$('mas').hidden=l.length<=vis;pintaChips();
+}
+$('lista').onclick=async e=>{const b=e.target.closest('.sh');if(!b)return;const d=window._l[+b.dataset.i];const data={title:d.titulo,text:d.titulo,url:d.enlace};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(d.enlace);b.textContent='✓'}}catch(_){}};
 $('chips').onclick=e=>{const k=e.target.dataset.k;if(k){cat=k;vis=40;pinta()}};
-$('q').oninput=()=>{vis=40;pinta()};$('orden').onchange=pinta;$('mas').onclick=()=>{vis+=40;pinta()};
-fetch((window.CONFIG&&CONFIG.DATA_URL)||'data/convocatorias.json').then(r=>r.json()).then(j=>{datos=j.items.map(d=>({...d,titulo:dec(d.titulo),resumen:dec(d.resumen),fuente:dec(d.fuente)}));
-  $('act').textContent=j.actualizado?`${j.total} convocatorias de los últimos ${j.dias} días · actualizado ${new Date(j.actualizado).toLocaleString('es-ES')}`:'Aún sin datos: la primera actualización automática está pendiente.';pinta()});
+let tm;$('q').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{vis=40;pinta()},150)};
+['plazo','fuente','orden'].forEach(i=>$(i).onchange=()=>{vis=40;pinta()});$('mas').onclick=()=>{vis+=40;pinta()};
+const qp=new URLSearchParams(location.search).get('q');if(qp)$('q').value=qp;
+fetch((window.CONFIG&&CONFIG.DATA_URL)||'data/convocatorias.json').then(r=>r.json()).then(j=>{
+  const vistos=new Set();
+  datos=j.items.map(d=>({...d,titulo:dec(d.titulo),resumen:dec(d.resumen),fuente:dec(d.fuente),t:Date.parse(d.fecha)})).filter(d=>{const k=norm(d.titulo).replace(/[^a-z0-9]/g,'').slice(0,70);if(vistos.has(k))return false;vistos.add(k);return true}).map(d=>({...d,bus:norm(d.titulo+' '+d.resumen+' '+d.fuente)}));
+  const cu={};datos.forEach(d=>cu[d.fuente]=(cu[d.fuente]||0)+1);
+  $('fuente').innerHTML='<option value="">Todas las fuentes</option>'+Object.entries(cu).sort((a,b)=>b[1]-a[1]).slice(0,80).map(([f,n])=>`<option value="${esc(f)}">${esc(f)} (${n})</option>`).join('');
+  const hoy=datos.filter(d=>Date.now()-d.t<864e5).length,fo=(j.feeds||[]).filter(f=>f.ok).length;
+  $('act').textContent=j.actualizado?`Últimos ${j.dias} días · actualizado ${new Date(j.actualizado).toLocaleString('es-ES')}`:'Aún sin datos: la primera actualización automática está pendiente.';
+  $('stats').innerHTML=`<div class="stat"><b>${datos.length.toLocaleString('es-ES')}</b>convocatorias</div><div class="stat"><b>${hoy.toLocaleString('es-ES')}</b>últimas 24 h</div><div class="stat"><b>${fo.toLocaleString('es-ES')}</b>fuentes RSS</div>`;
+  pinta()}).catch(()=>{$('act').textContent='No se pudieron cargar los datos. Reintenta en unos minutos.'});
 // PayPal (botón fijo de donación)
 const c=window.CONFIG||{};
 if(c.PAYPAL_BUTTON_ID){const p=document.createElement('script');p.src='https://www.paypalobjects.com/donate/sdk/donate-sdk.js';p.charset='UTF-8';p.onload=()=>PayPal.Donation.Button({env:'production',hosted_button_id:c.PAYPAL_BUTTON_ID,image:{src:'https://www.paypalobjects.com/es_ES/ES/i/btn/btn_donateCC_LG.gif',alt:'Donar con PayPal',title:'PayPal - Donar un café'}}).render('#donate-button');document.body.appendChild(p)}else{$('cafe').hidden=true}
