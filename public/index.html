@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Corredera de Convocatorias","url":"https://convocatorias.xyz/","inLanguage":"es","potentialAction":{"@type":"SearchAction","target":"https://convocatorias.xyz/?q={q}","query-input":"required name=q"}}</script>
 <style>
-:root{--bg:#f4f6f9;--card:#fff;--tx:#1b2430;--mut:#667085;--ac:#0b6bcb;--bd:#e3e7ee;--new:#16a34a}
+:root{--bg:#f4f6f9;--card:#fff;--tx:#1b2430;--mut:#667085;--ac:#0b6bcb;--bd:#e3e7ee;--new:#15803d}
 @media(prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#18202a;--tx:#e8edf3;--mut:#93a0b1;--ac:#5aa9f5;--bd:#27323f;--new:#4ade80}}
 *{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
 header{background:linear-gradient(135deg,#0b6bcb,#0a4a8f);color:#fff;padding:22px 16px 18px}
@@ -71,16 +71,17 @@ input,select,.chip,.sh{min-height:44px}.sh{min-width:44px}
 #cafe{position:fixed;right:12px;bottom:12px;z-index:9;display:flex;align-items:center;gap:10px;background:#6f4e37;color:#fff;border-radius:14px;padding:8px 14px;text-decoration:none;box-shadow:0 4px 14px #0005;min-height:48px}
 #cafe[hidden]{display:none}#cafe:hover{background:#8a6246}#cafe svg{width:28px;height:28px;flex:none;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#cafe span{display:flex;flex-direction:column;line-height:1.2}#cafe b{font-size:.95rem}#cafe small{font-size:.72rem;opacity:.9}
 
-#ck:not([hidden])~#cafe{display:none}#mas[hidden]{display:none}.bar select{min-width:0;max-width:100%}
+#ck:not([hidden])~aside #cafe{display:none}#mas[hidden]{display:none}.bar select{min-width:0;max-width:100%}
 @media(max-width:560px){#ck{left:0;right:0;bottom:0;max-width:none;margin:0;border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));font-size:.95rem}#ck div{display:grid;grid-template-columns:1fr 1fr}#ck button{width:100%}}
 
 html,body{max-width:100%;overflow-x:hidden}.bar>*{min-width:0}.bar select{width:100%;text-overflow:ellipsis;flex:1 1 45%}.bar input{min-width:0;flex:1 1 100%}#ck{box-sizing:border-box;width:auto}#ck div{flex-wrap:wrap}#ck button{flex:1 1 120px}
 #arr{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:8;width:48px;height:48px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:1.3rem;cursor:pointer;box-shadow:0 3px 10px #0003}#arr[hidden]{display:none}@media print{#arr{display:none}}
+@media(prefers-color-scheme:dark){.nuevo{color:#052e16}.chip.on,#ck #cks{background:#0b6bcb;border-color:#0b6bcb}.tag{color:color-mix(in srgb,var(--c,#93a0b1) 45%,#fff)}}
 </style>
 </head>
 <body>
 <a class="skip" href="#lista">Saltar al contenido</a>
-<header><div class="w"><h1><svg class="logo" viewBox="0 0 24 24"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M7 2v3M10 2v3M13 2v3"/></svg>Corredera de Convocatorias</h1>
+<header><div class="w"><h1><svg class="logo" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M7 2v3M10 2v3M13 2v3"/></svg>Corredera de Convocatorias</h1>
 <div class="sub" id="act">Cargando…</div>
 <div class="stats" id="stats"></div></div></header>
 <main>
@@ -95,12 +96,12 @@ html,body{max-width:100%;overflow-x:hidden}.bar>*{min-width:0}.bar select{width:
 <noscript><p>Convocatorias de empleo, empleo público, oposiciones, ayudas, becas y subvenciones de toda España, actualizadas automáticamente cada pocos minutos desde miles de fuentes oficiales y medios. Activa JavaScript para ver el listado.</p></noscript>
 <button class="chip" id="mas" hidden>Ver más</button>
 <div class="ads"></div>
-<section class="info"><h2>¿Qué es esto?</h2>Agregador automático de fuentes públicas (BOE, boletines oficiales, ayuntamientos, diputaciones, comunidades autónomas, universidades, ministerios y medios) con convocatorias de empleo, empleo público, oposiciones, ayudas, becas y subvenciones de toda España: nacional, autonómico, provincial y local. Se actualiza solo varias veces al día. Cada enlace lleva a la fuente original: comprueba siempre las bases y los plazos oficiales.</section>
+<section class="info"><h2>¿Qué es esto?</h2>Agregador automático de fuentes públicas (BOE, boletines oficiales, ayuntamientos, diputaciones, comunidades autónomas, universidades, ministerios y medios) con convocatorias de empleo, empleo público, oposiciones, ayudas, becas y subvenciones de toda España: nacional, autonómico, provincial y local. Se actualiza solo cada pocos minutos. Cada enlace lleva a la fuente original: comprueba siempre las bases y los plazos oficiales.</section>
 </main>
-<footer>Corredera de Convocatorias · convocatorias.xyz · <a href="legal.html#aviso">Aviso legal</a> · <a href="legal.html#privacidad">Privacidad</a> · <a href="legal.html#cookies">Cookies</a> · <button class="lnk" id="gc">Gestionar cookies</button></footer>
+<footer>Corredera de Convocatorias · convocatorias.xyz · <a href="/legal#aviso">Aviso legal</a> · <a href="/legal#privacidad">Privacidad</a> · <a href="/legal#cookies">Cookies</a> · <button class="lnk" id="gc">Gestionar cookies</button></footer>
 <button id="arr" aria-label="Volver arriba" hidden>↑</button>
-<div id="ck" role="dialog" aria-label="Aviso de cookies" hidden><p>Usamos cookies de terceros (publicidad) solo si las aceptas. Más información en la <a href="legal.html#cookies">política de cookies</a>.</p><div><button id="ckn">Rechazar</button><button id="cks">Aceptar</button></div></div>
-<a id="cafe" href="#" target="_blank" rel="noopener" aria-label="Donar un café (1 euro) con PayPal" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.5 2.5 0 0 1 0 5h-2M7 2v3M10 2v3M13 2v3"/></svg><span><b>Donar un café</b><small>Gracias por ayudar · 1 €</small></span></a>
+<div id="ck" role="dialog" aria-label="Aviso de cookies" hidden><p>Usamos cookies de terceros (publicidad) solo si las aceptas. Más información en la <a href="/legal#cookies">política de cookies</a>.</p><div><button id="ckn">Rechazar</button><button id="cks">Aceptar</button></div></div>
+<aside aria-label="Donaciones"><a id="cafe" href="#" target="_blank" rel="noopener" aria-label="Donar un café (1 euro) con PayPal" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.5 2.5 0 0 1 0 5h-2M7 2v3M10 2v3M13 2v3"/></svg><span><b>Donar un café</b><small>Gracias por ayudar · 1 €</small></span></a></aside>
 <script src="config.js"></script>
 <script>
 const CATS={todas:'Todas',empleo:'Empleo','empleo-publico':'Empleo público',oposiciones:'Oposiciones',ayudas:'Ayudas',becas:'Becas',subvenciones:'Subvenciones'};
@@ -112,7 +113,7 @@ becas:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V16c0 1.500 3 3 6 3s6-1
 subvenciones:'<circle cx="12" cy="12" r="9"/><path d="M14.500 9a2.500 2 0 0 0-2.500-1.500c-1.500 0-2.500.8-2.500 2s1 1.700 2.500 2 2.500.8 2.500 2-1 2-2.500 2A2.500 2 0 0 1 9.500 15M12 6v1.500M12 16.500V18"/>',
 todas:'<path d="M4 6h16M4 12h16M4 18h16"/>'};
 const COL={empleo:'#0b6bcb','empleo-publico':'#7c3aed',oposiciones:'#c2410c',ayudas:'#be185d',becas:'#0f766e',subvenciones:'#a16207'};
-const ic=k=>`<svg class="ic" viewBox="0 0 24 24">${P[k]||''}</svg>`;
+const ic=k=>`<svg class="ic" aria-hidden="true" viewBox="0 0 24 24">${P[k]||''}</svg>`;
 let datos=[],cat='todas',vis=40;
 const $=id=>document.getElementById(id);
 const dec=s=>{const t=document.createElement('textarea');t.innerHTML=s;return t.value};
@@ -120,29 +121,28 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function hace(f){const m=(Date.now()-f)/6e4;if(m<60)return 'hace '+Math.max(1,Math.round(m))+' min';if(m<1440)return 'hace '+Math.round(m/60)+' h';const d=Math.round(m/1440);return d<2?'ayer':d<=30?'hace '+d+' días':new Date(f).toLocaleDateString('es-ES')}
 function filtra(ignoraCat){
-  const q=norm($('q').value.trim()),dias=+$('plazo').value,fu=$('fuente').value,te=$('terr').value,lim=dias?Date.now()-dias*864e5:0;
-  return datos.filter(d=>(ignoraCat||cat==='todas'||d.categoria===cat)&&d.t>=lim&&(!fu||d.fuente===fu)&&(!te||(d.zonas||[]).includes($('terr').value))&&(!q||d.bus.includes(q)));
+  const q=norm($('q').value).split(/\s+/).filter(Boolean),dias=+$('plazo').value,fu=$('fuente').value,te=$('terr').value,lim=Date.now()-(dias||7)*864e5;
+  return datos.filter(d=>(ignoraCat||cat==='todas'||d.categoria===cat)&&d.t>=lim&&(!fu||d.fuente===fu)&&(!te||(d.zonas||[]).includes($('terr').value))&&q.every(w=>d.bus.includes(w)));
 }
 function pintaChips(){const l=filtra(true);$('chips').innerHTML=Object.entries(CATS).map(([k,v])=>{const n=k==='todas'?l.length:l.filter(d=>d.categoria===k).length;return `<button class="chip ${k===cat?'on':''}" data-k="${k}">${ic(k)}${v} (${n})</button>`}).join('')}
 function pinta(){
   let l=filtra(false);
   if($('orden').value==='a')l=[...l].sort((a,b)=>a.titulo.localeCompare(b.titulo,'es'));
-  $('cnt').textContent=l.length.toLocaleString('es-ES')+' convocatorias';
+  $('cnt').textContent=l.length.toLocaleString('es-ES')+(l.length===1?' convocatoria':' convocatorias');
   $('lista').innerHTML=l.slice(0,vis).map((d,i)=>`<div class="item" style="--c:${COL[d.categoria]}"><a class="t" href="${esc(d.enlace)}" target="_blank" rel="noopener nofollow">${esc(d.titulo)}</a>
   ${d.resumen&&d.resumen!==d.titulo?`<div class="res">${esc(d.resumen.slice(0,200))}${d.resumen.length>200?'…':''}</div>`:''}
-  <div class="meta">${Date.now()-d.t<864e5*2?'<span class="nuevo">NUEVO</span>':''}<span class="tag">${ic(d.categoria)}${CATS[d.categoria]}</span><span>${esc(d.fuente)}</span><span>· ${hace(d.t)}</span><button class="sh" data-i="${i}" title="Compartir" aria-label="Compartir">↗</button></div></div>`).join('')||'<p>Sin resultados. Prueba con otra búsqueda o amplía el plazo.</p>';
+  <div class="meta">${Date.now()-d.t<864e5?'<span class="nuevo">NUEVO</span>':''}<span class="tag">${ic(d.categoria)}${CATS[d.categoria]}</span><span>${esc(d.fuente)}</span><span>· ${hace(d.t)}</span><button class="sh" data-i="${i}" title="Compartir" aria-label="Compartir">↗</button></div></div>`).join('')||'<p>Sin resultados. Prueba con otra búsqueda o amplía el plazo.</p>';
   window._l=l;$('mas').hidden=l.length<=vis;pintaChips();guardaURL();
 }
 $('lista').onclick=async e=>{const b=e.target.closest('.sh');if(!b)return;const d=window._l[+b.dataset.i];const data={title:d.titulo,text:d.titulo,url:d.enlace};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(d.enlace);b.textContent='✓'}}catch(_){}};
-$('chips').onclick=e=>{const k=e.target.dataset.k;if(k){cat=k;vis=40;pinta()}};
+$('chips').onclick=e=>{const k=e.target.closest('.chip')?.dataset.k;if(k){cat=k;vis=40;pinta()}};
 let tm;$('q').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{vis=40;pinta()},150)};
 ['plazo','fuente','orden','terr'].forEach(i=>$(i).onchange=()=>{vis=40;pinta()});$('mas').onclick=()=>{vis+=40;pinta()};
-const TERR=['Andalucía','Aragón','Asturias','Baleares','Canarias','Cantabria','Castilla-La Mancha','Castilla y León','Cataluña','Comunidad Valenciana','Extremadura','Galicia','La Rioja','Comunidad de Madrid','Murcia','Navarra','País Vasco','Álava','Albacete','Alicante','Almería','Ávila','Badajoz','Barcelona','Burgos','Cáceres','Cádiz','Castellón','Ciudad Real','Córdoba','Coruña','Cuenca','Girona','Granada','Guadalajara','Gipuzkoa','Huelva','Huesca','Jaén','León','Lleida','Lugo','Madrid','Málaga','Ourense','Palencia','Las Palmas','Pontevedra','Salamanca','Tenerife','Segovia','Sevilla','Soria','Tarragona','Teruel','Toledo','Valencia','Valladolid','Bizkaia','Zamora','Zaragoza','Ceuta','Melilla'];
 const UP=new URLSearchParams(location.search);const qp=UP.get('q');if(qp)$('q').value=qp;if(CATS[UP.get('c')])cat=UP.get('c');
 function guardaURL(){const u=new URLSearchParams();if($('q').value.trim())u.set('q',$('q').value.trim());if(cat!=='todas')u.set('c',cat);if($('plazo').value!=='0')u.set('p',$('plazo').value);if($('terr').value)u.set('t',$('terr').value);const x=u.toString();try{history.replaceState(null,'',x?'?'+x:location.pathname)}catch(_){}}
-fetch((window.CONFIG&&CONFIG.DATA_URL)||'data/convocatorias.json').then(r=>r.json()).then(j=>{
-  const vistos=new Set();
-  datos=j.items.map(d=>({...d,titulo:dec(d.titulo),resumen:dec(d.resumen),fuente:dec(d.fuente),t:Date.parse(d.fecha)})).filter(d=>{const k=norm(d.titulo).replace(/[^a-z0-9]/g,'').slice(0,70);if(vistos.has(k))return false;vistos.add(k);return true}).map(d=>({...d,bus:norm(d.titulo+' '+d.resumen+' '+d.fuente+' '+(d.zonas||[]).join(' '))}));
+const carga=n=>fetch((window.CONFIG&&CONFIG.DATA_URL)||'data/convocatorias.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{if(n>0)return new Promise(s=>setTimeout(s,2500)).then(()=>carga(n-1));throw e});
+carga(3).then(j=>{
+  datos=j.items.map(d=>({...d,titulo:dec(d.titulo),resumen:dec(d.resumen||''),fuente:dec(d.fuente),t:Date.parse(d.fecha)})).filter(d=>/^https?:/.test(d.enlace)&&CATS[d.categoria]&&Date.now()-d.t<7*864e5).map(d=>({...d,bus:norm(d.titulo+' '+d.resumen+' '+d.fuente+' '+CATS[d.categoria]+' '+(d.zonas||[]).join(' '))}));
   const cu={};datos.forEach(d=>cu[d.fuente]=(cu[d.fuente]||0)+1);
   $('fuente').innerHTML='<option value="">Todas las fuentes</option>'+Object.entries(cu).sort((a,b)=>b[1]-a[1]).slice(0,80).map(([f,n])=>`<option value="${esc(f)}">${esc(f)} (${n})</option>`).join('');
   const zc={};datos.forEach(d=>(d.zonas||[]).forEach(z=>zc[z]=(zc[z]||0)+1));$('terr').innerHTML='<option value="">Toda España</option>'+Object.entries(zc).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${n})</option>`).join('');
@@ -150,7 +150,7 @@ fetch((window.CONFIG&&CONFIG.DATA_URL)||'data/convocatorias.json').then(r=>r.jso
   $('act').textContent=j.actualizado?`Últimos ${j.dias} días · actualizado ${new Date(j.actualizado).toLocaleString('es-ES')}`:'Aún sin datos: la primera actualización automática está pendiente.';
   $('stats').innerHTML=`<div class="stat"><b>${datos.length.toLocaleString('es-ES')}</b>convocatorias</div><div class="stat"><b>${hoy.toLocaleString('es-ES')}</b>últimas 24 h</div><div class="stat"><b>${fo.toLocaleString('es-ES')}</b>fuentes activas</div>`;
   if(UP.get('p'))$('plazo').value=UP.get('p');if(UP.get('t'))$('terr').value=UP.get('t');
-  pinta()}).catch(()=>{$('act').textContent='No se pudieron cargar los datos. Reintenta en unos minutos.'});
+  pinta()}).catch(()=>{$('act').innerHTML='No se han podido cargar los datos. <button class="lnk" style="color:inherit" onclick="location.reload()">Reintentar</button>'});
 if('IntersectionObserver' in window)new IntersectionObserver(e=>{if(e[0].isIntersecting&&!$('mas').hidden){vis+=40;pinta()}},{rootMargin:'600px'}).observe($('mas'));
 const up=$('arr');addEventListener('scroll',()=>{up.hidden=scrollY<800},{passive:true});up.onclick=()=>scrollTo({top:0,behavior:'smooth'});
 // Donación (enlace directo a PayPal, sin cargar scripts de terceros)
@@ -158,10 +158,11 @@ const c=window.CONFIG||{};
 if(c.PAYPAL_BUTTON_ID){$('cafe').href='https://www.paypal.com/donate/?hosted_button_id='+encodeURIComponent(c.PAYPAL_BUTTON_ID);$('cafe').hidden=false}
 // Infolinks (solo con consentimiento)
 const cargaIL=()=>{if(c.INFOLINKS_PID&&!window._il){window._il=1;window.infolinks_pid=Number(c.INFOLINKS_PID);window.infolinks_wsid=Number(c.INFOLINKS_WSID||0);const i=document.createElement('script');i.async=true;i.src='https://resources.infolinks.com/js/infolinks_main.js';document.body.appendChild(i)}};
-const ck=localStorage.getItem('cookies-ok');
+const mem={get:()=>{try{return localStorage.getItem('cookies-ok')}catch(_){return null}},set:v=>{try{localStorage.setItem('cookies-ok',v)}catch(_){}}};
+const ck=mem.get();
 if(ck==='1')cargaIL();else if(ck===null)$('ck').hidden=false;
-$('cks').onclick=()=>{localStorage.setItem('cookies-ok','1');$('ck').hidden=true;cargaIL()};
-$('ckn').onclick=()=>{localStorage.setItem('cookies-ok','0');$('ck').hidden=true};
+$('cks').onclick=()=>{mem.set('1');$('ck').hidden=true;cargaIL()};
+$('ckn').onclick=()=>{mem.set('0');$('ck').hidden=true};
 $('gc').onclick=()=>{$('ck').hidden=false};
 </script>
 </body>

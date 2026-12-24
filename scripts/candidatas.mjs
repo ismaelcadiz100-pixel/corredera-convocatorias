@@ -53,11 +53,14 @@ for (const h of MEDIOS.slice(0, 150)) for (const [t, c] of [['oposiciones OR pla
 for (const m of MUNICIPIOS) addG(`m-${slug(m)}`, `${m}: convocatorias`, `"${m}" (oposiciones OR plazas OR ayudas OR subvenciones OR empleo) ayuntamiento`, 'auto');
 
 // Boletines y organismos con RSS propio (los que fallen o vengan vacíos no cuentan)
+const B = 'https://www.boe.es/rss/', C = 'https://www.gobiernodecanarias.org/boc/feeds/capitulo/', G = 'https://www.xunta.gal/diario-oficial-galicia/rss/';
 const oficiales = [
-  ['boe', 'BOE', 'https://www.boe.es/rss/boe.php'], ['boe-2b', 'BOE', 'https://www.boe.es/rss/boe.php?s=2B'], ['boe-3', 'BOE', 'https://www.boe.es/rss/boe.php?s=3'], ['boe-5b', 'BOE', 'https://www.boe.es/rss/boe.php?s=5B'],
-  ['boja', 'BOJA', 'https://www.juntadeandalucia.es/boja/distribucion/boja.xml'], ['bocm', 'BOCM', 'https://www.bocm.es/boletines.rss'], ['bocyl', 'BOCYL', 'https://bocyl.jcyl.es/rss.do'],
-  ['boc', 'BOC Canarias', 'https://www.gobiernodecanarias.org/boc/feeds/capitulo/oposiciones_concursos.rss'], ['boc-o', 'BOC Canarias', 'https://www.gobiernodecanarias.org/boc/feeds/capitulo/otras_resoluciones.rss'],
-].map(([id, nombre, url]) => ({ id, nombre, url, cat: 'auto', oficial: true, motor: 'oficial' }));
+  ['boe', 'BOE', B + 'boe.php'], ['boe-2b', 'BOE', B + 'boe.php?s=2B'], ['boe-3', 'BOE', B + 'boe.php?s=3'], ['boe-5b', 'BOE', B + 'boe.php?s=5B'],
+  ['boe-ayudas', 'BOE', B + 'canal.php?c=ayudas'], ['boe-becas', 'BOE', B + 'canal.php?c=becas'], ['boe-premios', 'BOE', B + 'canal.php?c=premios'], ['boe-oposiciones', 'BOE', B + 'canal_per.php?l=p&c=140'],
+  ['boja', 'BOJA', 'https://www.juntadeandalucia.es/boja/distribucion/boja.xml', ['Andalucía']],
+  ['boc-o', 'BOC Canarias', C + 'otras_resoluciones.rss', ['Canarias']], ['boc-p', 'BOC Canarias', C + 'autoridades_y_personal.rss', ['Canarias']], ['boc-a', 'BOC Canarias', C + 'anuncios.rss', ['Canarias']],
+  ['dog', 'DOG', G + 'Sumario_es.rss', ['Galicia']], ...[1, 2, 3, 4, 5, 6].map((n) => [`dog-${n}`, 'DOG', `${G}Seccion${n}_es.rss`, ['Galicia']]),
+].map(([id, nombre, url, zonas]) => ({ id, nombre, url, zonas, cat: 'auto', oficial: true, motor: 'oficial' }));
 // Identificadores siempre únicos: si dos fuentes coinciden, la segunda lleva sufijo
 const usados = new Set();
 for (const f of [...oficiales, ...bing, ...google]) { let id = f.id, n = 2; while (usados.has(id)) id = `${f.id}-${n++}`; f.id = id; usados.add(id); }
