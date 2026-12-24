@@ -108,8 +108,14 @@ async function componer(env) {
     feeds.push(...p.estado);
     for (const it of p.items) if (it.fecha >= desde && !mapa.has(it.enlace)) mapa.set(it.enlace, it);
   }
-  const lista = [...mapa.values()].sort((a, b) => b.fecha.localeCompare(a.fecha));
-  return JSON.stringify({ actualizado: t ? new Date(t).toISOString() : null, dias: DIAS, total: lista.length, feeds: feeds.sort((a, b) => a.id.localeCompare(b.id)), items: lista });
+  // Salida ligera: sin resumen repetido, sin lista completa de feeds (solo contadores y los que fallan)
+  const lista = [...mapa.values()].sort((a, b) => b.fecha.localeCompare(a.fecha)).map((x) => {
+    const r = x.resumen || '';
+    const igual = r.startsWith(x.titulo.slice(0, 40));
+    return { titulo: x.titulo, enlace: x.enlace, fecha: x.fecha, resumen: igual ? '' : r.slice(0, 180), categoria: x.categoria, fuente: x.fuente };
+  });
+  const fallan = feeds.filter((f) => !f.ok).map((f) => ({ id: f.id, nombre: f.nombre, ok: false, error: f.error }));
+  return JSON.stringify({ actualizado: t ? new Date(t).toISOString() : null, dias: DIAS, total: lista.length, fuentes: feeds.length, fuentesOk: feeds.length - fallan.length, feeds: fallan, items: lista });
 }
 
 const CORS = { 'access-control-allow-origin': '*', 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=120' };
