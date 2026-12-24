@@ -16,10 +16,10 @@ const FUERA_TXT = /M[eé]xico|mexican[oa]|\bPer[uú]\b|peruan[oa]|Colombia|Argen
 // "La plaza de San Julián" es un sitio, no un puesto
 const SITIO = /\b[Pp]laza (de |del |Mayor\b)(la |las |los |el )?(?!Polic|T[eé]cnic|Auxiliar|Administrativ|Bomber|Arquitect|Ingenier|Trabajador|Agente|Oficial|Profesor|M[eé]dic|Conserje|Pe[oó]n|Renfe|Correos|Gesti[oó]n|Enfermer|Psic|Secretari|Intervent)[A-ZÁÉÍÓÚ][\wáéíóúñ]*/g;
 const FUERA_HOST = /\.(mx|ar|pe|cl|co|ec|gt|uy|py|bo|ve|cr|pa|do|hn|sv|ni|cu|br|us|pr|au|uk|vn|it|de|fr|pt|in|ru|ch)$/i;
-const OFICIAL = /(^|\.)(boe\.es|juntadeandalucia\.es|gobiernodecanarias\.org|bocyl\.jcyl\.es|xunta\.gal|bocm\.es)$/i;
+const OFICIAL = /(^|\.)(boe\.es|juntadeandalucia\.es|gobiernodecanarias\.org|bocyl\.jcyl\.es|xunta\.gal|bocm\.es|doe\.juntaex\.es|borm\.es|infosubvenciones\.es)$/i;
 
 export const hostDe = (u) => { try { return new URL(u).hostname; } catch { return ''; } };
-export const esOficial = (enlace) => OFICIAL.test(hostDe(enlace)) && /BOE-|\/boja\/|\/boc\/|bocyl|diario-oficial-galicia|dog\//i.test(enlace);
+export const esOficial = (enlace) => OFICIAL.test(hostDe(enlace)) && /BOE-|\/boja\/|\/boc\/|bocyl|diario-oficial-galicia|dog\/|\/pdfs\/doe\/|\/services\/anuncio\/|\/bdnstrans\/GE\//i.test(enlace);
 export const hostFuera = (h) => FUERA_HOST.test(h);
 
 
@@ -52,7 +52,9 @@ export function esConvocatoria(titulo) {
 }
 // Los boletines oficiales usan un lenguaje fijo: basta con que hable de una convocatoria
 const OFICIAL_SI = /convoca|\bayudas?\b|\bbecas?\b|subvenci|oposici|proceso selectivo|procesos selectivos|pruebas selectivas|\bplazas?\b|bolsa de (empleo|trabajo)|oferta de empleo|lista de (admitidos|espera)|personas? aspirantes?|premios?\b/i;
-export const oficialVale = (titulo) => OFICIAL_SI.test(titulo);
+// Nombramientos, ceses y subvenciones a dedo no son convocatorias (y llevan nombres de personas)
+const OFICIAL_NO = /\bse nombran?\b(?!.*tribunal)|\bnombramientos?\b|\bcese\b|toma de posesi[oó]n|concesi[oó]n (directa|de (la |una )?subv)|concessi[oó]|subvenci[oó]n(es)? (directas?|nominativas?)|nominativ|\bconvenio\b|adjudicaci[oó]n directa|\bconcede(n|r)?\b/i;
+export const oficialVale = (titulo) => OFICIAL_SI.test(titulo) && !OFICIAL_NO.test(titulo);
 
 // Texto en UTF-8 leído como Latin-1 ("AndalucÃ­a")
 export function arregla(s) {

@@ -22,7 +22,7 @@ const ALIAS = {
 };
 const re = (p) => new RegExp(`(?<![\\p{L}])(?:${p})(?![\\p{L}])`, 'u');
 const patron = (z) => re(ALIAS[z] || sinTildes(z));
-const PADRE = {}; for (const [c, ps] of Object.entries(CCAA)) for (const p of ps) PADRE[p] = c;
+export const PADRE = {}; for (const [c, ps] of Object.entries(CCAA)) for (const p of ps) PADRE[p] = c;
 export const TERRITORIOS = [...Object.keys(CCAA), ...Object.keys(PADRE)];
 const PAT = Object.fromEntries(TERRITORIOS.map((z) => [z, patron(z)]));
 // "León" no debe saltar con "Castilla y León", ni "Santander" con el banco

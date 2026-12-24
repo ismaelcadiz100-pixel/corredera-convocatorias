@@ -9,6 +9,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { candidatas } from './candidatas.mjs';
 import { territorios, pruebaZona, sinTildes } from './zonas.mjs';
+import { generaPaginas } from './paginas.mjs';
 import { esConvocatoria, esOficial, oficialVale, hostDe, hostFuera, fiable, nombreFuente, limpiaTitulo, esSeccion, sinRepetidas } from './filtros.mjs';
 
 const DIR = new URL('../public/data/', import.meta.url);
@@ -50,20 +51,28 @@ function entradas(xml) {
   });
 }
 
+// Base de Datos Nacional de Subvenciones (JSON): el órgano que convoca sirve para saber el territorio
+const MENUDAS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'i', 'e', 'en', 'da', 'do', 'para', 'por']);
+const nombrePropio = (s) => s.toLowerCase().replace(/[\p{L}]+/gu, (w, i) => i && MENUDAS.has(w) ? w : w[0].toUpperCase() + w.slice(1));
+function entradasBdns(texto) {
+  return (JSON.parse(texto).content || []).map((c) => ({ titulo: limpia(c.descripcion), enlace: `https://www.infosubvenciones.es/bdnstrans/GE/es/convocatorias/${c.numeroConvocatoria}`, fecha: Date.parse(c.fechaRecepcion), resumen: 'Convoca: ' + [...new Set([c.nivel3, c.nivel1 === 'ESTADO' ? '' : c.nivel2].filter(Boolean).map(nombrePropio))].join(' · '), fuente: '' }));
+}
+
 async function probar(f) {
+  const bdns = f.id.startsWith('bdns');
   const url = f.url || `https://news.google.com/rss/search?q=${encodeURIComponent(f.q + ' when:7d')}&hl=es&gl=ES&ceid=ES:es`;
-  const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', 'accept-language': 'es-ES,es' }, signal: AbortSignal.timeout(20000) });
+  const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', 'accept-language': 'es-ES,es', ...(bdns ? { accept: 'application/json' } : {}) }, signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const buf = await r.arrayBuffer();
   const juego = ((r.headers.get('content-type') || '').match(/charset=["']?([\w-]+)/i) || new TextDecoder('latin1').decode(buf.slice(0, 200)).match(/encoding=["']([\w-]+)/i) || [])[1] || 'utf-8';
   let xml = new TextDecoder(juego).decode(buf); if (xml.includes('\ufffd')) xml = new TextDecoder('windows-1252').decode(buf);
-  if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('no es RSS');
-  const enZona = pruebaZona(f.nombre); let n = 0;
-  for (const b of entradas(xml)) {
-    const { fecha, enlace } = b;
+  if (!bdns && !/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('no es RSS');
+  const enZona = f.oficial ? null : pruebaZona(f.nombre); let n = 0;
+  for (const b of bdns ? entradasBdns(xml) : entradas(xml)) {
+    const { fecha } = b, enlace = f.oficial ? b.enlace.replace(/^http:/, 'https:') : b.enlace;
     if (!b.titulo || !/^https?:/.test(enlace) || !(fecha >= desde) || fecha > Date.now() + 24 * H) continue;
     const host = hostDe(b.origen || enlace); if (!host || hostFuera(host)) continue;
-    const autor = b.fuente || (f.oficial ? f.nombre : host), fuente = nombreFuente(autor), titulo = limpiaTitulo(b.titulo, autor), resumen = f.oficial ? b.resumen : '', txt = titulo + ' ' + resumen;
+    const autor = b.fuente || (f.oficial ? f.nombre : host), fuente = nombreFuente(autor), titulo = limpiaTitulo(f.id === 'borm' ? b.titulo.replace(/^\d+ /, '').replace(/ \(\d+ p[aá]gina.*$/, '') : b.titulo, autor), resumen = f.oficial ? b.resumen : '', txt = titulo + ' ' + resumen;
     if ((!f.oficial && !fiable(fuente, host, txt)) || !vale(titulo, enlace)) continue;
     const cat = (REGLAS.find(([, x]) => x.test(titulo)) || REGLAS.find(([, x]) => x.test(resumen)) || [f.cat])[0];
     if (cat === 'auto') continue;
@@ -106,7 +115,7 @@ function turnos(lista) {
   return cola;
 }
 
-await Promise.all([carril('Oficiales', candidatas.oficiales, 3, 0), carril('Google', turnos(candidatas.google), 1, 1200)]);
+await Promise.all([carril('Oficiales', candidatas.oficiales.filter((f) => !/^bdns-[1-9]/.test(f.id) || inicio - hora(f) > 3 * H), 3, 500), carril('Google', turnos(candidatas.google), 1, 1200)]);
 
 const todas = [...candidatas.oficiales, ...candidatas.google], ids = new Set(todas.map((f) => f.id));
 for (const id of Object.keys(estado)) if (!ids.has(id)) delete estado[id];
@@ -117,5 +126,6 @@ const salida = { actualizado: new Date().toISOString(), dias: DIAS, total: items
 await writeFile(new URL('convocatorias.json', DIR), JSON.stringify(salida));
 await writeFile(new URL('estado.json', DIR), JSON.stringify(estado));
 await writeFile(new URL('almacen.json', DIR), JSON.stringify(items));
+await generaPaginas(DIR, items, { actualizado: salida.actualizado, activas, historial: await leer('historial.json', {}) });
 console.log({ candidatas: todas.length, probadas, activas, antes, noticias: items.length, errores });
 if (!items.length) process.exit(1); // no publicar una web vacía

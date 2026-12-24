@@ -25,7 +25,7 @@ const porMedio = (h, temas) => { for (const [t, c] of temas) add(`s-${slug(h)}-$
 for (const h of MEDIOS) porMedio(h, POR_MEDIO.slice(0, 2));
 for (const h of MEDIOS) porMedio(h, POR_MEDIO.slice(2));
 
-// Medios españoles nuevos que van apareciendo en las noticias ya publicadas: entran solos
+// Medios españoles nuevos que van apareciendo en las noticias ya publicadas: entran solos, con cuatro búsquedas cada uno
 let publicadas = []; try { publicadas = leer('../public/data/almacen.json'); } catch {}
 const nuevos = new Set();
 for (const x of publicadas) {
@@ -33,7 +33,7 @@ for (const x of publicadas) {
   h = h.replace(/^www\./, '');
   if (!/(^|\.)(google|bing|msn|yahoo)\./.test(h) && !hostBloqueado(h) && (hostEspanol(h) || x.zonas?.length) && !MEDIOS.includes(h)) nuevos.add(h);
 }
-for (const h of [...nuevos].sort()) porMedio(h, POR_MEDIO.slice(0, 2));
+for (const h of [...nuevos].sort()) porMedio(h, POR_MEDIO.slice(0, 4));
 
 // Zona por tema, agrupando palabras parecidas para que cada búsqueda traiga más
 const GRUPOS = [['(ayudas OR subvenciones) (autónomos OR pymes OR empresas)', 'ayudas'], ['(ayudas OR subvenciones) (agricultura OR ganadería OR agricultores)', 'ayudas'], ['ayudas (vivienda OR alquiler OR rehabilitación)', 'ayudas'], ['ayudas (familias OR mayores OR dependencia OR discapacidad)', 'ayudas'], ['(ayudas OR subvenciones) (cultura OR deporte OR asociaciones)', 'subvenciones'], ['ayudas (jóvenes OR mujeres OR contratación)', 'ayudas'], ['(diputación OR cabildo) (ayudas OR subvenciones OR plazas)', 'auto'], ['(plazas OR oposiciones) (policía OR bomberos)', 'oposiciones'], ['(plazas OR oposiciones OR bolsa) (sanidad OR hospital OR enfermería OR médicos)', 'oposiciones'], ['(plazas OR oposiciones) (docentes OR profesores OR maestros)', 'oposiciones'], ['(plazas OR oposiciones) (administrativo OR auxiliar OR técnico)', 'oposiciones'], ['"plan de empleo" OR "programa de empleo" OR "taller de empleo"', 'empleo'], ['"puestos de trabajo" OR vacantes OR contratará', 'empleo'], ['universidad (becas OR plazas OR ayudas)', 'becas'], ['"proceso selectivo" OR "lista de admitidos" OR interinos', 'empleo-publico'], ['ayuntamiento (convoca OR convocatoria OR bases)', 'auto']];
@@ -60,7 +60,11 @@ const oficiales = [
   ['boja', 'BOJA', 'https://www.juntadeandalucia.es/boja/distribucion/boja.xml', ['Andalucía']],
   ['boc-o', 'BOC Canarias', C + 'otras_resoluciones.rss', ['Canarias']], ['boc-a', 'BOC Canarias', C + 'anuncios.rss', ['Canarias']],
   ['dog', 'DOG', G + 'Sumario_es.rss', ['Galicia']], ...[1, 2, 3, 4, 5, 6].map((n) => [`dog-${n}`, 'DOG', `${G}Seccion${n}_es.rss`, ['Galicia']]),
-].map(([id, nombre, url, zonas]) => ({ id, nombre, url, zonas, cat: 'auto', oficial: true, motor: 'oficial' }));
+  ...[2, 3, 4].map((n) => [`doe-${n}`, 'DOE Extremadura', `https://doe.juntaex.es/rss/rss.php?seccion=${n}`, ['Extremadura']]),
+  ['borm', 'BORM Murcia', 'https://www.borm.es/rss/boletin.xml', ['Murcia']],
+  // Base de Datos Nacional de Subvenciones: todas las administraciones de España (reutilización permitida citando el origen)
+  ...[0, 1, 2, 3, 4, 5].map((n) => [`bdns-${n}`, 'Base Nacional de Subvenciones', `https://www.infosubvenciones.es/bdnstrans/api/convocatorias/ultimas?vpd=GE&page=${n}&pageSize=200`]),
+].map(([id, nombre, url, zonas]) => ({ id, nombre, url, zonas, cat: id.startsWith('bdns') ? 'subvenciones' : 'auto', oficial: true, motor: 'oficial' }));
 // Identificadores siempre únicos: si dos fuentes coinciden, la segunda lleva sufijo
 const usados = new Set();
 for (const f of [...oficiales, ...google]) { let id = f.id, n = 2; while (usados.has(id)) id = `${f.id}-${n++}`; f.id = id; usados.add(id); }
