@@ -42,7 +42,7 @@ export function arregla(s) {
   try { return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(s, (c) => { const n = c.charCodeAt(0); if (n > 255) throw 0; return n; })); } catch { return s; }
 }
 export function nombreFuente(f) {
-  const n = arregla(f).replace(/ on MSN$/i, '').replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '').trim();
+  const n = f === 'x' ? 'X (Twitter)' : arregla(f).replace(/ on MSN$/i, '').replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '').trim();
   return n.length > 48 ? n.slice(0, 47).trimEnd() + '…' : n;
 }
 // Google News añade " - Nombre del medio" al titular
@@ -52,6 +52,7 @@ export function limpiaTitulo(titulo, fuente) {
     const i = t.toLowerCase().lastIndexOf(' - ' + f.toLowerCase());
     if (f && i > 20 && i + 3 + f.length >= t.length) t = t.slice(0, i).trim();
   }
+  t = t.replace(/\s*https?:\/\/t\.co\/\S+/g, '');
   return t.replace(/\s+[-|]\s+(https?:\/\/|www\.)\S+$/i, '');
 }
 // Portadas de sección, no noticias
@@ -61,6 +62,7 @@ export const esSeccion = (titulo, enlace) => titulo.split(/\s+/).length < 4 || /
 const palabras = (s) => new Set(sinTildes(s).toLowerCase().match(/[a-z0-9,.]*[a-z0-9]{3,}|\d+/g) || []);
 export function sinRepetidas(items) {
   const indirecto = (x) => /msn\.com|news\.google/.test(x.enlace), indice = new Map(), fuera = new Set();
+  const enlaces = new Set(); items = items.filter((x) => !enlaces.has(x.enlace) && enlaces.add(x.enlace));
   const datos = items.map((x) => ({ x, p: palabras(x.titulo), n: (x.titulo.match(/\d[\d.,]*/g) || []).join(), may: new Set((x.titulo.match(/(?<=\s)[A-ZÁÉÍÓÚÑ][\wáéíóúñ]+/g) || []).map((m) => sinTildes(m).toLowerCase())), ini: sinTildes((x.titulo.match(/^[A-ZÁÉÍÓÚÑ]\S*/) || [''])[0]).toLowerCase() }));
   datos.sort((a, b) => indirecto(a.x) - indirecto(b.x));
   for (const d of datos) {

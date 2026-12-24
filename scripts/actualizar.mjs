@@ -84,7 +84,7 @@ async function probar(f) {
 async function carril(nombre, lista, hilos, pausa, repetir) {
   const activa = (f) => (estado[f.id] || [0, 0])[1] > 0, hora = (f) => (estado[f.id] || [0])[0];
   // primero las activas; luego las de reserva, empezando por las que llevan más tiempo sin probarse
-  const cola = [...lista.filter((f) => activa(f) && inicio - hora(f) > repetir), ...lista.filter((f) => !activa(f) && inicio - hora(f) > 20 * H).sort((a, b) => hora(a) - hora(b))];
+  const cola = [...lista.filter((f) => activa(f) && inicio - hora(f) > repetir), ...lista.filter((f) => !activa(f) && (f.oficial || inicio - hora(f) > 20 * H)).sort((a, b) => hora(a) - hora(b))];
   let i = 0, ok = 0, mal = 0, seguidos = 0, espera = pausa;
   await Promise.all(Array.from({ length: hilos }, async () => {
     while (i < cola.length && Date.now() - inicio < LIMITE && seguidos < 60) {

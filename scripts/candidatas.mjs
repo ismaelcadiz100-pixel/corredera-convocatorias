@@ -58,7 +58,7 @@ const oficiales = [
   ['boe', 'BOE', B + 'boe.php'], ['boe-2b', 'BOE', B + 'boe.php?s=2B'], ['boe-3', 'BOE', B + 'boe.php?s=3'], ['boe-5b', 'BOE', B + 'boe.php?s=5B'],
   ['boe-ayudas', 'BOE', B + 'canal.php?c=ayudas'], ['boe-becas', 'BOE', B + 'canal.php?c=becas'], ['boe-premios', 'BOE', B + 'canal.php?c=premios'], ['boe-oposiciones', 'BOE', B + 'canal_per.php?l=p&c=140'],
   ['boja', 'BOJA', 'https://www.juntadeandalucia.es/boja/distribucion/boja.xml', ['Andalucía']],
-  ['boc-o', 'BOC Canarias', C + 'otras_resoluciones.rss', ['Canarias']], ['boc-p', 'BOC Canarias', C + 'autoridades_y_personal.rss', ['Canarias']], ['boc-a', 'BOC Canarias', C + 'anuncios.rss', ['Canarias']],
+  ['boc-o', 'BOC Canarias', C + 'otras_resoluciones.rss', ['Canarias']], ['boc-a', 'BOC Canarias', C + 'anuncios.rss', ['Canarias']],
   ['dog', 'DOG', G + 'Sumario_es.rss', ['Galicia']], ...[1, 2, 3, 4, 5, 6].map((n) => [`dog-${n}`, 'DOG', `${G}Seccion${n}_es.rss`, ['Galicia']]),
 ].map(([id, nombre, url, zonas]) => ({ id, nombre, url, zonas, cat: 'auto', oficial: true, motor: 'oficial' }));
 // Identificadores siempre únicos: si dos fuentes coinciden, la segunda lleva sufijo
