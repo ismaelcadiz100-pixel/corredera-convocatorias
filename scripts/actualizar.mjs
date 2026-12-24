@@ -27,8 +27,10 @@ const RUIDO = /plazas? de (abastos|toros|garaje|aparcamiento)|plazas hoteleras|h
 const FUERA_TXT = /M[eé]xico|mexican[oa]|\bPer[uú]\b|peruan[oa]|Colombia|Argentin|\bChile\b|chilen[oa]|Ecuador|Bolivia|Guatemala|Honduras|Venezuela|venezolan|El Salvador|Nicaragua|Costa Rica|Panam[aá]|Paragua|Urugua|Rep[uú]blica Dominicana|Puerto Rico|Pronabec|Beca 18|Benito Ju[aá]rez|Rita Cetina|\bANSES\b|Minedu|ICETEX|Bienestar 202|\bpesos\b|\bsoles\b|\bUGEL\b|Milei|Sheinbaum|\bKast\b|Bogot[aá]|Agencia Andina|Infobae|Edomex|Senacyt/i;
 const POLITICA = /\boposici[oó]n\b/i, EXAMEN = /plaza|convoca|examen|aspirant|temario|concurso|oposiciones|libre|prueba|admitid|bases|cuerpo/i;
 // "Plazas" que no son de empleo: aparcamientos, albergues... y noticias de partidos
-const OTRAS_PLAZAS = /(aparcamientos?|p[aá]rking|sin hogar|albergue|camas)\b.*\bplazas\b|\bplazas\b.*\b(aparcamientos?|p[aá]rking|sin hogar|albergue|hoteler)|grupos? parlamentarios?/i, SI_EMPLEO = /oposici[oó]n(es)?\b|convoca|vigilante|personal|empleo p[uú]blico/i;
-const fuera = (t) => (OTRAS_PLAZAS.test(t) && !SI_EMPLEO.test(t)) || RUIDO.test(t) || FUERA_TXT.test(t) || (POLITICA.test(t) && !EXAMEN.test(t)) || t.includes('\ufffd');
+const OTRAS_PLAZAS = /(aparcamientos?|p[aá]rking|estacionamiento|centro de d[ií]a|sin hogar|albergue|camas)\b.*\bplazas\b|\bplazas\b.*\b(aparcamientos?|p[aá]rking|estacionamiento|centro de d[ií]a|sin hogar|albergue|hoteler)|grupos? parlamentarios?/i, SI_EMPLEO = /oposici[oó]n(es)?\b|convoca|admitid|\bbases\b|gerocultor|auxiliar|vigilante|personal|empleo p[uú]blico/i;
+// "La plaza de San Julián" es un sitio, no un puesto; las subvenciones electorales tampoco son convocatorias
+const SITIO = /\b[Pp]laza (de |del )?(la |las |los |el )?(?!Polic|T[eé]cnic|Auxiliar|Administrativ|Bomber|Arquitect|Ingenier|Trabajador|Agente|Oficial|Profesor|M[eé]dic|Conserje|Pe[oó]n)[A-ZÁÉÍÓÚ][\wáéíóúñ]*/g;
+const fuera = (t) => (/\b[Pp]laza\b/.test(t) && !SI_EMPLEO.test(t) && !RELEVANTE.test(t.replace(SITIO, ' '))) || /subvenci\S+ electoral/i.test(t) || (OTRAS_PLAZAS.test(t) && !SI_EMPLEO.test(t)) || RUIDO.test(t) || FUERA_TXT.test(t) || (POLITICA.test(t) && !EXAMEN.test(t)) || t.includes('\ufffd');
 const FUERA = /\.(mx|ar|pe|cl|co|ec|gt|uy|py|bo|ve|cr|pa|do|hn|sv|ni|cu|br|us|pr)$/i;
 
 function real(enlace) { // Bing envuelve el enlace: sacamos el original
@@ -38,7 +40,7 @@ function real(enlace) { // Bing envuelve el enlace: sacamos el original
 const clave = (t) => sinTildes(t.replace(/\s[-|–]\s[^-|–]{2,40}$/, '').toLowerCase()).replace(/[^a-z0-9]/g, '').slice(0, 70);
 
 const estado = await leer('estado.json', {}); // id -> [hora, noticias]
-const almacen = new Map((await leer('almacen.json', [])).filter((x) => Date.parse(x.fecha) >= desde && !fuera(x.titulo) && !FUERA_TXT.test(x.fuente)).map((x) => [clave(x.titulo), x]));
+const almacen = new Map((await leer('almacen.json', [])).filter((x) => Date.parse(x.fecha) >= desde && !fuera(x.titulo) && !FUERA_TXT.test(x.fuente)).map((x) => [clave(x.titulo), { ...x, zonas: [...new Set([...(x.zonas || []), ...territorios(x.titulo + ' ' + x.resumen)])] }]));
 const antes = almacen.size;
 const errores = {};
 

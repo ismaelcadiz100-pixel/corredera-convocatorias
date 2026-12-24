@@ -35,7 +35,7 @@ for (const z of [...PROV, ...CCAA]) for (const t of PUESTOS) add(`p-${slug(z)}-$
 
 // Tanda: todos los demás municipios de España (nombres oficiales del INE), con su provincia
 const PUEBLOS = JSON.parse(readFileSync(new URL('./pueblos.json', import.meta.url)));
-for (const [prov, lista] of Object.entries(PUEBLOS)) for (const m of lista) for (const [t, c] of [['empleo plazas', 'empleo'], ['ayudas subvenciones', 'ayudas']]) add(`q-${slug(prov)}-${slug(m)}-${slug(t)}`, `${m} (${prov}): ${t}`, `ayuntamiento "${m}" ${prov} ${t}`, c, { pueblo: m, prov });
+for (const [prov, lista] of Object.entries(PUEBLOS)) for (const m of lista) for (const [t, c] of [['ayuntamiento', 'auto'], ['ayudas', 'ayudas']]) add(`q2-${slug(prov)}-${slug(m)}-${slug(t)}`, `${m} (${prov}): ${t}`, `${t} ${m}`, c, { pueblo: m, prov });
 
 // Tanda automática: medios españoles nuevos que van apareciendo en las noticias ya publicadas
 let publicadas = []; try { publicadas = JSON.parse(readFileSync(new URL('../public/data/almacen.json', import.meta.url))); } catch {}

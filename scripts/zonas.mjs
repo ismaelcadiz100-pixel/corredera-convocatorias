@@ -27,8 +27,15 @@ export const TERRITORIOS = [...Object.keys(CCAA), ...Object.keys(PADRE)];
 const PAT = Object.fromEntries(TERRITORIOS.map((z) => [z, patron(z)]));
 // "León" no debe saltar con "Castilla y León", ni "Santander" con el banco
 const limpiaZ = (z, t) => z === 'León' ? t.replace(/Castilla y Leon/g, '') : z === 'Cantabria' ? t.replace(/(Banco|Becas|Fundacion|Universidades) Santander|Santander (Open|Universidades|X)/g, '') : z === 'Valencia' ? t.replace(/Valencia de Alcantara/g, '') : t;
+// Municipio -> provincia: los conocidos valen por su nombre; el resto, solo detrás de "Ayuntamiento de"
+const { grandes: GRANDES, todos: TODOS } = JSON.parse(readFileSync(new URL('./municipio-provincia.json', import.meta.url)));
+const escapa = (n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const RE_GRANDES = new RegExp(`(?<![\\p{L}])(${Object.keys(GRANDES).sort((a, b) => b.length - a.length).map(escapa).join('|')})(?![\\p{L}])`, 'gu');
+const RE_AYTO = /(?:[Aa]yuntamiento|[Cc]oncello|[Aa]juntament|[Mm]unicipio) (?:de |do |da |d')((?:[A-Z][\p{L}'-]*|de|del|la|las|los|el|i|y)(?: (?:[A-Z][\p{L}'-]*|de|del|la|las|los|el|i|y))*)/gu;
 export function territorios(texto) {
-  const t = sinTildes(texto), r = new Set();
+  const t = sinTildes(texto), r = new Set(), pon = (z) => { r.add(z); if (PADRE[z]) r.add(PADRE[z]); };
+  for (const m of t.matchAll(RE_GRANDES)) pon(GRANDES[m[1]]);
+  for (const m of t.matchAll(RE_AYTO)) for (let p = m[1].split(' '); p.length; p.pop()) if (Object.hasOwn(TODOS, p.join(' '))) { pon(TODOS[p.join(' ')]); break; }
   for (const z of TERRITORIOS) if (PAT[z].test(limpiaZ(z, t))) { r.add(z); if (PADRE[z]) r.add(PADRE[z]); }
   return [...r];
 }
