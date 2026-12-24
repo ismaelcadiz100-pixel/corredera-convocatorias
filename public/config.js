@@ -5,6 +5,6 @@ window.CONFIG = {
   // ID del boton de donacion de PayPal (Donar un cafe)
   PAYPAL_BUTTON_ID: "R64JX2KZR25WL",
   // Infolinks: tu PID y WSID (los da Infolinks al registrar el sitio; WSID suele ser 0)
-  INFOLINKS_PID: "3450974",
+  INFOLINKS_PID: "",
   INFOLINKS_WSID: "0"
 };
