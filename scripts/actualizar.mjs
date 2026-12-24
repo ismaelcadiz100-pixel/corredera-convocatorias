@@ -23,7 +23,10 @@ const REGLAS = [
   ['subvenciones', /subvenci/i], ['ayudas', /\bayudas?\b|\bbonos?\b|cheque/i],
   ['empleo-publico', /empleo p[uú]blico|bolsa de (empleo|trabajo)|funcionari|personal laboral/i], ['empleo', /\bempleos?\b|contrataci|\bprácticas\b|vacantes?|puestos? de trabajo/i]];
 const RELEVANTE = /convocatoria|convoca\b|convocan|\bayudas?\b|\bbecas?\b|subvenci|oposici[oó]n(es)?\b|empleo|\bplazas?\b (de|para|en)|\d+ (nuevas )?plazas|bolsa de (empleo|trabajo)|\bbono\b|cheque|proceso selectivo|vacantes?|puestos? de trabajo/i;
-const RUIDO = /hor[oó]scopo|loter[ií]a|quiniela|f[uú]tbol|baloncesto|\bliga\b|\bgol(es)?\b|fichaje|asesin|apuñal|detenid[oa]s?\b|tiroteo|\bibex\b|previsi[oó]n meteorol|l[ií]der de la oposici[oó]n|oposici[oó]n (critica|acusa|exige|pide|venezolana)/i;
+const RUIDO = /plazas? de (abastos|toros|garaje|aparcamiento)|plazas hoteleras|hor[oó]scopo|loter[ií]a|quiniela|f[uú]tbol|baloncesto|\bliga\b|\bgol(es)?\b|fichaje|asesin|apuñal|detenid[oa]s?\b|tiroteo|\bibex\b|previsi[oó]n meteorol|l[ií]der de la oposici[oó]n|oposici[oó]n (critica|acusa|exige|pide|venezolana)/i;
+const FUERA_TXT = /M[eé]xico|mexican[oa]|\bPer[uú]\b|peruan[oa]|Colombia|Argentin|\bChile\b|chilen[oa]|Ecuador|Bolivia|Guatemala|Honduras|Venezuela|venezolan|El Salvador|Nicaragua|Costa Rica|Panam[aá]|Paragua|Urugua|Rep[uú]blica Dominicana|Puerto Rico|Pronabec|Beca 18|Benito Ju[aá]rez|Rita Cetina|\bANSES\b|Minedu|ICETEX|Bienestar 202|\bpesos\b|\bsoles\b|\bUGEL\b|Milei|Sheinbaum|\bKast\b|Bogot[aá]|Agencia Andina|Infobae|Edomex|Senacyt/i;
+const POLITICA = /\boposici[oó]n\b/i, EXAMEN = /plaza|convoca|examen|aspirant|temario|concurso|oposiciones|libre|prueba|admitid|bases|cuerpo/i;
+const fuera = (t) => RUIDO.test(t) || FUERA_TXT.test(t) || (POLITICA.test(t) && !EXAMEN.test(t)) || t.includes('\ufffd');
 const FUERA = /\.(mx|ar|pe|cl|co|ec|gt|uy|py|bo|ve|cr|pa|do|hn|sv|ni|cu|br|us|pr)$/i;
 
 function real(enlace) { // Bing envuelve el enlace: sacamos el original
@@ -33,7 +36,7 @@ function real(enlace) { // Bing envuelve el enlace: sacamos el original
 const clave = (t) => sinTildes(t.replace(/\s[-|–]\s[^-|–]{2,40}$/, '').toLowerCase()).replace(/[^a-z0-9]/g, '').slice(0, 70);
 
 const estado = await leer('estado.json', {}); // id -> [hora, noticias]
-const almacen = new Map((await leer('almacen.json', [])).filter((x) => Date.parse(x.fecha) >= desde).map((x) => [clave(x.titulo), x]));
+const almacen = new Map((await leer('almacen.json', [])).filter((x) => Date.parse(x.fecha) >= desde && !fuera(x.titulo) && !FUERA_TXT.test(x.fuente)).map((x) => [clave(x.titulo), x]));
 const antes = almacen.size;
 const errores = {};
 
@@ -43,21 +46,23 @@ async function probar(f) {
     : `https://www.bing.com/news/search?q=${encodeURIComponent(f.q)}&format=rss&setlang=es-ES&cc=ES${f.extra || ''}`);
   const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', 'accept-language': 'es-ES,es' }, signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
-  const xml = f.latin ? new TextDecoder('latin1').decode(await r.arrayBuffer()) : await r.text();
-  if (!/<(rss|feed)[\s>]/i.test(xml)) throw new Error('no es RSS');
+  const buf = await r.arrayBuffer();
+  const juego = ((r.headers.get('content-type') || '').match(/charset=["']?([\w-]+)/i) || new TextDecoder('latin1').decode(buf.slice(0, 200)).match(/encoding=["']([\w-]+)/i) || [])[1] || 'utf-8';
+  let xml = new TextDecoder(juego).decode(buf); if (xml.includes('\ufffd')) xml = new TextDecoder('windows-1252').decode(buf);
+  if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('no es RSS');
   const enZona = pruebaZona(f.nombre); let n = 0;
-  for (const b of xml.match(/<item>[\s\S]*?<\/item>/gi) || []) {
+  for (const b of xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || []) {
     const fecha = Date.parse(limpia(tag(b, 'pubDate'))), titulo = limpia(tag(b, 'title')), enlace = real(limpia(tag(b, 'link')));
     if (!titulo || !/^https?:/.test(enlace) || !(fecha >= desde) || fecha > Date.now() + 24 * H) continue;
     const resumen = limpia(tag(b, 'description')), txt = titulo + ' ' + resumen;
-    let host = ''; try { host = new URL(enlace).hostname; } catch { continue; }
-    if (RUIDO.test(titulo) || FUERA.test(host) || !RELEVANTE.test(f.oficial ? txt : titulo)) continue;
+    let host = ''; try { host = new URL((b.match(/<source[^>]*url="([^"]+)"/i) || [])[1] || enlace).hostname; } catch { continue; }
+    if (fuera(titulo) || FUERA.test(host) || !RELEVANTE.test(f.oficial ? txt : titulo)) continue;
     const cat = (REGLAS.find(([, x]) => x.test(titulo)) || REGLAS.find(([, x]) => x.test(resumen)) || [f.cat])[0];
     if (cat === 'auto') continue;
     if (!enZona || enZona(txt)) n++;
     const k = clave(titulo), ya = almacen.get(k);
     if (ya && !(/msn\.com|news\.google/.test(ya.enlace) && !/msn\.com|news\.google/.test(enlace))) continue;
-    const fuente = limpia(tag(b, 'News:Source') || tag(b, 'source')) || (f.oficial ? 'BOE' : host.replace(/^www\./, ''));
+    const fuente = limpia(tag(b, 'News:Source') || tag(b, 'source')) || (f.oficial ? f.nombre : host.replace(/^www\./, ''));
     almacen.set(k, { titulo, enlace, fecha: new Date(fecha).toISOString(), resumen: sinTildes(resumen).startsWith(sinTildes(titulo).slice(0, 40)) ? '' : resumen.slice(0, 200), categoria: cat, fuente, zonas: territorios(txt) });
   }
   return n;
@@ -79,14 +84,13 @@ async function carril(nombre, lista, hilos, pausa, repetir) {
   console.log(`${nombre}: ${ok} bien, ${mal} mal, ${cola.length - i} sin tiempo, ${Math.round((Date.now() - inicio) / 1000)} s`);
 }
 
-const boe = { id: 'boe', nombre: 'BOE', url: 'https://www.boe.es/rss/boe.php', cat: 'auto', oficial: true, motor: 'boe' };
 await Promise.all([
-  carril('BOE', [boe], 1, 0, 0),
+  carril('Oficiales', candidatas.oficiales, 3, 0, 0),
   carril('Bing', candidatas.bing, Number(process.env.HILOS || 12), 50, 30 * MIN),
   carril('Google', candidatas.google, 1, 1200, 3 * H),
 ]);
 
-const todas = [boe, ...candidatas.bing, ...candidatas.google], ids = new Set(todas.map((f) => f.id));
+const todas = [...candidatas.oficiales, ...candidatas.bing, ...candidatas.google], ids = new Set(todas.map((f) => f.id));
 for (const id of Object.keys(estado)) if (!ids.has(id)) delete estado[id];
 const probadas = todas.filter((f) => estado[f.id]).length, activas = todas.filter((f) => (estado[f.id] || [0, 0])[1] > 0).length;
 const items = [...almacen.values()].sort((a, b) => b.fecha.localeCompare(a.fecha));
