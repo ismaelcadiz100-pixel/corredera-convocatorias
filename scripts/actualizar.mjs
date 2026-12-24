@@ -26,7 +26,9 @@ const RELEVANTE = /convocatoria|convoca\b|convocan|\bayudas?\b|\bbecas?\b|subven
 const RUIDO = /plazas? de (abastos|toros|garaje|aparcamiento)|plazas hoteleras|hor[oó]scopo|loter[ií]a|quiniela|f[uú]tbol|baloncesto|\bliga\b|\bgol(es)?\b|fichaje|asesin|apuñal|detenid[oa]s?\b|tiroteo|\bibex\b|previsi[oó]n meteorol|l[ií]der de la oposici[oó]n|oposici[oó]n (critica|acusa|exige|pide|venezolana)/i;
 const FUERA_TXT = /M[eé]xico|mexican[oa]|\bPer[uú]\b|peruan[oa]|Colombia|Argentin|\bChile\b|chilen[oa]|Ecuador|Bolivia|Guatemala|Honduras|Venezuela|venezolan|El Salvador|Nicaragua|Costa Rica|Panam[aá]|Paragua|Urugua|Rep[uú]blica Dominicana|Puerto Rico|Pronabec|Beca 18|Benito Ju[aá]rez|Rita Cetina|\bANSES\b|Minedu|ICETEX|Bienestar 202|\bpesos\b|\bsoles\b|\bUGEL\b|Milei|Sheinbaum|\bKast\b|Bogot[aá]|Agencia Andina|Infobae|Edomex|Senacyt/i;
 const POLITICA = /\boposici[oó]n\b/i, EXAMEN = /plaza|convoca|examen|aspirant|temario|concurso|oposiciones|libre|prueba|admitid|bases|cuerpo/i;
-const fuera = (t) => RUIDO.test(t) || FUERA_TXT.test(t) || (POLITICA.test(t) && !EXAMEN.test(t)) || t.includes('\ufffd');
+// "Plazas" que no son de empleo: aparcamientos, albergues... y noticias de partidos
+const OTRAS_PLAZAS = /(aparcamientos?|p[aá]rking|sin hogar|albergue|camas)\b.*\bplazas\b|\bplazas\b.*\b(aparcamientos?|p[aá]rking|sin hogar|albergue|hoteler)|grupos? parlamentarios?/i, SI_EMPLEO = /oposici[oó]n(es)?\b|convoca|vigilante|personal|empleo p[uú]blico/i;
+const fuera = (t) => (OTRAS_PLAZAS.test(t) && !SI_EMPLEO.test(t)) || RUIDO.test(t) || FUERA_TXT.test(t) || (POLITICA.test(t) && !EXAMEN.test(t)) || t.includes('\ufffd');
 const FUERA = /\.(mx|ar|pe|cl|co|ec|gt|uy|py|bo|ve|cr|pa|do|hn|sv|ni|cu|br|us|pr)$/i;
 
 function real(enlace) { // Bing envuelve el enlace: sacamos el original
