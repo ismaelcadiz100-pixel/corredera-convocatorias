@@ -43,7 +43,6 @@ footer{color:var(--mut);font-size:.8rem;text-align:center;padding:16px}
 .logo{width:34px;height:34px;vertical-align:-8px;margin-right:6px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .item{border-left:4px solid var(--c,var(--bd))}.tag{color:var(--c,var(--mut));border-color:var(--c,var(--bd))}
 .chip .ic{width:16px;height:16px}.chip.on .ic{stroke:#fff}
-#cafe{display:flex;flex-direction:column;align-items:center;gap:4px}#cafe .lb{font-size:.72rem;color:var(--mut);display:flex;align-items:center;gap:4px}#cafe .lb svg{width:18px;height:18px;fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}body{font-size:clamp(15px,1.6vw + 11px,17px);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);overflow-wrap:anywhere}
 h1{font-size:clamp(1.25rem,4vw + .5rem,2rem)}.logo{width:clamp(26px,5vw,38px);height:clamp(26px,5vw,38px)}
@@ -56,7 +55,7 @@ input,select,.chip,.sh{min-height:44px}.sh{min-width:44px}
 @media(min-width:1280px){.w,main{max-width:1280px}#lista{grid-template-columns:1fr 1fr 1fr}}
 @media(min-width:1900px){body{font-size:19px}.w,main{max-width:1700px}#lista{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:560px){.bar select{flex:1 1 45%}input{min-width:100%}.stat{flex:1 1 30%;font-size:.78rem;padding:6px 8px}
-#cafe{right:8px;bottom:calc(8px + env(safe-area-inset-bottom));padding:4px}#cafe .lb{font-size:.62rem}#cafe img{max-width:110px}main{padding-bottom:170px}}
+#cafe{right:8px;bottom:calc(8px + env(safe-area-inset-bottom));padding:6px 10px}#cafe small{display:none}main{padding-bottom:170px}}
 @media(max-height:480px) and (orientation:landscape){#cafe{position:static;margin:12px auto;width:max-content}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 
@@ -64,6 +63,9 @@ input,select,.chip,.sh{min-height:44px}.sh{min-width:44px}
 #ck{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;max-width:560px;margin:auto;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px #0006;font-size:.9rem}#ck[hidden]{display:none}#ck p{margin:0 0 8px}#ck div{display:flex;gap:8px;justify-content:flex-end}#ck button{padding:8px 16px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;cursor:pointer;min-height:44px}#ck #cks{background:var(--ac);color:#fff;border-color:var(--ac)}
 @media print{#cafe,.bar,.chips,#mas,.ads,.sh{display:none!important}.item{break-inside:avoid;border:1px solid #999}#lista{display:block}}
 @media(forced-colors:active){.item,.chip,.tag{border:1px solid CanvasText}}
+
+#cafe{position:fixed;right:12px;bottom:12px;z-index:9;display:flex;align-items:center;gap:10px;background:#6f4e37;color:#fff;border-radius:14px;padding:8px 14px;text-decoration:none;box-shadow:0 4px 14px #0005;min-height:48px}
+#cafe[hidden]{display:none}#cafe:hover{background:#8a6246}#cafe svg{width:28px;height:28px;flex:none;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#cafe span{display:flex;flex-direction:column;line-height:1.2}#cafe b{font-size:.95rem}#cafe small{font-size:.72rem;opacity:.9}
 </style>
 </head>
 <body>
@@ -85,7 +87,7 @@ input,select,.chip,.sh{min-height:44px}.sh{min-width:44px}
 </main>
 <footer>Corredera de Convocatorias · convocatorias.xyz · <a href="legal.html#aviso">Aviso legal</a> · <a href="legal.html#privacidad">Privacidad</a> · <a href="legal.html#cookies">Cookies</a> · <button class="lnk" id="gc">Gestionar cookies</button></footer>
 <div id="ck" role="dialog" aria-label="Aviso de cookies" hidden><p>Usamos cookies de terceros (publicidad) solo si las aceptas. Más información en la <a href="legal.html#cookies">política de cookies</a>.</p><div><button id="ckn">Rechazar</button><button id="cks">Aceptar</button></div></div>
-<div id="cafe"><div class="lb"><svg viewBox="0 0 24 24"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M7 2v3M10 2v3M13 2v3"/></svg>Si te ayuda, invítame a un café</div><div id="donate-button"></div></div>
+<a id="cafe" href="#" target="_blank" rel="noopener" aria-label="Donar un café (1 euro) con PayPal" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.5 2.5 0 0 1 0 5h-2M7 2v3M10 2v3M13 2v3"/></svg><span><b>Donar un café</b><small>Gracias por ayudar · 1 €</small></span></a>
 <script src="config.js"></script>
 <script>
 const CATS={todas:'Todas',empleo:'Empleo','empleo-publico':'Empleo público',oposiciones:'Oposiciones',ayudas:'Ayudas',becas:'Becas',subvenciones:'Subvenciones'};
@@ -132,9 +134,9 @@ fetch((window.CONFIG&&CONFIG.DATA_URL)||'data/convocatorias.json').then(r=>r.jso
   $('act').textContent=j.actualizado?`Últimos ${j.dias} días · actualizado ${new Date(j.actualizado).toLocaleString('es-ES')}`:'Aún sin datos: la primera actualización automática está pendiente.';
   $('stats').innerHTML=`<div class="stat"><b>${datos.length.toLocaleString('es-ES')}</b>convocatorias</div><div class="stat"><b>${hoy.toLocaleString('es-ES')}</b>últimas 24 h</div><div class="stat"><b>${fo.toLocaleString('es-ES')}</b>fuentes RSS</div>`;
   pinta()}).catch(()=>{$('act').textContent='No se pudieron cargar los datos. Reintenta en unos minutos.'});
-// PayPal (botón fijo de donación)
+// Donación (enlace directo a PayPal, sin cargar scripts de terceros)
 const c=window.CONFIG||{};
-if(c.PAYPAL_BUTTON_ID){const p=document.createElement('script');p.src='https://www.paypalobjects.com/donate/sdk/donate-sdk.js';p.charset='UTF-8';p.onload=()=>PayPal.Donation.Button({env:'production',hosted_button_id:c.PAYPAL_BUTTON_ID,image:{src:'https://www.paypalobjects.com/es_ES/ES/i/btn/btn_donateCC_LG.gif',alt:'Donar con PayPal',title:'PayPal - Donar un café'}}).render('#donate-button');document.body.appendChild(p)}else{$('cafe').hidden=true}
+if(c.PAYPAL_BUTTON_ID){$('cafe').href='https://www.paypal.com/donate/?hosted_button_id='+encodeURIComponent(c.PAYPAL_BUTTON_ID);$('cafe').hidden=false}
 // Infolinks (solo con consentimiento)
 const cargaIL=()=>{if(c.INFOLINKS_PID&&!window._il){window._il=1;window.infolinks_pid=Number(c.INFOLINKS_PID);window.infolinks_wsid=Number(c.INFOLINKS_WSID||0);const i=document.createElement('script');i.async=true;i.src='//resources.infolinks.com/js/infolinks_main.js';document.body.appendChild(i)}};
 const ck=localStorage.getItem('cookies-ok');
