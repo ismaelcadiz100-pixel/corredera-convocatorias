@@ -44,8 +44,13 @@ const reglas = [
 const categoriza = (def, txt) => def !== 'auto' ? def : (reglas.find(([, r]) => r.test(txt)) || [null])[0];
 
 
-async function actualizar(env) {
-  const FEEDS = JSON.parse((await env.KV.get('feeds')) || 'null') || FEEDS_POR_DEFECTO;
+const TAM = 40; // feeds por ejecución (límite de 50 subrequests en el plan gratuito)
+const CRONS = ['7 */3 * * *', '17 */3 * * *', '27 */3 * * *', '37 */3 * * *'];
+
+async function leerFeeds(env) { return JSON.parse((await env.KV.get('feeds')) || 'null') || FEEDS_POR_DEFECTO; }
+
+async function actualizarParte(env, n) {
+  const FEEDS = (await leerFeeds(env)).slice(n * TAM, (n + 1) * TAM);
   const desde = Date.now() - DIAS * 864e5;
   const estado = [];
   const todos = new Map();
@@ -54,33 +59,53 @@ async function actualizar(env) {
       const r = await fetch(f.url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; CorrederaConvocatorias/1.0)' }, signal: AbortSignal.timeout(20000) });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const items = parse(await texto(r));
-      let n = 0;
+      let k = 0;
       for (const it of items) {
         if (it.fecha < desde || it.fecha > Date.now() + 864e5) continue;
         const cat = categoriza(f.cat, it.titulo + ' ' + it.resumen);
         if (!cat || todos.has(it.enlace)) continue;
         todos.set(it.enlace, { titulo: it.titulo, enlace: it.enlace, fecha: new Date(it.fecha).toISOString(), resumen: it.resumen, categoria: cat, fuente: it.fuenteItem || f.name, feed: f.id });
-        n++;
+        k++;
       }
-      estado.push({ id: f.id, nombre: f.name, ok: true, items: n });
+      estado.push({ id: f.id, nombre: f.name, ok: true, items: k });
     } catch (e) {
       estado.push({ id: f.id, nombre: f.name, ok: false, error: String(e.message || e) });
     }
   }));
-  const lista = [...todos.values()].sort((a, b) => b.fecha.localeCompare(a.fecha));
-  const json = JSON.stringify({ actualizado: new Date().toISOString(), dias: DIAS, total: lista.length, feeds: estado.sort((a, b) => a.id.localeCompare(b.id)), items: lista });
-  if (lista.length) await env.KV.put('convocatorias', json);
-  return json;
+  await env.KV.put('parte:' + n, JSON.stringify({ t: Date.now(), estado, items: [...todos.values()] }));
+  return estado.length;
+}
+
+async function componer(env) {
+  const nPartes = Math.ceil((await leerFeeds(env)).length / TAM);
+  const mapa = new Map();
+  const feeds = [];
+  let t = 0;
+  for (let n = 0; n < nPartes; n++) {
+    const p = JSON.parse((await env.KV.get('parte:' + n)) || 'null');
+    if (!p) continue;
+    t = Math.max(t, p.t);
+    feeds.push(...p.estado);
+    for (const it of p.items) if (!mapa.has(it.enlace)) mapa.set(it.enlace, it);
+  }
+  const desde = new Date(Date.now() - DIAS * 864e5).toISOString();
+  const lista = [...mapa.values()].filter((x) => x.fecha >= desde).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  return JSON.stringify({ actualizado: t ? new Date(t).toISOString() : null, dias: DIAS, total: lista.length, feeds: feeds.sort((a, b) => a.id.localeCompare(b.id)), items: lista });
 }
 
 const CORS = { 'access-control-allow-origin': '*', 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=600' };
 export default {
-  async scheduled(_e, env, ctx) { ctx.waitUntil(actualizar(env)); },
-  async fetch(req, env, ctx) {
+  async scheduled(e, env, ctx) {
+    const i = CRONS.indexOf(e.cron);
+    ctx.waitUntil(actualizarParte(env, i < 0 ? 0 : i));
+  },
+  async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname === '/actualizar') return new Response(await actualizar(env), { headers: CORS });
-    let json = await env.KV.get('convocatorias');
-    if (!json) json = await actualizar(env);
-    return new Response(json, { headers: CORS });
+    if (url.pathname === '/actualizar') {
+      const n = Number(url.searchParams.get('parte') || 0);
+      await actualizarParte(env, n);
+      return new Response(await componer(env), { headers: CORS });
+    }
+    return new Response(await componer(env), { headers: CORS });
   },
 };
