@@ -79,7 +79,7 @@ async function actualizarParte(env, n, recomponer) {
         if (RUIDO.test(it.titulo) || (!f.oficial && !RELEVANTE.test(txt))) continue;
         const cat = categoriza(f.cat, txt);
         if (!cat || todos.has(it.enlace)) continue;
-        todos.set(it.enlace, { titulo: it.titulo, enlace: it.enlace, fecha: new Date(it.fecha).toISOString(), resumen: it.resumen, categoria: cat, fuente: it.fuenteItem || f.name, feed: f.id });
+        todos.set(it.enlace, { titulo: it.titulo, enlace: it.enlace, fecha: new Date(it.fecha).toISOString(), resumen: it.resumen, categoria: cat, fuente: it.fuenteItem || f.name, zona: f.name.includes(':') ? f.name.split(':')[0] : '', feed: f.id });
         k++;
       }
       estado.push({ id: f.id, nombre: f.name, ok: true, items: k });
@@ -112,7 +112,7 @@ async function componer(env) {
   const lista = [...mapa.values()].sort((a, b) => b.fecha.localeCompare(a.fecha)).map((x) => {
     const r = x.resumen || '';
     const igual = r.startsWith(x.titulo.slice(0, 40));
-    return { titulo: x.titulo, enlace: x.enlace, fecha: x.fecha, resumen: igual ? '' : r.slice(0, 180), categoria: x.categoria, fuente: x.fuente };
+    return { titulo: x.titulo, enlace: x.enlace, fecha: x.fecha, resumen: igual ? '' : r.slice(0, 180), categoria: x.categoria, fuente: x.fuente, zona: x.zona || '' };
   });
   const fallan = feeds.filter((f) => !f.ok).map((f) => ({ id: f.id, nombre: f.nombre, ok: false, error: f.error }));
   return JSON.stringify({ actualizado: t ? new Date(t).toISOString() : null, dias: DIAS, total: lista.length, fuentes: feeds.length, fuentesOk: feeds.length - fallan.length, feeds: fallan, items: lista });

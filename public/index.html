@@ -137,7 +137,7 @@ const UP=new URLSearchParams(location.search);const qp=UP.get('q');if(qp)$('q').
 function guardaURL(){const u=new URLSearchParams();if($('q').value.trim())u.set('q',$('q').value.trim());if(cat!=='todas')u.set('c',cat);if($('plazo').value!=='0')u.set('p',$('plazo').value);if($('terr').value)u.set('t',$('terr').value);const x=u.toString();try{history.replaceState(null,'',x?'?'+x:location.pathname)}catch(_){}}
 fetch((window.CONFIG&&CONFIG.DATA_URL)||'data/convocatorias.json').then(r=>r.json()).then(j=>{
   const vistos=new Set();
-  datos=j.items.map(d=>({...d,titulo:dec(d.titulo),resumen:dec(d.resumen),fuente:dec(d.fuente),t:Date.parse(d.fecha)})).filter(d=>{const k=norm(d.titulo).replace(/[^a-z0-9]/g,'').slice(0,70);if(vistos.has(k))return false;vistos.add(k);return true}).map(d=>({...d,bus:norm(d.titulo+' '+d.resumen+' '+d.fuente)}));
+  datos=j.items.map(d=>({...d,titulo:dec(d.titulo),resumen:dec(d.resumen),fuente:dec(d.fuente),t:Date.parse(d.fecha)})).filter(d=>{const k=norm(d.titulo).replace(/[^a-z0-9]/g,'').slice(0,70);if(vistos.has(k))return false;vistos.add(k);return true}).map(d=>({...d,bus:norm(d.titulo+' '+d.resumen+' '+d.fuente+' '+(d.zona||''))}));
   const cu={};datos.forEach(d=>cu[d.fuente]=(cu[d.fuente]||0)+1);
   $('fuente').innerHTML='<option value="">Todas las fuentes</option>'+Object.entries(cu).sort((a,b)=>b[1]-a[1]).slice(0,80).map(([f,n])=>`<option value="${esc(f)}">${esc(f)} (${n})</option>`).join('');
   $('terr').innerHTML='<option value="">Toda España</option>'+TERR.map(t=>[t,datos.filter(d=>d.bus.includes(norm(t))).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${n})</option>`).join('');
