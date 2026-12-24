@@ -37,10 +37,16 @@ input{flex:1;min-width:200px}
 .ads{margin:28px 0;text-align:center;min-height:90px}
 .info{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-top:22px;font-size:.9rem;color:var(--mut)}.info h2{font-size:1rem;margin:0 0 6px;color:var(--tx)}
 footer{color:var(--mut);font-size:.8rem;text-align:center;padding:16px}
+
+.ic{width:18px;height:18px;vertical-align:-3px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.logo{width:34px;height:34px;vertical-align:-8px;margin-right:6px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.item{border-left:4px solid var(--c,var(--bd))}.tag{color:var(--c,var(--mut));border-color:var(--c,var(--bd))}
+.chip .ic{width:16px;height:16px}.chip.on .ic{stroke:#fff}
+#cafe{display:flex;flex-direction:column;align-items:center;gap:4px}#cafe .lb{font-size:.72rem;color:var(--mut);display:flex;align-items:center;gap:4px}#cafe .lb svg{width:18px;height:18px;fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
-<header><div class="w"><h1>☕ Corredera de Convocatorias</h1>
+<header><div class="w"><h1><svg class="logo" viewBox="0 0 24 24"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M7 2v3M10 2v3M13 2v3"/></svg>Corredera de Convocatorias</h1>
 <div class="sub" id="act">Cargando…</div>
 <div class="stats" id="stats"></div></div></header>
 <main>
@@ -56,10 +62,19 @@ footer{color:var(--mut);font-size:.8rem;text-align:center;padding:16px}
 <section class="info"><h2>¿Qué es esto?</h2>Agregador automático de fuentes públicas (BOE, boletines oficiales, ayuntamientos, diputaciones, comunidades autónomas, universidades, ministerios y medios) con convocatorias de empleo, empleo público, oposiciones, ayudas, becas y subvenciones de toda España: nacional, autonómico, provincial y local. Se actualiza solo varias veces al día. Cada enlace lleva a la fuente original: comprueba siempre las bases y los plazos oficiales.</section>
 </main>
 <footer>Corredera de Convocatorias · convocatorias.xyz</footer>
-<div id="cafe"><div id="donate-button"></div></div>
+<div id="cafe"><div class="lb"><svg viewBox="0 0 24 24"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M7 2v3M10 2v3M13 2v3"/></svg>Si te ayuda, invítame a un café</div><div id="donate-button"></div></div>
 <script src="config.js"></script>
 <script>
 const CATS={todas:'Todas',empleo:'Empleo','empleo-publico':'Empleo público',oposiciones:'Oposiciones',ayudas:'Ayudas',becas:'Becas',subvenciones:'Subvenciones'};
+const P={empleo:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+'empleo-publico':'<path d="M3 21h18M5 21V10m4 11V10m6 11V10m4 11V10M2 10l10-7 10 7z"/>',
+oposiciones:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
+ayudas:'<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.800-8 11-8 11z"/>',
+becas:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V16c0 1.500 3 3 6 3s6-1.500 6-3v-4.500M22 9v6"/>',
+subvenciones:'<circle cx="12" cy="12" r="9"/><path d="M14.500 9a2.500 2 0 0 0-2.500-1.500c-1.500 0-2.500.8-2.500 2s1 1.700 2.500 2 2.500.8 2.500 2-1 2-2.500 2A2.500 2 0 0 1 9.500 15M12 6v1.500M12 16.500V18"/>',
+todas:'<path d="M4 6h16M4 12h16M4 18h16"/>'};
+const COL={empleo:'#0b6bcb','empleo-publico':'#7c3aed',oposiciones:'#c2410c',ayudas:'#be185d',becas:'#0f766e',subvenciones:'#a16207'};
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24">${P[k]||''}</svg>`;
 let datos=[],cat='todas',vis=40;
 const $=id=>document.getElementById(id);
 const dec=s=>{const t=document.createElement('textarea');t.innerHTML=s;return t.value};
@@ -70,14 +85,14 @@ function filtra(ignoraCat){
   const q=norm($('q').value.trim()),dias=+$('plazo').value,fu=$('fuente').value,lim=dias?Date.now()-dias*864e5:0;
   return datos.filter(d=>(ignoraCat||cat==='todas'||d.categoria===cat)&&d.t>=lim&&(!fu||d.fuente===fu)&&(!q||d.bus.includes(q)));
 }
-function pintaChips(){const l=filtra(true);$('chips').innerHTML=Object.entries(CATS).map(([k,v])=>{const n=k==='todas'?l.length:l.filter(d=>d.categoria===k).length;return `<button class="chip ${k===cat?'on':''}" data-k="${k}">${v} (${n})</button>`}).join('')}
+function pintaChips(){const l=filtra(true);$('chips').innerHTML=Object.entries(CATS).map(([k,v])=>{const n=k==='todas'?l.length:l.filter(d=>d.categoria===k).length;return `<button class="chip ${k===cat?'on':''}" data-k="${k}">${ic(k)}${v} (${n})</button>`}).join('')}
 function pinta(){
   let l=filtra(false);
   if($('orden').value==='a')l=[...l].sort((a,b)=>a.titulo.localeCompare(b.titulo,'es'));
   $('cnt').textContent=l.length.toLocaleString('es-ES')+' convocatorias';
-  $('lista').innerHTML=l.slice(0,vis).map((d,i)=>`<div class="item"><a class="t" href="${esc(d.enlace)}" target="_blank" rel="noopener nofollow">${esc(d.titulo)}</a>
+  $('lista').innerHTML=l.slice(0,vis).map((d,i)=>`<div class="item" style="--c:${COL[d.categoria]}"><a class="t" href="${esc(d.enlace)}" target="_blank" rel="noopener nofollow">${esc(d.titulo)}</a>
   ${d.resumen&&d.resumen!==d.titulo?`<div class="res">${esc(d.resumen.slice(0,200))}${d.resumen.length>200?'…':''}</div>`:''}
-  <div class="meta">${Date.now()-d.t<864e5*2?'<span class="nuevo">NUEVO</span>':''}<span class="tag">${CATS[d.categoria]}</span><span>${esc(d.fuente)}</span><span>· ${hace(d.t)}</span><button class="sh" data-i="${i}" title="Compartir" aria-label="Compartir">↗</button></div></div>`).join('')||'<p>Sin resultados. Prueba con otra búsqueda o amplía el plazo.</p>';
+  <div class="meta">${Date.now()-d.t<864e5*2?'<span class="nuevo">NUEVO</span>':''}<span class="tag">${ic(d.categoria)}${CATS[d.categoria]}</span><span>${esc(d.fuente)}</span><span>· ${hace(d.t)}</span><button class="sh" data-i="${i}" title="Compartir" aria-label="Compartir">↗</button></div></div>`).join('')||'<p>Sin resultados. Prueba con otra búsqueda o amplía el plazo.</p>';
   window._l=l;$('mas').hidden=l.length<=vis;pintaChips();
 }
 $('lista').onclick=async e=>{const b=e.target.closest('.sh');if(!b)return;const d=window._l[+b.dataset.i];const data={title:d.titulo,text:d.titulo,url:d.enlace};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(d.enlace);b.textContent='✓'}}catch(_){}};
