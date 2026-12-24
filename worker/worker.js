@@ -45,7 +45,7 @@ const categoriza = (def, txt) => def !== 'auto' ? def : (reglas.find(([, r]) => 
 
 
 const TAM = 40; // feeds por ejecución (límite de 50 subrequests en el plan gratuito)
-const CRONS = ['7 */3 * * *', '17 */3 * * *', '27 */3 * * *', '37 */3 * * *'];
+const PASO = 10 * 60 * 1000; // un cron cada 10 min; cada ejecución procesa la parte que le toca
 
 async function leerFeeds(env) { return JSON.parse((await env.KV.get('feeds')) || 'null') || FEEDS_POR_DEFECTO; }
 
@@ -93,18 +93,16 @@ async function componer(env) {
   return JSON.stringify({ actualizado: t ? new Date(t).toISOString() : null, dias: DIAS, total: lista.length, feeds: feeds.sort((a, b) => a.id.localeCompare(b.id)), items: lista });
 }
 
-const CORS = { 'access-control-allow-origin': '*', 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=600' };
+const CORS = { 'access-control-allow-origin': '*', 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' };
 export default {
   async scheduled(e, env, ctx) {
-    const i = CRONS.indexOf(e.cron);
-    ctx.waitUntil(actualizarParte(env, i < 0 ? 0 : i));
+    const nPartes = Math.max(1, Math.ceil((await leerFeeds(env)).length / TAM));
+    ctx.waitUntil(actualizarParte(env, Math.floor(e.scheduledTime / PASO) % nPartes));
   },
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === '/actualizar') {
-      const n = Number(url.searchParams.get('parte') || 0);
-      await actualizarParte(env, n);
-      return new Response(await componer(env), { headers: CORS });
+      await actualizarParte(env, Number(url.searchParams.get('parte') || 0));
     }
     return new Response(await componer(env), { headers: CORS });
   },
