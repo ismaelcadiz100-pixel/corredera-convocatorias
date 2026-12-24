@@ -4,12 +4,18 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/project-thread-05kwa8]
-    paths: ['public/index.html', 'public/sitemap.xml']
+    paths: ['public/index.html', 'public/sitemap.xml', 'scripts/paginas.mjs']
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Enviar URL a Bing, Yandex, Seznam, Naver y otros
+      - name: Enviar todas las URLs del sitemap a Bing, Yandex, Seznam, Naver y otros
         run: |
-          curl -fsS -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' \
-            -d '{"host":"convocatorias.xyz","key":"9655be27c9ccad6ac36c426861d14ad1","keyLocation":"https://convocatorias.xyz/9655be27c9ccad6ac36c426861d14ad1.txt","urlList":["https://convocatorias.xyz/","https://convocatorias.xyz/sitemap.xml"]}' -w '\nHTTP %{http_code}\n'
+          KEY=9655be27c9ccad6ac36c426861d14ad1
+          curl -fsS https://convocatorias.xyz/sitemap.xml -o sitemap.xml
+          python3 - <<'PY' > body.json
+          import re,json
+          urls=re.findall(r'<loc>(.*?)</loc>',open('sitemap.xml',encoding='utf-8').read())
+          print(json.dumps({"host":"convocatorias.xyz","key":"9655be27c9ccad6ac36c426861d14ad1","keyLocation":"https://convocatorias.xyz/9655be27c9ccad6ac36c426861d14ad1.txt","urlList":urls[:10000]}))
+          PY
+          curl -fsS -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data @body.json -w '\nHTTP %{http_code}\n'
