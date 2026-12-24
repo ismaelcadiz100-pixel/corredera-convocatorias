@@ -1,0 +1,15 @@
+name: Avisar a buscadores (IndexNow)
+on:
+  schedule: [{cron: '23 */6 * * *'}]
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-05kwa8]
+    paths: ['public/index.html', 'public/sitemap.xml']
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enviar URL a Bing, Yandex, Seznam, Naver y otros
+        run: |
+          curl -fsS -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' \
+            -d '{"host":"convocatorias.xyz","key":"9655be27c9ccad6ac36c426861d14ad1","keyLocation":"https://convocatorias.xyz/9655be27c9ccad6ac36c426861d14ad1.txt","urlList":["https://convocatorias.xyz/","https://convocatorias.xyz/sitemap.xml"]}' -w '\nHTTP %{http_code}\n'
