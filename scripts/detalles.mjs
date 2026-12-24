@@ -40,9 +40,12 @@ export function importeDe(t) {
   return (m[1] || '').toLowerCase() + m[2] + (millones ? ' M€' : ' €');
 }
 const MES = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12 };
-// Fecha de cierre ISO (AAAA-MM-DD) si el titular dice "hasta el 15 de enero"
+// Fecha de cierre ISO (AAAA-MM-DD) si el titular dice "hasta el 15 de enero", "termina el 15 de enero" o "inscripción del 2 al 15 de enero"
+// (no si esa fecha es el final de una ayuda en vigor o de un trámite distinto de apuntarse)
+const NO_CIERRE = /pr[oó]rrog|mantendr|mantienen? los descuentos|descuentos?|utilizar|alegaciones|reclamar|aceptar|despedir|c[eé]ntimos|escudo|pol[ií]ticas|ampl[ií]a hasta (?!.*(plazo|solicit))|mercado/i;
 export function cierreDe(t, fecha) {
-  const m = t.match(/\bhasta (?:el )?(?:pr[oó]ximo )?(?:(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo),? )?(\d{1,2}) (?:de )?(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*\b(?: de (\d{4}))?/i);
+  if (NO_CIERRE.test(t)) return '';
+  const m = t.match(/\b(?:hasta(?: el)?|(?:termina|finaliza|acaba|cierra)n? el|(?<=(?:plazo|solicit|inscri).{0,80}\d(?: de [a-z]{3,10})? )al) (?:pr[oó]ximo )?(?:(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo),? )?(\d{1,2}) (?:de )?(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*\b(?: de (\d{4}))?/i);
   if (!m || +m[1] < 1 || +m[1] > 31) return '';
   const pub = new Date(fecha), mes = MES[m[2].toLowerCase()], anio = m[3] ? +m[3] : pub.getUTCFullYear() + (mes < pub.getUTCMonth() ? 1 : 0);
   const f = `${anio}-${String(mes).padStart(2, '0')}-${m[1].padStart(2, '0')}`, dias = (Date.parse(f) - pub) / 864e5;
