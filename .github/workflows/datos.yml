@@ -36,7 +36,7 @@ jobs:
   # El cron de GitHub no es fiable aquí: el aviso a buscadores cuelga de esta cadena (una vez cada ~6 h).
   avisar:
     needs: datos
-    if: ${{ always() }}
+    if: ${{ always() && needs.datos.result != 'cancelled' }}
     runs-on: ubuntu-latest
     steps:
       - run: |
@@ -44,10 +44,11 @@ jobs:
           if [ $((10#$H % 6)) -eq 0 ] && [ $((10#$M)) -lt 15 ]; then gh workflow run indexnow.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"; fi
         env: {GH_TOKEN: '${{ github.token }}'}
   # El horario de GitHub puede retrasarse o no llegar: cada ejecución deja preparada la siguiente.
+  # Una ejecución sustituida por otra no relanza nada: si lo hiciera, se crearían copias sin fin.
   # Solo espera la más reciente (cancela a la anterior), así nunca hay dos cadenas a la vez.
   siguiente:
     needs: datos
-    if: ${{ always() }}
+    if: ${{ always() && needs.datos.result != 'cancelled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency: {group: siguiente, cancel-in-progress: true}
