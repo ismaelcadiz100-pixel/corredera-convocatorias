@@ -1,0 +1,34 @@
+name: Datos (fuentes RSS)
+on:
+  schedule: [{cron: '11,41 * * * *'}]
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-05kwa8]
+    paths: ['scripts/**', '.github/workflows/datos.yml']
+permissions:
+  contents: write
+concurrency: {group: datos}
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - name: Recuperar el estado anterior
+        run: |
+          mkdir -p public/data
+          git fetch --depth=1 origin datos
+          for f in estado almacen; do git show FETCH_HEAD:public/data/$f.json > /tmp/$f.json 2>/dev/null && mv /tmp/$f.json public/data/$f.json || true; done
+      - run: node scripts/actualizar.mjs
+        env: {MINUTOS: 20}
+      - name: Publicar en la rama "datos"
+        run: |
+          git config user.name "convocatorias-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git checkout --orphan datos
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          git add -f public/data/convocatorias.json public/data/estado.json public/data/almacen.json
+          git commit -qm "Datos $(date -u +%FT%TZ)"
+          git push -f origin datos
