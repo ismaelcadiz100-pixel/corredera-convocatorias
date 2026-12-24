@@ -121,7 +121,7 @@ async function carril(nombre, cola, hilos, pausa) {
     while (i < cola.length && Date.now() - inicio < LIMITE && seguidos < 12) {
       const f = cola[i++];
       try { const n = await conReintentos(f); estado[f.id] = [Date.now(), n]; ok++; if (f.oficial) console.log('  oficial', f.id, n); seguidos = 0; espera = Math.max(pausa, espera * 0.8); }
-      catch (e) { mal++; seguidos++; const m = nombre + ' ' + (e.name === 'TimeoutError' ? 'sin respuesta' : e.message); if (f.oficial) console.log('  oficial', f.id, 'FALLA', e.message); errores[m] = (errores[m] || 0) + 1; espera = Math.min(60000, Math.max(2000, espera * 2)); }
+      catch (e) { mal++; seguidos++; const m = nombre + ' ' + (e.name === 'TimeoutError' ? 'sin respuesta' : e.message); if (f.oficial) console.log('  oficial', f.id, 'FALLA', e.message, e.cause?.code || e.cause?.message || ''); errores[m] = (errores[m] || 0) + 1; espera = Math.min(60000, Math.max(2000, espera * 2)); }
       await dormir(espera);
     }
   }));

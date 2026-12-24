@@ -69,16 +69,16 @@ const oficiales = [
   ['dog', 'DOG', G + 'Sumario_es.rss', ['Galicia']], ...[1, 2, 3, 4, 5, 6].map((n) => [`dog-${n}`, 'DOG', `${G}Seccion${n}_es.rss`, ['Galicia']]),
   ...[2, 3, 4].map((n) => [`doe-${n}`, 'DOE Extremadura', `https://doe.juntaex.es/rss/rss.php?seccion=${n}`, ['Extremadura']]),
   ['borm', 'BORM Murcia', 'https://www.borm.es/rss/boletin.xml', ['Murcia']],
-  ['boc-op', 'BOC Canarias', C + 'autoridades_personal_oposiciones.rss', ['Canarias']], ['boc-dg', 'BOC Canarias', C + 'disposiciones_generales.rss', ['Canarias']], ['boc-otros', 'BOC Canarias', C + 'otros_anuncios.rss', ['Canarias']],
+  ['boc-op', 'BOC Canarias', C + 'autoridades_personal_oposiciones.rss', ['Canarias']], ['boc-otros', 'BOC Canarias', C + 'otros_anuncios.rss', ['Canarias']],
   ['bopv', 'BOPV País Vasco', 'https://www.euskadi.eus/bopv2/datos/Ultimo.xml', ['País Vasco']],
-  // Boletín Oficial de Cantabria: disposiciones, oposiciones y concursos, otros de personal, ayudas y anuncios varios
-  ...[6802081, 6802085, 6802086, 6802092, 6802095, 6802301].map((n) => [`boccan-${n}`, 'BOC Cantabria', `https://www.cantabria.es/o/BOC/feed/${n}`, ['Cantabria']]),
+  // Boletín Oficial de Cantabria: oposiciones y concursos, otros de personal, y ayudas
+  ...[6802085, 6802086, 6802095].map((n) => [`boccan-${n}`, 'BOC Cantabria', `https://www.cantabria.es/o/BOC/feed/${n}`, ['Cantabria']]),
   ['cantabria-bolsas', 'Empleo público de Cantabria', 'https://empleopublico.cantabria.es/o/GOBIERNO/feed/group16475/ins56_INSTANCE_DETALLE/size50', ['Cantabria']],
   // Datos abiertos de la Junta de Castilla y León (CC BY): ofertas de empleo del ECYL y oposiciones de la Junta, últimos 7 días
   ['jcyl-ofertas', 'Empleo Castilla y León (ECYL)', J + "ofertas-de-empleo/exports/json?limit=500&select=titulo,provincia,localidad_asset0,fecha_publicacion,enlace_al_contenido&where=" + encodeURIComponent('fecha_publicacion>=now(days=-7)'), ['Castilla y León']],
   ['jcyl-publico', 'Junta de Castilla y León', J + "convocatorias-de-empleo-publico/exports/json?limit=200&select=titulo,tipo,organismo_gestor,numero_de_plazas,fechabocyl,fecha_de_finalizacion,municipio,enlace_al_contenido&where=" + encodeURIComponent('fechabocyl>=now(days=-8)'), ['Castilla y León']],
   // CIDO, Diputació de Barcelona (CC BY): procesos selectivos de todas las administraciones catalanas
-  ...['oposicions', 'borses-treball', 'obertes', 'convocades-sistema-concurs'].map((n) => [`cido-${n}`, 'CIDO Diputació de Barcelona', `https://cido.diba.cat/rss/oposicions/${n}`, ['Cataluña']]),
+  ...['oposicions', 'borses-treball', 'obertes', 'convocades-sistema-concurs'].map((n) => [`cido-${n}`, 'CIDO Diputació de Barcelona', `http://cido.diba.cat/rss/oposicions/${n}`, ['Cataluña']]),
   // Base de Datos Nacional de Subvenciones: todas las administraciones de España (reutilización permitida citando el origen)
   ...[0, 1, 2, 3, 4, 5].map((n) => [`bdns-${n}`, 'Base Nacional de Subvenciones', `https://www.infosubvenciones.es/bdnstrans/api/convocatorias/ultimas?vpd=GE&page=${n}&pageSize=200`]),
 ].map(([id, nombre, url, zonas]) => ({ id, nombre, url, zonas, cat: id.startsWith('bdns') ? 'subvenciones' : /^(cido|jcyl|cantabria)/.test(id) ? 'empleo-publico' : 'auto', oficial: true, motor: 'oficial' }));
