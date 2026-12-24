@@ -10,6 +10,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { candidatas } from './candidatas.mjs';
 import { territorios, pruebaZona, sinTildes } from './zonas.mjs';
 import { generaPaginas } from './paginas.mjs';
+import { detalles } from './detalles.mjs';
 import { esConvocatoria, esOficial, oficialVale, hostDe, hostFuera, fiable, nombreFuente, limpiaTitulo, esSeccion, sinRepetidas } from './filtros.mjs';
 
 const DIR = new URL('../public/data/', import.meta.url);
@@ -115,17 +116,40 @@ function turnos(lista) {
   return cola;
 }
 
-await Promise.all([carril('Oficiales', candidatas.oficiales.filter((f) => !/^bdns-[1-9]/.test(f.id) || inicio - hora(f) > 3 * H), 3, 500), carril('Google', turnos(candidatas.google), 1, 1200)]);
+await Promise.all([carril('Oficiales', candidatas.oficiales.filter((f) => inicio - hora(f) > (/^bdns-[1-9]/.test(f.id) ? 3 * H : 10 * MIN)), 3, 500), carril('Google', turnos(candidatas.google), 1, 1200)]);
+
+// Fechas de solicitud y presupuesto de cada ficha de la Base Nacional de Subvenciones (una sola vez por ficha)
+const euros = (n) => n >= 1e6 ? (n / 1e6).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' M€' : n.toLocaleString('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' }) + ' €';
+async function fichasBdns() {
+  const cola = [...almacen.values()].filter((x) => /\/bdnstrans\/GE\//.test(x.enlace) && !x.ficha).slice(0, 150), tope = Date.now() + 2 * MIN;
+  let bien = 0, mal = 0, conCierre = 0;
+  await Promise.all([0, 1].map(async () => {
+    while (cola.length && Date.now() < tope && mal < 8) {
+      const x = cola.shift();
+      try {
+        const r = await fetch('https://www.infosubvenciones.es/bdnstrans/api/convocatorias?vpd=GE&numConv=' + x.enlace.split('/').pop(), { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36' }, signal: AbortSignal.timeout(20000) });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const d = await r.json(), fin = String(d.fechaFinSolicitud || '').slice(0, 10), total = Number(d.presupuestoTotal);
+        if (/^\d{4}-\d\d-\d\d$/.test(fin)) { x.cierre = fin; conCierre++; }
+        if (total > 0) x.importe = euros(total);
+        x.ficha = 1; bien++;
+      } catch (e) { mal++; if (mal === 1) console.log('  ficha BDNS FALLA', e.message); }
+      await dormir(400);
+    }
+  }));
+  console.log(`Fichas BDNS: ${bien} bien (${conCierre} con fecha de cierre), ${mal} mal, ${cola.length} pendientes`);
+}
+await fichasBdns();
 
 const todas = [...candidatas.oficiales, ...candidatas.google], ids = new Set(todas.map((f) => f.id));
 for (const id of Object.keys(estado)) if (!ids.has(id)) delete estado[id];
 const probadas = todas.filter((f) => estado[f.id]).length, activas = todas.filter(activa).length;
 const items = sinRepetidas([...almacen.values()]).sort((a, b) => b.fecha.localeCompare(a.fecha));
 await mkdir(DIR, { recursive: true });
-const salida = { actualizado: new Date().toISOString(), dias: DIAS, total: items.length, fuentes: activas, fuentesOk: activas, reserva: probadas - activas, sinProbar: todas.length - probadas, errores, feeds: [], items: items.map(({ host, ...x }) => x) };
+const salida = { actualizado: new Date().toISOString(), dias: DIAS, total: items.length, fuentes: activas, fuentesOk: activas, reserva: probadas - activas, sinProbar: todas.length - probadas, errores, feeds: [], items: items.map(({ host, ficha, ...x }) => ({ ...x, ...detalles(x) })) };
 await writeFile(new URL('convocatorias.json', DIR), JSON.stringify(salida));
 await writeFile(new URL('estado.json', DIR), JSON.stringify(estado));
 await writeFile(new URL('almacen.json', DIR), JSON.stringify(items));
-await generaPaginas(DIR, items, { actualizado: salida.actualizado, activas, historial: await leer('historial.json', {}) });
+await generaPaginas(DIR, salida.items, { actualizado: salida.actualizado, activas, reserva: salida.reserva, historial: await leer('historial.json', {}) });
 console.log({ candidatas: todas.length, probadas, activas, antes, noticias: items.length, errores });
 if (!items.length) process.exit(1); // no publicar una web vacía

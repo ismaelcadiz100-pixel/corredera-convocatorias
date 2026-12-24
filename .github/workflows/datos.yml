@@ -53,6 +53,11 @@ jobs:
     timeout-minutes: 30
     concurrency: {group: siguiente, cancel-in-progress: true}
     steps:
-      - run: sleep 30
+      # Un ciclo cada 12 minutos como mínimo: cuando no hay búsquedas pendientes la descarga dura muy poco.
+      - run: |
+          INICIO=$(date -d "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '[.jobs[]|select(.name=="datos")][0].started_at')" +%s) || INICIO=$(date +%s)
+          ESPERA=$((INICIO + 720 - $(date +%s))); [ "$ESPERA" -ge 30 ] || ESPERA=30; [ "$ESPERA" -le 720 ] || ESPERA=720
+          echo "Espera de $ESPERA s"; sleep "$ESPERA"
+        env: {GH_TOKEN: '${{ github.token }}'}
       - run: gh workflow run datos.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
         env: {GH_TOKEN: '${{ github.token }}'}
