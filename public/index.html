@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Corredera de Convocatorias · empleo, ayudas, becas, subvenciones y oposiciones</title>
-<meta name="description" content="Miles de convocatorias de empleo, empleo público, oposiciones, ayudas, becas y subvenciones de toda España, del último mes y actualizadas automáticamente.">
+<meta name="description" content="Miles de convocatorias de empleo, empleo público, oposiciones, ayudas, becas y subvenciones de toda España, de los últimos 7 días y actualizadas automáticamente.">
 <meta name="theme-color" content="#0b6bcb">
 <link rel="canonical" href="https://convocatorias.xyz/">
 <link rel="manifest" href="manifest.webmanifest">
@@ -75,7 +75,8 @@ input,select,.chip,.sh{min-height:44px}.sh{min-width:44px}
 <div class="stats" id="stats"></div></div></header>
 <main>
 <div class="bar"><input id="q" type="search" aria-label="Buscar convocatorias" enterkeyhint="search" autocomplete="off" placeholder="Buscar: auxiliar administrativo, beca Erasmus, autónomos, Cádiz…">
-<select id="plazo" aria-label="Plazo"><option value="0">Todo el mes</option><option value="1">Últimas 24 h</option><option value="7">Última semana</option><option value="15">Últimos 15 días</option></select>
+<select id="plazo" aria-label="Plazo"><option value="0">Últimos 7 días</option><option value="1">Últimas 24 h</option><option value="3">Últimos 3 días</option></select>
+<select id="terr" aria-label="Territorio"><option value="">Toda España</option></select>
 <select id="fuente" aria-label="Fuente"><option value="">Todas las fuentes</option></select>
 <select id="orden" aria-label="Orden"><option value="f">Más recientes</option><option value="a">A–Z</option></select></div>
 <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
@@ -107,8 +108,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function hace(f){const m=(Date.now()-f)/6e4;if(m<60)return 'hace '+Math.max(1,Math.round(m))+' min';if(m<1440)return 'hace '+Math.round(m/60)+' h';const d=Math.round(m/1440);return d<2?'ayer':d<=30?'hace '+d+' días':new Date(f).toLocaleDateString('es-ES')}
 function filtra(ignoraCat){
-  const q=norm($('q').value.trim()),dias=+$('plazo').value,fu=$('fuente').value,lim=dias?Date.now()-dias*864e5:0;
-  return datos.filter(d=>(ignoraCat||cat==='todas'||d.categoria===cat)&&d.t>=lim&&(!fu||d.fuente===fu)&&(!q||d.bus.includes(q)));
+  const q=norm($('q').value.trim()),dias=+$('plazo').value,fu=$('fuente').value,te=norm($('terr').value),lim=dias?Date.now()-dias*864e5:0;
+  return datos.filter(d=>(ignoraCat||cat==='todas'||d.categoria===cat)&&d.t>=lim&&(!fu||d.fuente===fu)&&(!te||d.bus.includes(te))&&(!q||d.bus.includes(q)));
 }
 function pintaChips(){const l=filtra(true);$('chips').innerHTML=Object.entries(CATS).map(([k,v])=>{const n=k==='todas'?l.length:l.filter(d=>d.categoria===k).length;return `<button class="chip ${k===cat?'on':''}" data-k="${k}">${ic(k)}${v} (${n})</button>`}).join('')}
 function pinta(){
@@ -123,13 +124,15 @@ function pinta(){
 $('lista').onclick=async e=>{const b=e.target.closest('.sh');if(!b)return;const d=window._l[+b.dataset.i];const data={title:d.titulo,text:d.titulo,url:d.enlace};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(d.enlace);b.textContent='✓'}}catch(_){}};
 $('chips').onclick=e=>{const k=e.target.dataset.k;if(k){cat=k;vis=40;pinta()}};
 let tm;$('q').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{vis=40;pinta()},150)};
-['plazo','fuente','orden'].forEach(i=>$(i).onchange=()=>{vis=40;pinta()});$('mas').onclick=()=>{vis+=40;pinta()};
+['plazo','fuente','orden','terr'].forEach(i=>$(i).onchange=()=>{vis=40;pinta()});$('mas').onclick=()=>{vis+=40;pinta()};
+const TERR=['Andalucía','Aragón','Asturias','Baleares','Canarias','Cantabria','Castilla-La Mancha','Castilla y León','Cataluña','Comunidad Valenciana','Extremadura','Galicia','La Rioja','Comunidad de Madrid','Murcia','Navarra','País Vasco','Álava','Albacete','Alicante','Almería','Ávila','Badajoz','Barcelona','Burgos','Cáceres','Cádiz','Castellón','Ciudad Real','Córdoba','Coruña','Cuenca','Girona','Granada','Guadalajara','Gipuzkoa','Huelva','Huesca','Jaén','León','Lleida','Lugo','Madrid','Málaga','Ourense','Palencia','Las Palmas','Pontevedra','Salamanca','Tenerife','Segovia','Sevilla','Soria','Tarragona','Teruel','Toledo','Valencia','Valladolid','Bizkaia','Zamora','Zaragoza','Ceuta','Melilla'];
 const qp=new URLSearchParams(location.search).get('q');if(qp)$('q').value=qp;
 fetch((window.CONFIG&&CONFIG.DATA_URL)||'data/convocatorias.json').then(r=>r.json()).then(j=>{
   const vistos=new Set();
   datos=j.items.map(d=>({...d,titulo:dec(d.titulo),resumen:dec(d.resumen),fuente:dec(d.fuente),t:Date.parse(d.fecha)})).filter(d=>{const k=norm(d.titulo).replace(/[^a-z0-9]/g,'').slice(0,70);if(vistos.has(k))return false;vistos.add(k);return true}).map(d=>({...d,bus:norm(d.titulo+' '+d.resumen+' '+d.fuente)}));
   const cu={};datos.forEach(d=>cu[d.fuente]=(cu[d.fuente]||0)+1);
   $('fuente').innerHTML='<option value="">Todas las fuentes</option>'+Object.entries(cu).sort((a,b)=>b[1]-a[1]).slice(0,80).map(([f,n])=>`<option value="${esc(f)}">${esc(f)} (${n})</option>`).join('');
+  $('terr').innerHTML='<option value="">Toda España</option>'+TERR.map(t=>[t,datos.filter(d=>d.bus.includes(norm(t))).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${n})</option>`).join('');
   const hoy=datos.filter(d=>Date.now()-d.t<864e5).length,fo=(j.feeds||[]).filter(f=>f.ok).length;
   $('act').textContent=j.actualizado?`Últimos ${j.dias} días · actualizado ${new Date(j.actualizado).toLocaleString('es-ES')}`:'Aún sin datos: la primera actualización automática está pendiente.';
   $('stats').innerHTML=`<div class="stat"><b>${datos.length.toLocaleString('es-ES')}</b>convocatorias</div><div class="stat"><b>${hoy.toLocaleString('es-ES')}</b>últimas 24 h</div><div class="stat"><b>${fo.toLocaleString('es-ES')}</b>fuentes RSS</div>`;

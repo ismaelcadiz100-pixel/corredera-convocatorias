@@ -1,6 +1,6 @@
-// Worker de Cloudflare: descarga los feeds RSS cada 3 h, guarda el JSON en KV y lo sirve con CORS.
-const DIAS = 31;
-// Los feeds se leen de KV ('feeds'); si no hay, de FEEDS_POR_DEFECTO.
+// Worker de Cloudflare: descarga los feeds RSS por partes (cron cada 2 min), guarda el JSON en KV y lo sirve con CORS.
+// La web muestra desde hace 7 días hasta lo más reciente.
+const DIAS = 7;
 const FEEDS_POR_DEFECTO = [];
 
 const decode = (s) => s
@@ -41,15 +41,28 @@ const reglas = [
   ['empleo-publico', /empleo p[uú]blico|bolsa de (empleo|trabajo)|funcionari|personal laboral/i],
   ['empleo', /oferta de empleo|ofertas de empleo|contrataci[oó]n|\bempleo\b|\bprácticas\b/i],
 ];
+// Filtros de calidad: debe hablar de convocatorias/ayudas/empleo y no ser ruido (deportes, sucesos, etc.)
+const RELEVANTE = /convocatoria|ayuda|beca|subvenci|oposici|empleo|plaza|bolsa|oferta|contrata|curso|pr[aá]cticas|concurso|plazo|solicitud|bases|bono|cheque|plan de|programa|financiaci|incentivo|prueba selectiva|lista de admitidos|nombramiento|proceso selectivo|vacante|trabajo/i;
+const RUIDO = /hor[oó]scopo|loter[ií]a|quiniela|f[uú]tbol|baloncesto|\bliga\b|resultado[s]? del partido|gol(es)?\b|fichaje|asesin|apuñal|detenid[oa]|accidente|fallece|muere|incendio|tiroteo|crimen|cotizaci[oó]n bolsa|\bibex\b|tiempo para|previsi[oó]n meteorol/i;
 const categoriza = (def, txt) => def !== 'auto' ? def : (reglas.find(([, r]) => r.test(txt)) || [null])[0];
 
-
 const TAM = 40; // feeds por ejecución (límite de 50 subrequests en el plan gratuito)
-const PASO = 10 * 60 * 1000; // un cron cada 10 min; cada ejecución procesa la parte que le toca
+const PASO = 2 * 60 * 1000; // un cron cada 2 min; cada ejecución procesa la parte que le toca
+const COMPONER_CADA = 8; // se recompone el JSON final cada 8 ejecuciones (ahorra escrituras de KV)
+const GOOGLE_URL = 'https://raw.githubusercontent.com/ismaelcadiz100-pixel/corredera-convocatorias/datos/public/data/google.json';
 
 async function leerFeeds(env) { return JSON.parse((await env.KV.get('feeds')) || 'null') || FEEDS_POR_DEFECTO; }
 
-async function actualizarParte(env, n) {
+async function traerGoogle(env) {
+  try {
+    const r = await fetch(GOOGLE_URL, { signal: AbortSignal.timeout(20000) });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (j && j.items && j.items.length) await env.KV.put('google', JSON.stringify({ t: Date.parse(j.actualizado) || Date.now(), estado: j.feeds || [], items: j.items }));
+  } catch (e) {}
+}
+
+async function actualizarParte(env, n, recomponer) {
   const FEEDS = (await leerFeeds(env)).slice(n * TAM, (n + 1) * TAM);
   const desde = Date.now() - DIAS * 864e5;
   const estado = [];
@@ -62,7 +75,9 @@ async function actualizarParte(env, n) {
       let k = 0;
       for (const it of items) {
         if (it.fecha < desde || it.fecha > Date.now() + 864e5) continue;
-        const cat = categoriza(f.cat, it.titulo + ' ' + it.resumen);
+        const txt = it.titulo + ' ' + it.resumen;
+        if (RUIDO.test(it.titulo) || (!f.oficial && !RELEVANTE.test(txt))) continue;
+        const cat = categoriza(f.cat, txt);
         if (!cat || todos.has(it.enlace)) continue;
         todos.set(it.enlace, { titulo: it.titulo, enlace: it.enlace, fecha: new Date(it.fecha).toISOString(), resumen: it.resumen, categoria: cat, fuente: it.fuenteItem || f.name, feed: f.id });
         k++;
@@ -73,6 +88,8 @@ async function actualizarParte(env, n) {
     }
   }));
   await env.KV.put('parte:' + n, JSON.stringify({ t: Date.now(), estado, items: [...todos.values()] }));
+  if (n === 0) await traerGoogle(env);
+  if (recomponer) await env.KV.put('compuesto', await componer(env));
   return estado.length;
 }
 
@@ -81,29 +98,33 @@ async function componer(env) {
   const mapa = new Map();
   const feeds = [];
   let t = 0;
-  for (let n = 0; n < nPartes; n++) {
-    const p = JSON.parse((await env.KV.get('parte:' + n)) || 'null');
+  const partes = [];
+  for (let n = 0; n < nPartes; n++) partes.push(JSON.parse((await env.KV.get('parte:' + n)) || 'null'));
+  partes.push(JSON.parse((await env.KV.get('google')) || 'null'));
+  const desde = new Date(Date.now() - DIAS * 864e5).toISOString();
+  for (const p of partes) {
     if (!p) continue;
     t = Math.max(t, p.t);
     feeds.push(...p.estado);
-    for (const it of p.items) if (!mapa.has(it.enlace)) mapa.set(it.enlace, it);
+    for (const it of p.items) if (it.fecha >= desde && !mapa.has(it.enlace)) mapa.set(it.enlace, it);
   }
-  const desde = new Date(Date.now() - DIAS * 864e5).toISOString();
-  const lista = [...mapa.values()].filter((x) => x.fecha >= desde).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const lista = [...mapa.values()].sort((a, b) => b.fecha.localeCompare(a.fecha));
   return JSON.stringify({ actualizado: t ? new Date(t).toISOString() : null, dias: DIAS, total: lista.length, feeds: feeds.sort((a, b) => a.id.localeCompare(b.id)), items: lista });
 }
 
-const CORS = { 'access-control-allow-origin': '*', 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' };
+const CORS = { 'access-control-allow-origin': '*', 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=120' };
 export default {
   async scheduled(e, env, ctx) {
     const nPartes = Math.max(1, Math.ceil((await leerFeeds(env)).length / TAM));
-    ctx.waitUntil(actualizarParte(env, Math.floor(e.scheduledTime / PASO) % nPartes));
+    const slot = Math.floor(e.scheduledTime / PASO);
+    ctx.waitUntil(actualizarParte(env, slot % nPartes, slot % COMPONER_CADA === 0));
   },
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === '/actualizar') {
-      await actualizarParte(env, Number(url.searchParams.get('parte') || 0));
+      await actualizarParte(env, Number(url.searchParams.get('parte') || 0), true);
     }
-    return new Response(await componer(env), { headers: CORS });
+    const json = (await env.KV.get('compuesto')) || (await componer(env));
+    return new Response(json, { headers: CORS });
   },
 };
