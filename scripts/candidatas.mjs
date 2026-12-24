@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { consultas } from './consultas.mjs';
 import { MUNICIPIOS } from './zonas.mjs';
 import { hostBloqueado, hostEspanol } from './filtros.mjs';
+import { tandas } from './tandas.mjs';
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const leer = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url)));
 const google = [], vistas = new Set();
@@ -52,8 +53,14 @@ for (const a of AYU) for (const [t, c] of [['ayudas OR ayuda', 'ayudas'], ['subv
 for (const m of MUNICIPIOS) add(`m-${slug(m)}`, `${m}: convocatorias`, `"${m}" (oposiciones OR plazas OR ayudas OR subvenciones OR empleo) ayuntamiento`, 'auto');
 for (const [t, c] of [['ayudas OR subvenciones OR becas', 'ayudas'], ['plazas OR oposiciones OR empleo', 'empleo']]) for (const m of MUNICIPIOS) add(`m-${slug(m)}-${slug(t)}`, `${m}: ${t}`, `"${m}" (${t})`, c);
 
+// Webs oficiales, universidades, profesiones, frases, más temas y organismos, islas y lenguas cooficiales
+for (const [id, nombre, q, cat] of tandas) add(slug(id), limpio(nombre), q, cat);
+// Los medios que entraron solos y ya dan bastantes noticias se buscan también por el resto de temas
+const cuantas = {}; for (const x of publicadas) { const h = (x.host || '').replace(/^www\./, ''); cuantas[h] = (cuantas[h] || 0) + 1; }
+for (const h of [...nuevos].sort()) if (cuantas[h] >= 5) porMedio(h, POR_MEDIO.slice(4));
+
 // Boletines y organismos con RSS propio (los que fallen o vengan vacíos no cuentan)
-const B = 'https://www.boe.es/rss/', C = 'https://www.gobiernodecanarias.org/boc/feeds/capitulo/', G = 'https://www.xunta.gal/diario-oficial-galicia/rss/';
+const B = 'https://www.boe.es/rss/', C = 'https://www.gobiernodecanarias.org/boc/feeds/capitulo/', G = 'https://www.xunta.gal/diario-oficial-galicia/rss/', J = 'https://analisis.datosabiertos.jcyl.es/api/explore/v2.1/catalog/datasets/';
 const oficiales = [
   ['boe', 'BOE', B + 'boe.php'], ['boe-2b', 'BOE', B + 'boe.php?s=2B'], ['boe-3', 'BOE', B + 'boe.php?s=3'], ['boe-5b', 'BOE', B + 'boe.php?s=5B'],
   ['boe-ayudas', 'BOE', B + 'canal.php?c=ayudas'], ['boe-becas', 'BOE', B + 'canal.php?c=becas'], ['boe-premios', 'BOE', B + 'canal.php?c=premios'], ['boe-oposiciones', 'BOE', B + 'canal_per.php?l=p&c=140'],
@@ -62,9 +69,19 @@ const oficiales = [
   ['dog', 'DOG', G + 'Sumario_es.rss', ['Galicia']], ...[1, 2, 3, 4, 5, 6].map((n) => [`dog-${n}`, 'DOG', `${G}Seccion${n}_es.rss`, ['Galicia']]),
   ...[2, 3, 4].map((n) => [`doe-${n}`, 'DOE Extremadura', `https://doe.juntaex.es/rss/rss.php?seccion=${n}`, ['Extremadura']]),
   ['borm', 'BORM Murcia', 'https://www.borm.es/rss/boletin.xml', ['Murcia']],
+  ['boc-op', 'BOC Canarias', C + 'autoridades_personal_oposiciones.rss', ['Canarias']], ['boc-dg', 'BOC Canarias', C + 'disposiciones_generales.rss', ['Canarias']], ['boc-otros', 'BOC Canarias', C + 'otros_anuncios.rss', ['Canarias']],
+  ['bopv', 'BOPV País Vasco', 'https://www.euskadi.eus/bopv2/datos/Ultimo.xml', ['País Vasco']],
+  // Boletín Oficial de Cantabria: disposiciones, oposiciones y concursos, otros de personal, ayudas y anuncios varios
+  ...[6802081, 6802085, 6802086, 6802092, 6802095, 6802301].map((n) => [`boccan-${n}`, 'BOC Cantabria', `https://www.cantabria.es/o/BOC/feed/${n}`, ['Cantabria']]),
+  ['cantabria-bolsas', 'Empleo público de Cantabria', 'https://empleopublico.cantabria.es/o/GOBIERNO/feed/group16475/ins56_INSTANCE_DETALLE/size50', ['Cantabria']],
+  // Datos abiertos de la Junta de Castilla y León (CC BY): ofertas de empleo del ECYL y oposiciones de la Junta, últimos 7 días
+  ['jcyl-ofertas', 'Empleo Castilla y León (ECYL)', J + "ofertas-de-empleo/exports/json?limit=500&select=titulo,provincia,localidad_asset0,fecha_publicacion,enlace_al_contenido&where=" + encodeURIComponent('fecha_publicacion>=now(days=-7)'), ['Castilla y León']],
+  ['jcyl-publico', 'Junta de Castilla y León', J + "convocatorias-de-empleo-publico/exports/json?limit=200&select=titulo,tipo,organismo_gestor,numero_de_plazas,fechabocyl,fecha_de_finalizacion,municipio,enlace_al_contenido&where=" + encodeURIComponent('fechabocyl>=now(days=-8)'), ['Castilla y León']],
+  // CIDO, Diputació de Barcelona (CC BY): procesos selectivos de todas las administraciones catalanas
+  ...['oposicions', 'borses-treball', 'obertes', 'convocades-sistema-concurs'].map((n) => [`cido-${n}`, 'CIDO Diputació de Barcelona', `https://cido.diba.cat/rss/oposicions/${n}`, ['Cataluña']]),
   // Base de Datos Nacional de Subvenciones: todas las administraciones de España (reutilización permitida citando el origen)
   ...[0, 1, 2, 3, 4, 5].map((n) => [`bdns-${n}`, 'Base Nacional de Subvenciones', `https://www.infosubvenciones.es/bdnstrans/api/convocatorias/ultimas?vpd=GE&page=${n}&pageSize=200`]),
-].map(([id, nombre, url, zonas]) => ({ id, nombre, url, zonas, cat: id.startsWith('bdns') ? 'subvenciones' : 'auto', oficial: true, motor: 'oficial' }));
+].map(([id, nombre, url, zonas]) => ({ id, nombre, url, zonas, cat: id.startsWith('bdns') ? 'subvenciones' : /^(cido|jcyl|cantabria)/.test(id) ? 'empleo-publico' : 'auto', oficial: true, motor: 'oficial' }));
 // Identificadores siempre únicos: si dos fuentes coinciden, la segunda lleva sufijo
 const usados = new Set();
 for (const f of [...oficiales, ...google]) { let id = f.id, n = 2; while (usados.has(id)) id = `${f.id}-${n++}`; f.id = id; usados.add(id); }

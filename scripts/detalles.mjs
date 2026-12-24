@@ -9,6 +9,8 @@ const SI = new RegExp([
   String.raw`\b(\d[\d.]*|un[ao]?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte) (nuevas |nuevos )?(plazas?|puestos?|vacantes?|becas|empleos p[uú]blicos)\b`, String.raw`\bplazas? (fijas?|de|para|vacantes?|libres?)\b`,
   String.raw`\b(bolsas?) (de|d'|temporal)`, String.raw`oferta (p[uú]blica )?de empleo`, String.raw`\bO[PE]{2}\b|\bOPE\b`, String.raw`ofertas? de (empleo|trabajo)`, String.raw`\b(busca|buscan|selecciona|contrata(r[aá]n?)?|necesita|necesitan|incorpora|se necesitan?|se buscan?|recluta)\b`, String.raw`(proceso|procesos|pruebas?) selectiv`, String.raw`^(oposici[oó]n(es)?|becas?|bono|cheque|ayudas?|subvenci[oó]n(es)?|empleo|bolsa|plazas?|convocatoria|premios?|concurso)\b (a|al|de|del|en|para|por|[A-ZÁÉÍÓÚ0-9])`, String.raw`^(nuevas?|estas? son las) (ayudas|becas|subvenci|convocatoria|bolsa|oposici)`,
   String.raw`(lanza|ofrece|ofertan?|publica|saca|convocar[aá]|aprueba (las |la |su |una |nueva )*(bases|convocatoria|oferta|bolsa)|pone en marcha|activa|habilita|anuncia|estrena|destina(r[aá])?|dispondr[aá]|contar[aá] con)\b.*(ayudas?|becas?|bono|subvenci|plazas|empleo p[uú]blico|bolsa|oposici|cheque|l[ií]nea)`, String.raw`\b(ayudas?|becas?|subvenci[oó]n(es)?|bono)\b.* (de|con) hasta [\d.,]+`, String.raw`\bhasta [\d.,]+ ?(euros|€).*(ayuda|beca|subvenci|bono)`, String.raw`(aspirantes|admitid|lista (definitiva|provisional)|listado (definitivo|provisional)|temario|fecha(s)? (de|del) examen|bases (de|reguladoras|para))`, String.raw`\bax?udas (para|a|ao)\b|\bajuts (per|a)\b|\bprazas?\b|\bplaces\b`,
+  // Catalán, gallego y euskera
+  String.raw`\b(obert|obre|obren|oberta|aberto|abre)\b.*(termini|convocat|inscripci|prazo|ajuts|beques|axudas)|termini (de|per a?) (sol|inscrip|present)|prazo (de|para) (solicit|inscrip|present)`, String.raw`\bbors(a|es) (de|d')|proc[eé]s selectiu|ofert(a|es) (de|d'|p[uú]blica)|oferta de emprego|deialdi|eskaintza|\b(com|c[oó]mo) (sol·licitar|demanar)`, String.raw`^(beques|ajuts|axudas|subvencions|subvenci[oó]ns|oposicions)\b`, String.raw`\bsol·licit|\b(laguntzak|bekak|lanpostuak)\b`,
 ].join('|'), 'i');
 // Opinión, política, datos del paro, sucesos o dinero ya repartido: es noticia, no convocatoria
 const NO = new RegExp([
@@ -27,7 +29,7 @@ export const esAbierta = (titulo, enlace) => esOficial(enlace) || !TAJANTE.test(
 
 const LETRAS = { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, veinte: 20 };
 export function plazasDe(t) {
-  const m = t.match(new RegExp(String.raw`(?<![\d.,/])(\d{1,3}(?:\.\d{3})+|\d{1,5}|${Object.keys(LETRAS).join('|')}) (?:nuevas |nuevos )?(?:plazas?|puestos? de (?:trabajo|empleo)|puestos|vacantes|empleos p[uú]blicos)\b(?! hoteleras| de (?:aparcamiento|garaje))`, 'i'));
+  const m = t.match(new RegExp(String.raw`(?<![\d.,/])(\d{1,3}(?:\.\d{3})+|\d{1,5}|${Object.keys(LETRAS).join('|')}) (?:nuevas |nuevos )?(?:plazas?|puestos? de (?:trabajo|empleo)|puestos|vacantes|empleos p[uú]blicos|places|prazas)\b(?! hoteleras| de (?:aparcamiento|garaje))`, 'i'));
   if (!m) return 0;
   const n = LETRAS[m[1].toLowerCase()] || Number(m[1].replace(/\./g, ''));
   return n > 0 && n < 100000 && !(n >= 2015 && n <= 2035 && !m[1].includes('.')) ? n : 0;

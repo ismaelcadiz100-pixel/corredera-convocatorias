@@ -23,9 +23,9 @@ const decode = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&l
 const limpia = (s = '') => decode(decode(s)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const tag = (b, t) => (b.match(new RegExp(`<${t}(?:\\s[^>]*)?>([\\s\\S]*?)</${t}>`, 'i')) || [])[1] || '';
 const REGLAS = [
-  ['oposiciones', /oposici[oó]n(es)?\b|concurso-oposici|pruebas selectivas|proceso selectivo|\d+ (nuevas )?plazas/i], ['becas', /\bbecas?\b|ayudas? al estudio/i],
-  ['subvenciones', /subvenci/i], ['ayudas', /\bayudas?\b|\bbonos?\b|cheque/i],
-  ['empleo-publico', /empleo p[uú]blico|bolsa de (empleo|trabajo)|funcionari|personal laboral/i], ['empleo', /\bempleos?\b|contrataci|\bprácticas\b|vacantes?|puestos? de trabajo/i]];
+  ['oposiciones', /oposici[oó]n(es)?\b|concurso-oposici|pruebas selectivas|proceso selectivo|\d+ (nuevas )?plazas|\boposici[oó]?ns\b|proc[eé]s selectiu|\d+ (places|prazas)|oposizio/i], ['becas', /\bbecas?\b|ayudas? al estudio|\bbeques\b|\bbekak?\b|bolsas de (estudo|idiomas|comedor)/i],
+  ['subvenciones', /subvenci|diru-?laguntza/i], ['ayudas', /\bayudas?\b|\bbonos?\b|cheque|\bajuts\b|\baxudas?\b|laguntza/i],
+  ['empleo-publico', /empleo p[uú]blico|bolsa de (empleo|trabajo)|funcionari|personal laboral|bors(a|es) de (treball|feina)|ocupaci[oó] p[uú]blica|emprego p[uú]blico|bolsa de emprego|lan[- ]?poltsa|enplegu publiko/i], ['empleo', /\bempleos?\b|contrataci|\bprácticas\b|vacantes?|puestos? de trabajo|\bemprego\b|llocs de treball|ofertes? de (feina|treball)|postos de traballo|lanpostu|eskaintza/i]];
 // En los boletines manda el enlace: muchas resoluciones distintas empiezan con el mismo texto
 const clave = (t, enlace) => esOficial(enlace) ? enlace.replace(/^https?:/, '') : sinTildes(t.toLowerCase()).replace(/[^a-z0-9]/g, '').slice(0, 110);
 const vale = (t, enlace) => esOficial(enlace) ? oficialVale(t) : esConvocatoria(t) && !esSeccion(t, enlace);
@@ -44,7 +44,7 @@ const errores = {};
 function entradas(xml) {
   const de = (b, enlace, fecha) => ({ titulo: limpia(tag(b, 'title')), enlace: limpia(enlace), fecha: Date.parse(limpia(fecha)), resumen: limpia(tag(b, 'description') || tag(b, 'summary')), fuente: limpia(tag(b, 'source')), origen: (b.match(/<source[^>]*url="([^"]+)"/i) || [])[1] });
   const items = xml.match(/<item[\s>][\s\S]*?<\/item>/gi);
-  if (items) return items.map((b) => de(b, tag(b, 'link'), tag(b, 'pubDate') || tag(b, 'dc:date')));
+  if (items) return items.map((b) => ({ ...de(b, tag(b, 'link'), tag(b, 'pubDate') || tag(b, 'dc:date') || tag(b, 'modDate')), etiquetas: limpia(tag(b, 'categorias')) }));
   return (xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || []).flatMap((b) => {
     const fecha = tag(b, 'published') || tag(b, 'updated'), dentro = [...b.matchAll(/<li>\s*<a href="([^"]+\/boja\/[^"]+\.html)">([\s\S]*?)<\/a>/gi)];
     if (dentro.length) return dentro.map(([, u, t]) => ({ titulo: limpia(t), enlace: u.replace(/^http:/, 'https:'), fecha: Date.parse(fecha), resumen: '', fuente: '' }));
@@ -59,17 +59,39 @@ function entradasBdns(texto) {
   return (JSON.parse(texto).content || []).map((c) => ({ titulo: limpia(c.descripcion), enlace: `https://www.infosubvenciones.es/bdnstrans/GE/es/convocatorias/${c.numeroConvocatoria}`, fecha: Date.parse(c.fechaRecepcion), resumen: 'Convoca: ' + [...new Set([c.nivel3, c.nivel1 === 'ESTADO' ? '' : c.nivel2].filter(Boolean).map(nombrePropio))].join(' · '), fuente: '' }));
 }
 
+// Datos abiertos de la Junta de Castilla y León (JSON): ofertas del ECYL y convocatorias de empleo público
+const frase = (s) => s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase() : s;
+function entradasJcyl(texto) {
+  return JSON.parse(texto).filter((c) => c.provincia !== 'Otra').map((c) => { // «Otra» son ofertas en el extranjero
+    if (!c.fechabocyl) {
+      const titulo = frase(limpia(c.titulo)).replace(/, en general$/i, ''), sitio = [c.localidad_asset0?.replace(/^(.+) \((El|La|Los|Las)\)$/, '$2 $1'), c.provincia].filter((z, i, a) => z && a.indexOf(z) === i && !titulo.includes(z)).join(', ');
+      return { titulo: `Oferta de empleo: ${titulo}${sitio ? ` (${sitio})` : ''}`, enlace: c.enlace_al_contenido || '', fecha: Date.parse(c.fecha_publicacion), resumen: `Provincia: ${c.provincia || 'Castilla y León'}`, fuente: '' };
+    }
+    const plazas = Number(c.numero_de_plazas) || 0, titulo = limpia(c.titulo);
+    return { titulo: /^(convocatoria|bolsa)/i.test(titulo) ? titulo : `${c.tipo === 'Convocatoria' ? 'Convocatoria de empleo público' : 'Bolsa de empleo'}: ${titulo}`, enlace: c.enlace_al_contenido || '', fecha: Date.parse(c.fechabocyl), resumen: `Convoca: ${limpia(c.organismo_gestor || 'Junta de Castilla y León')}`, fuente: '', ...(plazas ? { plazas } : {}), ...(c.fecha_de_finalizacion ? { cierre: c.fecha_de_finalizacion.slice(0, 10) } : {}) };
+  });
+}
+// Titulares que el organismo publica sin decir qué son: se aclara, y se quita lo que no es para apuntarse
+function aclara(f, b) {
+  if (f.id === 'cantabria-bolsas') return /Bolsas abiertas|Concursos abiertos/i.test(b.etiquetas) ? { ...b, titulo: frase(b.titulo).replace(/^Bolsa (de empleo )?(abierta y permanente )?/i, 'Bolsa de empleo abierta: ') } : null;
+  if (f.id.startsWith('boccan') && b.titulo.length > 150 && !/[.)]$/.test(b.titulo)) return { ...b, titulo: b.titulo.replace(/\s+\S*$/, '') + '…' };
+  if (f.id.startsWith('cido') && !oficialVale(b.titulo)) return { ...b, titulo: `Convocatòria: ${b.titulo}` };
+  return b;
+}
+
 async function probar(f) {
-  const bdns = f.id.startsWith('bdns');
+  const bdns = f.id.startsWith('bdns'), jcyl = f.id.startsWith('jcyl'), json = bdns || jcyl;
   const url = f.url || `https://news.google.com/rss/search?q=${encodeURIComponent(f.q + ' when:7d')}&hl=es&gl=ES&ceid=ES:es`;
-  const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', 'accept-language': 'es-ES,es', ...(bdns ? { accept: 'application/json' } : {}) }, signal: AbortSignal.timeout(20000) });
+  const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', 'accept-language': 'es-ES,es', ...(json ? { accept: 'application/json' } : {}) }, signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const buf = await r.arrayBuffer();
   const juego = ((r.headers.get('content-type') || '').match(/charset=["']?([\w-]+)/i) || new TextDecoder('latin1').decode(buf.slice(0, 200)).match(/encoding=["']([\w-]+)/i) || [])[1] || 'utf-8';
   let xml = new TextDecoder(juego).decode(buf); if (xml.includes('\ufffd')) xml = new TextDecoder('windows-1252').decode(buf);
-  if (!bdns && !/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('no es RSS');
+  if (!json && !/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('no es RSS');
   const enZona = f.oficial ? null : pruebaZona(f.nombre); let n = 0;
-  for (const b of bdns ? entradasBdns(xml) : entradas(xml)) {
+  const lista = (bdns ? entradasBdns(xml) : jcyl ? entradasJcyl(xml) : entradas(xml)).map((b) => f.oficial ? aclara(f, b) : b).filter(Boolean);
+  if (f.oficial && !hora(f)) console.log('  nueva', f.id, lista.length, 'entradas;', lista.slice(0, 2).map((b) => `${b.titulo} | ${b.enlace} | ${b.fecha}`).join(' // '));
+  for (const b of lista) {
     const { fecha } = b, enlace = f.oficial ? b.enlace.replace(/^http:/, 'https:') : b.enlace;
     if (!b.titulo || !/^https?:/.test(enlace) || !(fecha >= desde) || fecha > Date.now() + 24 * H) continue;
     const host = hostDe(b.origen || enlace); if (!host || hostFuera(host)) continue;
@@ -81,7 +103,7 @@ async function probar(f) {
     const k = clave(titulo, enlace), ya = almacen.get(k), zonas = [...new Set([...territorios(txt), ...(f.zonas || [])])];
     if (ya && zonas.length && !ya.zonas?.length) ya.zonas = zonas;
     if (ya) { if (!f.oficial) ya.host = host; continue; }
-    almacen.set(k, { titulo, enlace, fecha: new Date(Math.min(fecha, Date.now())).toISOString(), resumen: sinTildes(resumen).startsWith(sinTildes(titulo).slice(0, 40)) ? '' : resumen.slice(0, 200), categoria: cat, fuente, zonas, ...(f.oficial ? {} : { host }) });
+    almacen.set(k, { titulo, enlace, fecha: new Date(Math.min(fecha, Date.now())).toISOString(), resumen: sinTildes(resumen).startsWith(sinTildes(titulo).slice(0, 40)) ? '' : resumen.slice(0, 200), categoria: cat, fuente, zonas, ...(b.plazas ? { plazas: b.plazas } : {}), ...(b.cierre ? { cierre: b.cierre } : {}), ...(f.oficial ? {} : { host }) });
   }
   return n;
 }
