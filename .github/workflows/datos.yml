@@ -33,6 +33,16 @@ jobs:
           git add -f public/data/convocatorias.json public/data/estado.json public/data/almacen.json
           git commit -qm "Datos $(date -u +%FT%TZ)"
           git push -f origin datos
+  # El cron de GitHub no es fiable aquí: el aviso a buscadores cuelga de esta cadena (una vez cada ~6 h).
+  avisar:
+    needs: datos
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          H=$(date -u +%H); M=$(date -u +%M)
+          if [ $((10#$H % 6)) -eq 0 ] && [ $((10#$M)) -lt 15 ]; then gh workflow run indexnow.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"; fi
+        env: {GH_TOKEN: '${{ github.token }}'}
   # El horario de GitHub puede retrasarse o no llegar: cada ejecución deja preparada la siguiente.
   # Solo espera la más reciente (cancela a la anterior), así nunca hay dos cadenas a la vez.
   siguiente:
