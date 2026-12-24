@@ -66,6 +66,9 @@ input,select,.chip,.sh{min-height:44px}.sh{min-width:44px}
 
 #cafe{position:fixed;right:12px;bottom:12px;z-index:9;display:flex;align-items:center;gap:10px;background:#6f4e37;color:#fff;border-radius:14px;padding:8px 14px;text-decoration:none;box-shadow:0 4px 14px #0005;min-height:48px}
 #cafe[hidden]{display:none}#cafe:hover{background:#8a6246}#cafe svg{width:28px;height:28px;flex:none;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#cafe span{display:flex;flex-direction:column;line-height:1.2}#cafe b{font-size:.95rem}#cafe small{font-size:.72rem;opacity:.9}
+
+#ck:not([hidden])~#cafe{display:none}#mas[hidden]{display:none}.bar select{min-width:0;max-width:100%}
+@media(max-width:560px){#ck{left:0;right:0;bottom:0;max-width:none;margin:0;border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));font-size:.95rem}#ck div{display:grid;grid-template-columns:1fr 1fr}#ck button{width:100%}}
 </style>
 </head>
 <body>
