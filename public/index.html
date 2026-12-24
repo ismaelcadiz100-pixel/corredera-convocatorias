@@ -76,6 +76,7 @@ input,select,.chip,.sh{min-height:44px}.sh{min-width:44px}
 
 html,body{max-width:100%;overflow-x:hidden}.bar>*{min-width:0}.bar select{width:100%;text-overflow:ellipsis;flex:1 1 45%}.bar input{min-width:0;flex:1 1 100%}#ck{box-sizing:border-box;width:auto}#ck div{flex-wrap:wrap}#ck button{flex:1 1 120px}
 #arr{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:8;width:48px;height:48px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:1.3rem;cursor:pointer;box-shadow:0 3px 10px #0003}#arr[hidden]{display:none}@media print{#arr{display:none}}
+.ads:empty{display:none}main{padding-bottom:24px!important}footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}footer a,footer .lnk{display:inline-block;padding:8px 4px}
 @media(prefers-color-scheme:dark){.nuevo{color:#052e16}.chip.on,#ck #cks{background:#0b6bcb;border-color:#0b6bcb}.tag{color:color-mix(in srgb,var(--c,#93a0b1) 45%,#fff)}}
 </style>
 </head>
@@ -151,7 +152,7 @@ carga(3).then(j=>{
   $('stats').innerHTML=`<div class="stat"><b>${datos.length.toLocaleString('es-ES')}</b>convocatorias</div><div class="stat"><b>${hoy.toLocaleString('es-ES')}</b>últimas 24 h</div><div class="stat"><b>${fo.toLocaleString('es-ES')}</b>fuentes activas</div>`;
   if(UP.get('p'))$('plazo').value=UP.get('p');if(UP.get('t'))$('terr').value=UP.get('t');
   pinta()}).catch(()=>{$('act').innerHTML='No se han podido cargar los datos. <button class="lnk" style="color:inherit" onclick="location.reload()">Reintentar</button>'});
-if('IntersectionObserver' in window)new IntersectionObserver(e=>{if(e[0].isIntersecting&&!$('mas').hidden){vis+=40;pinta()}},{rootMargin:'600px'}).observe($('mas'));
+if('IntersectionObserver' in window)new IntersectionObserver(e=>{if(e[0].isIntersecting&&!$('mas').hidden&&vis<160){vis+=40;pinta()}},{rootMargin:'600px'}).observe($('mas'));
 const up=$('arr');addEventListener('scroll',()=>{up.hidden=scrollY<800},{passive:true});up.onclick=()=>scrollTo({top:0,behavior:'smooth'});
 // Donación (enlace directo a PayPal, sin cargar scripts de terceros)
 const c=window.CONFIG||{};
