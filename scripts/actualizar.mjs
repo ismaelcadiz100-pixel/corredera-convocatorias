@@ -2,16 +2,17 @@
 //   convocatorias.json  lo que lee la web (vía Worker)
 //   estado.json         última comprobación de cada fuente
 //   almacen.json        noticias de los últimos 7 días
+// Todas las búsquedas son de Google News; el resto son boletines oficiales.
 // Norma "10 de cada 10": solo cuenta como fuente activa la que en su última comprobación dio al menos
-// una convocatoria (y, si es de una zona, que hable de esa zona). Las vacías pasan a reserva y se
-// vuelven a probar poco a poco; si dan noticias, entran solas.
+// MINIMO convocatorias de los últimos 7 días, de medios fiables (y, si es de una zona, que hablen de esa zona).
+// Las demás pasan a reserva y se vuelven a probar solas; si dan noticias, entran.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { candidatas } from './candidatas.mjs';
-import { territorios, pruebaZona, pruebaPueblo, zonasDe, sinTildes } from './zonas.mjs';
-import { esConvocatoria, esOficial, oficialVale, hostDe, hostFuera, nombreFuente, limpiaTitulo, esSeccion, sinRepetidas } from './filtros.mjs';
+import { territorios, pruebaZona, sinTildes } from './zonas.mjs';
+import { esConvocatoria, esOficial, oficialVale, hostDe, hostFuera, fiable, nombreFuente, limpiaTitulo, esSeccion, sinRepetidas } from './filtros.mjs';
 
 const DIR = new URL('../public/data/', import.meta.url);
-const MIN = 6e4, H = 60 * MIN, DIAS = 7, inicio = Date.now(), desde = inicio - DIAS * 24 * H;
+const MIN = 6e4, H = 60 * MIN, DIAS = 7, MINIMO = 3, inicio = Date.now(), desde = inicio - DIAS * 24 * H;
 const LIMITE = Number(process.env.MINUTOS || 20) * MIN;
 const leer = async (f, d) => { try { return JSON.parse(await readFile(new URL(f, DIR))); } catch { return d; } };
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -23,10 +24,6 @@ const REGLAS = [
   ['oposiciones', /oposici[oó]n(es)?\b|concurso-oposici|pruebas selectivas|proceso selectivo|\d+ (nuevas )?plazas/i], ['becas', /\bbecas?\b|ayudas? al estudio/i],
   ['subvenciones', /subvenci/i], ['ayudas', /\bayudas?\b|\bbonos?\b|cheque/i],
   ['empleo-publico', /empleo p[uú]blico|bolsa de (empleo|trabajo)|funcionari|personal laboral/i], ['empleo', /\bempleos?\b|contrataci|\bprácticas\b|vacantes?|puestos? de trabajo/i]];
-function real(enlace) { // Bing envuelve el enlace: sacamos el original
-  try { const u = new URL(enlace); if (u.hostname.endsWith('bing.com') && u.searchParams.get('url')) return u.searchParams.get('url'); } catch {}
-  return enlace;
-}
 // En los boletines manda el enlace: muchas resoluciones distintas empiezan con el mismo texto
 const clave = (t, enlace) => esOficial(enlace) ? enlace.replace(/^https?:/, '') : sinTildes(t.toLowerCase()).replace(/[^a-z0-9]/g, '').slice(0, 110);
 const vale = (t, enlace) => esOficial(enlace) ? oficialVale(t) : esConvocatoria(t) && !esSeccion(t, enlace);
@@ -35,7 +32,7 @@ const estado = await leer('estado.json', {}); // id -> [hora, noticias]
 const almacen = new Map();
 for (const x of await leer('almacen.json', [])) {
   const fuente = nombreFuente(x.fuente), titulo = limpiaTitulo(x.titulo, x.fuente);
-  if (!(Date.parse(x.fecha) >= desde) || hostFuera(fuente) || hostFuera(hostDe(x.enlace)) || !vale(titulo, x.enlace)) continue;
+  if (!(Date.parse(x.fecha) >= desde) || /(^|\.)msn\.com$/.test(hostDe(x.enlace)) || !fiable(fuente, x.host || hostDe(x.enlace), titulo + ' ' + x.resumen) || !vale(titulo, x.enlace)) continue;
   almacen.set(clave(titulo, x.enlace), { ...x, titulo, fuente, zonas: [...new Set([...(x.zonas || []), ...territorios(titulo + ' ' + x.resumen)])] });
 }
 const antes = almacen.size;
@@ -43,7 +40,7 @@ const errores = {};
 
 // RSS normal, Atom y el BOJA (una entrada por boletín con la lista de resoluciones dentro)
 function entradas(xml) {
-  const de = (b, enlace, fecha) => ({ titulo: limpia(tag(b, 'title')), enlace: limpia(enlace), fecha: Date.parse(limpia(fecha)), resumen: limpia(tag(b, 'description') || tag(b, 'summary')), fuente: limpia(tag(b, 'News:Source') || tag(b, 'source')), origen: (b.match(/<source[^>]*url="([^"]+)"/i) || [])[1] });
+  const de = (b, enlace, fecha) => ({ titulo: limpia(tag(b, 'title')), enlace: limpia(enlace), fecha: Date.parse(limpia(fecha)), resumen: limpia(tag(b, 'description') || tag(b, 'summary')), fuente: limpia(tag(b, 'source')), origen: (b.match(/<source[^>]*url="([^"]+)"/i) || [])[1] });
   const items = xml.match(/<item[\s>][\s\S]*?<\/item>/gi);
   if (items) return items.map((b) => de(b, tag(b, 'link'), tag(b, 'pubDate') || tag(b, 'dc:date')));
   return (xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || []).flatMap((b) => {
@@ -54,29 +51,27 @@ function entradas(xml) {
 }
 
 async function probar(f) {
-  const url = f.url || (f.motor === 'google'
-    ? `https://news.google.com/rss/search?q=${encodeURIComponent(f.q + ' when:7d')}&hl=es&gl=ES&ceid=ES:es`
-    : `https://www.bing.com/news/search?q=${encodeURIComponent(f.q)}&format=rss&setlang=es-ES&cc=ES${f.extra || ''}`);
+  const url = f.url || `https://news.google.com/rss/search?q=${encodeURIComponent(f.q + ' when:7d')}&hl=es&gl=ES&ceid=ES:es`;
   const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', 'accept-language': 'es-ES,es' }, signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const buf = await r.arrayBuffer();
   const juego = ((r.headers.get('content-type') || '').match(/charset=["']?([\w-]+)/i) || new TextDecoder('latin1').decode(buf.slice(0, 200)).match(/encoding=["']([\w-]+)/i) || [])[1] || 'utf-8';
   let xml = new TextDecoder(juego).decode(buf); if (xml.includes('\ufffd')) xml = new TextDecoder('windows-1252').decode(buf);
   if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('no es RSS');
-  const enZona = f.pueblo ? pruebaPueblo(f.pueblo, f.prov) : pruebaZona(f.nombre); let n = 0;
+  const enZona = pruebaZona(f.nombre); let n = 0;
   for (const b of entradas(xml)) {
-    const { fecha, resumen } = b, enlace = real(b.enlace);
+    const { fecha, enlace } = b;
     if (!b.titulo || !/^https?:/.test(enlace) || !(fecha >= desde) || fecha > Date.now() + 24 * H) continue;
     const host = hostDe(b.origen || enlace); if (!host || hostFuera(host)) continue;
-    const autor = b.fuente || (f.oficial ? f.nombre : host), fuente = nombreFuente(autor), titulo = limpiaTitulo(b.titulo, autor), txt = titulo + ' ' + resumen;
-    if (hostFuera(fuente) || !vale(titulo, enlace)) continue;
+    const autor = b.fuente || (f.oficial ? f.nombre : host), fuente = nombreFuente(autor), titulo = limpiaTitulo(b.titulo, autor), resumen = f.oficial ? b.resumen : '', txt = titulo + ' ' + resumen;
+    if ((!f.oficial && !fiable(fuente, host, txt)) || !vale(titulo, enlace)) continue;
     const cat = (REGLAS.find(([, x]) => x.test(titulo)) || REGLAS.find(([, x]) => x.test(resumen)) || [f.cat])[0];
     if (cat === 'auto') continue;
     const acierta = !enZona || enZona(txt); if (acierta) n++;
-    const k = clave(titulo, enlace), ya = almacen.get(k), zonas = [...new Set([...territorios(txt), ...(f.pueblo && acierta ? zonasDe(f.prov) : []), ...(f.zonas || [])])];
+    const k = clave(titulo, enlace), ya = almacen.get(k), zonas = [...new Set([...territorios(txt), ...(f.zonas || [])])];
     if (ya && zonas.length && !ya.zonas?.length) ya.zonas = zonas;
-    if (ya && !(/msn\.com|news\.google/.test(ya.enlace) && !/msn\.com|news\.google/.test(enlace))) continue;
-    almacen.set(k, { titulo, enlace, fecha: new Date(Math.min(fecha, Date.now())).toISOString(), resumen: sinTildes(resumen).startsWith(sinTildes(titulo).slice(0, 40)) ? '' : resumen.slice(0, 200), categoria: cat, fuente, zonas });
+    if (ya) { if (!f.oficial) ya.host = host; continue; }
+    almacen.set(k, { titulo, enlace, fecha: new Date(Math.min(fecha, Date.now())).toISOString(), resumen: sinTildes(resumen).startsWith(sinTildes(titulo).slice(0, 40)) ? '' : resumen.slice(0, 200), categoria: cat, fuente, zonas, ...(f.oficial ? {} : { host }) });
   }
   return n;
 }
@@ -86,34 +81,39 @@ async function conReintentos(f) {
   for (let i = 0; ; i++) try { return await probar(f); } catch (e) { if (!f.oficial || i === 3 || /HTTP 404/.test(e.message)) throw e; await dormir(4000 * (i + 1)); }
 }
 
-async function carril(nombre, lista, hilos, pausa, repetir) {
-  const activa = (f) => (estado[f.id] || [0, 0])[1] > 0, hora = (f) => (estado[f.id] || [0])[0];
-  // primero las activas; luego las de reserva, empezando por las que llevan más tiempo sin probarse
-  const cola = [...lista.filter((f) => activa(f) && inicio - hora(f) > repetir), ...lista.filter((f) => !activa(f) && (f.oficial || inicio - hora(f) > 20 * H)).sort((a, b) => hora(a) - hora(b))];
+const noticias = (f) => (estado[f.id] || [0, 0])[1], hora = (f) => (estado[f.id] || [0])[0], activa = (f) => noticias(f) >= MINIMO;
+
+async function carril(nombre, cola, hilos, pausa) {
   let i = 0, ok = 0, mal = 0, seguidos = 0, espera = pausa;
   await Promise.all(Array.from({ length: hilos }, async () => {
-    while (i < cola.length && Date.now() - inicio < LIMITE && seguidos < 60) {
+    while (i < cola.length && Date.now() - inicio < LIMITE && seguidos < 12) {
       const f = cola[i++];
       try { const n = await conReintentos(f); estado[f.id] = [Date.now(), n]; ok++; if (f.oficial) console.log('  oficial', f.id, n); seguidos = 0; espera = Math.max(pausa, espera * 0.8); }
-      catch (e) { mal++; seguidos++; const m = nombre + ' ' + (e.name === 'TimeoutError' ? 'sin respuesta' : e.message); if (f.oficial) console.log('  oficial', f.id, 'FALLA', e.message); errores[m] = (errores[m] || 0) + 1; espera = Math.min(15000, Math.max(500, espera * 1.5)); }
+      catch (e) { mal++; seguidos++; const m = nombre + ' ' + (e.name === 'TimeoutError' ? 'sin respuesta' : e.message); if (f.oficial) console.log('  oficial', f.id, 'FALLA', e.message); errores[m] = (errores[m] || 0) + 1; espera = Math.min(60000, Math.max(2000, espera * 2)); }
       await dormir(espera);
     }
   }));
   console.log(`${nombre}: ${ok} bien, ${mal} mal, ${cola.length - i} sin tiempo, ${Math.round((Date.now() - inicio) / 1000)} s`);
 }
 
-await Promise.all([
-  carril('Oficiales', candidatas.oficiales, 3, 0, 0),
-  carril('Bing', candidatas.bing, Number(process.env.HILOS || 12), 50, 30 * MIN),
-  carril('Google', candidatas.google, 1, 1200, 3 * H),
-]);
+// Google admite un ritmo limitado, así que el tiempo se reparte: una búsqueda activa que toca refrescar
+// (cada 2 h las que más dan, cada 5 h el resto) y una de prueba (nunca probadas primero; luego las de reserva).
+function turnos(lista) {
+  const cada = (f) => activa(f) ? (noticias(f) >= 20 ? 2 : 5) * H : noticias(f) > 0 ? 12 * H : 72 * H;
+  const retraso = (f) => (inicio - hora(f)) / cada(f), toca = lista.filter((f) => retraso(f) > 1);
+  const vivas = toca.filter(activa).sort((a, b) => retraso(b) - retraso(a)), prueba = [...toca.filter((f) => !hora(f)), ...toca.filter((f) => hora(f) && !activa(f)).sort((a, b) => retraso(b) - retraso(a))];
+  const cola = []; for (let i = 0; i < Math.max(vivas.length, prueba.length); i++) { if (vivas[i]) cola.push(vivas[i]); if (prueba[i]) cola.push(prueba[i]); }
+  return cola;
+}
 
-const todas = [...candidatas.oficiales, ...candidatas.bing, ...candidatas.google], ids = new Set(todas.map((f) => f.id));
+await Promise.all([carril('Oficiales', candidatas.oficiales, 3, 0), carril('Google', turnos(candidatas.google), 1, 1200)]);
+
+const todas = [...candidatas.oficiales, ...candidatas.google], ids = new Set(todas.map((f) => f.id));
 for (const id of Object.keys(estado)) if (!ids.has(id)) delete estado[id];
-const probadas = todas.filter((f) => estado[f.id]).length, activas = todas.filter((f) => (estado[f.id] || [0, 0])[1] > 0).length;
+const probadas = todas.filter((f) => estado[f.id]).length, activas = todas.filter(activa).length;
 const items = sinRepetidas([...almacen.values()]).sort((a, b) => b.fecha.localeCompare(a.fecha));
 await mkdir(DIR, { recursive: true });
-const salida = { actualizado: new Date().toISOString(), dias: DIAS, total: items.length, fuentes: activas, fuentesOk: activas, reserva: probadas - activas, sinProbar: todas.length - probadas, errores, feeds: [], items };
+const salida = { actualizado: new Date().toISOString(), dias: DIAS, total: items.length, fuentes: activas, fuentesOk: activas, reserva: probadas - activas, sinProbar: todas.length - probadas, errores, feeds: [], items: items.map(({ host, ...x }) => x) };
 await writeFile(new URL('convocatorias.json', DIR), JSON.stringify(salida));
 await writeFile(new URL('estado.json', DIR), JSON.stringify(estado));
 await writeFile(new URL('almacen.json', DIR), JSON.stringify(items));

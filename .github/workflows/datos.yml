@@ -23,7 +23,7 @@ jobs:
           git fetch --depth=1 origin datos
           for f in estado almacen; do git show FETCH_HEAD:public/data/$f.json > /tmp/$f.json 2>/dev/null && mv /tmp/$f.json public/data/$f.json || true; done
       - run: node scripts/actualizar.mjs
-        env: {MINUTOS: 20}
+        env: {MINUTOS: 12}
       - name: Publicar en la rama "datos"
         run: |
           git config user.name "convocatorias-bot"
@@ -52,6 +52,6 @@ jobs:
     timeout-minutes: 30
     concurrency: {group: siguiente, cancel-in-progress: true}
     steps:
-      - run: sleep 720
+      - run: sleep 30
       - run: gh workflow run datos.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
         env: {GH_TOKEN: '${{ github.token }}'}

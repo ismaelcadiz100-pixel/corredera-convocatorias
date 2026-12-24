@@ -1,4 +1,5 @@
 // Qué es una convocatoria y qué no. Se aplica al descargar y también a lo ya guardado.
+import { readFileSync } from 'node:fs';
 import { sinTildes } from './zonas.mjs';
 
 const DIRECTO = /\bayudas\b|\bbecas?\b|subvenci|oposiciones\b|concurso[- ]oposici|\bempleos?\b|bolsas? de (empleo|trabajo)|\bbonos?\b|cheque|procesos? selectiv|pruebas selectivas|vacantes?\b|puestos? de trabajo|ofertas? de trabajo|\bOP?E\b|\bOEP\b|interin[oa]s?\b|\bErasmus\b/i;
@@ -20,6 +21,23 @@ const OFICIAL = /(^|\.)(boe\.es|juntadeandalucia\.es|gobiernodecanarias\.org|boc
 export const hostDe = (u) => { try { return new URL(u).hostname; } catch { return ''; } };
 export const esOficial = (enlace) => OFICIAL.test(hostDe(enlace)) && /BOE-|\/boja\/|\/boc\/|bocyl|diario-oficial-galicia|dog\//i.test(enlace);
 export const hostFuera = (h) => FUERA_HOST.test(h);
+
+
+// Medios revisados uno a uno (24-dic-2026). Un medio nuevo entra solo si su web es española
+// o si la noticia nombra un territorio español que no exista también en América.
+const llave = (s) => sinTildes(s).toLowerCase().replace(/^www\./, '').replace(/[^\p{L}\p{N}]+/gu, '');
+const { revisados, bloqueados, hostsBloqueados } = JSON.parse(readFileSync(new URL('./medios-revisados.json', import.meta.url)));
+const REVISADOS = new Set(revisados.map(llave)), BLOQUEADOS = new Set(bloqueados.map(llave));
+const HOSTS = new Set(JSON.parse(readFileSync(new URL('./medios.json', import.meta.url))));
+const sinW = (h) => h.replace(/^www\./, '');
+const INEQUIVOCO = /España|Andaluc[ií]a|Arag[oó]n|Asturias|Baleares|Mallorca|Canarias|Cantabria|Castilla|Catalu[nñ]|Catalunya|Comunitat Valenciana|Comunidad Valenciana|Extremadura|Galicia|Navarra|Pa[ií]s Vasco|Euskadi|Ceuta|Melilla|Xunta|Generalitat|Diputaci[oó]n|Almer[ií]a|C[aá]diz|Huelva|Ja[eé]n|M[aá]laga|Sevilla|Huesca|Teruel|Zaragoza|Albacete|Ciudad Real|[AÁ]vila|Burgos|Palencia|Salamanca|Segovia|Soria|Valladolid|Zamora|Girona|Lleida|Tarragona|Alicante|Castell[oó]n|Badajoz|C[aá]ceres|Lugo|Ourense|Pontevedra|Coru[nñ]a|Tenerife|Gran Canaria|Lanzarote|Fuerteventura|[AÁ]lava|Bizkaia|Gipuzkoa|\bBOE\b|\bSEPE\b/;
+export const hostBloqueado = (h) => FUERA_HOST.test(h) || hostsBloqueados.some((b) => sinW(h) === b || h.endsWith('.' + b));
+export const hostEspanol = (h) => HOSTS.has(sinW(h)) || /\.(es|cat|gal|eus|madrid|barcelona)$/i.test(h);
+export function fiable(fuente, host, texto) {
+  const k = llave(fuente);
+  if (BLOQUEADOS.has(k) || hostBloqueado(host) || hostFuera(fuente)) return false;
+  return REVISADOS.has(k) || hostEspanol(host) || INEQUIVOCO.test(texto);
+}
 
 export function esConvocatoria(titulo) {
   const t = titulo.replace(SITIO, ' ');
