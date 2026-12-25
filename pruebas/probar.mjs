@@ -1,19 +1,19 @@
-// Catálogos de datos abiertos: busca conjuntos vivos de empleo, oposiciones, becas y ayudas
-const A = 'ConvocatoriasBot/1.0 (+https://convocatorias.xyz)', sale = (s) => String(s).replace(/\s+/g, ' ');
-const CKAN = ['https://dadesobertes.gva.es', 'https://datosabiertos.navarra.es', 'https://datos.canarias.es/catalogos/general', 'https://opendata.aragon.es/ckan', 'https://datosabiertos.regiondemurcia.es/catalogo', 'https://www.juntadeandalucia.es/datosabiertos/portal', 'https://datos.comunidad.madrid/catalogo', 'https://datos.madrid.es', 'https://datosabiertos.malaga.eu', 'https://opendata-ajuntament.barcelona.cat/data', 'https://abertos.xunta.gal', 'https://catalegdades.caib.cat', 'https://datosabiertos.castillalamancha.es', 'https://opendata.sitcan.es', 'https://datos.santander.es', 'https://opendata.gijon.es', 'https://www.bilbao.eus/opendata/catalogo', 'https://datosabiertos.dip-badajoz.es', 'https://datosabiertos.dipcas.es', 'https://opendata.dipucordoba.es', 'https://datosabiertos.laspalmasgc.es', 'https://datos.tenerife.es/ckan', 'https://datosabiertos.torrent.es'];
-const pide = async (u, ms = 15000, h = {}) => { const r = await fetch(u, { headers: { 'user-agent': A, ...h }, signal: AbortSignal.timeout(ms) }); return { r, t: await r.text() }; };
-const enParalelo = async (l, n, f) => { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < l.length) await f(l[i++]); })); };
-await enParalelo(CKAN, 23, async (b) => { const o = new Map(); let e = ''; for (const q of ['empleo', 'convocatorias', 'subvenciones', 'becas', 'ocupacio']) try { const { r, t } = await pide(`${b}/api/3/action/package_search?q=${q}&rows=40&sort=metadata_modified+desc`); if (!r.ok) { e = r.status; continue; } for (const p of JSON.parse(t).result.results) o.set(p.name, p); } catch (x) { e = x.cause?.code || x.message.slice(0, 40); }
-  console.log(`\n## ${b} ${o.size} ${e}\n` + [...o.values()].filter((p) => /empleo|oposic|convocat|ofert|beca|ayud|subvenc|plaza|ocupaci|ajut/i.test(p.title?.es || p.title) && Math.max(...(p.resources || []).map((r) => Date.parse(r.last_modified || r.metadata_modified || r.created) || 0), Date.parse(p.metadata_modified) || 0) > Date.now() - 12 * 864e5).slice(0, 14).map((p) => `- ${sale(p.title?.es || p.title).slice(0, 90)} | ${(p.resources || []).filter((r) => /json|rss|csv|xml/i.test(r.format)).slice(0, 2).map((r) => r.format + ' ' + r.url).join(' ')}`).join('\n')); });
-const S = 'https://analisi.transparenciacatalunya.cat/resource/', D = '2026-12-19', H = '2026-12-25';
-const q = (o) => '?' + new URLSearchParams(o);
-const VER = [
-  [S + 'a2hm-uzyj.json' + q({ $select: 'count(*)', $where: `data_pub>='${D}'` }), 200], [S + 'a2hm-uzyj.json' + q({ $select: 'count(*)', $where: `data_pub>='${D}' and termini_presentaci_>='${H}'` }), 200], [S + 'a2hm-uzyj.json' + q({ $select: 'count(*)', $where: `data_pub>='${D}' and termini_presentaci_ is null` }), 200],
-  [S + 'a2hm-uzyj.json' + q({ $select: 'date_trunc_ymd(data_pub) as d,count(*)', $where: `data_pub>='${D}'`, $group: 'd' }), 700],
-  [S + '3gku-b36y.json' + q({ $select: 'estat,count(*)', $where: `data_pub>='${D}'`, $group: 'estat' }), 400], [S + '3gku-b36y.json' + q({ $limit: 8, $where: `data_pub>='${D}'` }), 2500],
-  ['https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VERLST&OUTPUTMODE=JSON&BASE=BOLE&DOCS=1-100&SEC=OPENDATABOAJSON&SORT=-PUBL&SEPARADOR=&%40PUBL-GE=20261221&%40PUBL-LE=20261225&MATE-C=03CAS', 500],
-  ['https://www.zaragoza.es/sede/servicio/oferta-empleo.json?rows=5', 1200], ['https://www.zaragoza.es/sede/servicio/ayuda.json?rows=5', 800], ['https://www.zaragoza.es/sede/servicio/empleo.json?rows=3', 800],
-  ['https://opendata.euskadi.eus/catalogo-datos/?q=empleo', 200], ['https://api.euskadi.eus/administration/events/v1.0/events', 100],
-  ['https://www.empleate.gob.es/empleate/open/solrService/select?q=*:*&rows=2&wt=json&fq=paisF:%22ESPA%C3%91A%22&sort=fechaCreacionPortal%20desc', 2500], ['https://empleate.gob.es/robots.txt', 500],
-];
-await enParalelo(VER, 8, async ([u, n]) => { try { const { r, t } = await pide(u, 20000); console.log(`\n### ${r.status} ${t.length} ${decodeURIComponent(u).slice(0, 170)}\n${sale(t.slice(0, n * 2)).slice(0, n)}`); } catch (e) { console.log(`\n### FALLO ${u} ${e.cause?.code || e.message}`); } });
+// Prueba los lectores oficiales con datos reales y la lectura de secciones en una muestra de webs
+import { readFileSync } from 'node:fs';
+import { LECTORES, REGISTROS } from './scripts/oficiales.mjs';
+import { mira, conTope } from './scripts/directas.mjs';
+import { esOficial, oficialVale, limpiaTitulo } from './scripts/filtros.mjs';
+import { detalles } from './scripts/detalles.mjs';
+await Promise.all(REGISTROS.map(async ([id, , url, , l]) => { try {
+  const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', ...(l === 'boe' ? { accept: 'application/xml' } : {}) }, signal: AbortSignal.timeout(60000) });
+  const b = await r.arrayBuffer(), cs = ((r.headers.get('content-type') || '').match(/charset=["']?([\w-]+)/i) || [])[1] || 'utf-8', t = new TextDecoder(cs).decode(b);
+  const e = LECTORES[l](t), semana = e.filter((x) => x.fecha > Date.now() - 7 * 864e5 && x.fecha < Date.now() + 864e5), v = semana.filter((x) => esOficial(x.enlace) && oficialVale(x.titulo));
+  console.log(`\n### ${id} ${r.status} ${t.length} entradas ${e.length} semana ${semana.length} valen ${v.length} sin enlace oficial ${semana.filter((x) => !esOficial(x.enlace)).length}`);
+  for (const x of v.filter((_, i) => i % Math.ceil(v.length / 7) === 0)) console.log('  +', limpiaTitulo(x.titulo, 'X').slice(0, 260), '|', x.enlace.slice(0, 150), '|', x.resumen.slice(0, 80), JSON.stringify(detalles(x)), (x.zonas || []).join());
+  for (const x of semana.filter((x) => !v.includes(x)).slice(0, 5)) console.log('  -', x.titulo.slice(0, 160), '|', x.enlace.slice(0, 120));
+  if (!e.length) console.log(t.slice(0, 600).replace(/\s+/g, ' ')); if (id === 'boa-oposiciones') console.log((t.match(/"Ur?l[^:]*:[^,\n]{0,200}/g) || []).slice(0, 8).join('\n'));
+} catch (e) { console.log(`\n### ${id} FALLO ${e.cause?.code || e.stack}`); } }));
+const W = JSON.parse(readFileSync(new URL('./wp.json', import.meta.url))); let i = 0, antes = 0, ahora = 0, mal = 0; const T = {};
+await Promise.all(Array.from({ length: 20 }, async () => { while (i < W.length) { const [h, f] = W[i++]; try { const r = await conTope(mira(h), 45000); if (!r) { mal++; continue; } antes += f.length; ahora += r.urls.length; for (const t of r.temas || []) T[t] = (T[t] || 0) + 1; const n = r.urls.filter((u) => !f.includes(u)); if (n.length) console.log('WP', h, f.length, '->', r.urls.length, n.slice(0, 4).join(' ')); } catch { mal++; } } }));
+console.log('canales antes', antes, 'ahora', ahora, 'webs', W.length, 'mal', mal, JSON.stringify(T));
+process.exit(0);
