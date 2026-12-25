@@ -115,13 +115,15 @@ async function conReintentos(f) {
 
 const noticias = (f) => (estado[f.id] || [0, 0])[1], hora = (f) => (estado[f.id] || [0])[0], activa = (f) => noticias(f) >= MINIMO;
 
+// Si una web oficial no responde ni con reintentos, sus demás canales se dejan para la siguiente vuelta y no frenan al resto
+const caidas = new Set(), sitio = (f) => hostDe(f.url || '');
 async function carril(nombre, cola, hilos, pausa) {
   let i = 0, ok = 0, mal = 0, seguidos = 0, espera = pausa;
   await Promise.all(Array.from({ length: hilos }, async () => {
     while (i < cola.length && Date.now() - inicio < LIMITE && seguidos < 12) {
-      const f = cola[i++];
+      const f = cola[i++]; if (f.oficial && caidas.has(sitio(f))) { console.log('  oficial', f.id, 'se salta, no responde', sitio(f)); continue; }
       try { const n = await conReintentos(f); estado[f.id] = [Date.now(), n]; ok++; if (f.oficial) console.log('  oficial', f.id, n); seguidos = 0; espera = Math.max(pausa, espera * 0.8); }
-      catch (e) { mal++; seguidos++; const m = nombre + ' ' + (e.name === 'TimeoutError' ? 'sin respuesta' : e.message); if (f.oficial) console.log('  oficial', f.id, 'FALLA', e.message, e.cause?.code || e.cause?.message || ''); errores[m] = (errores[m] || 0) + 1; espera = Math.min(60000, Math.max(2000, espera * 2)); }
+      catch (e) { mal++; seguidos++; const m = nombre + ' ' + (e.name === 'TimeoutError' ? 'sin respuesta' : e.message); if (f.oficial && /fetch failed/.test(e.message)) caidas.add(sitio(f)); if (f.oficial) console.log('  oficial', f.id, 'FALLA', e.message, e.cause?.code || e.cause?.message || ''); errores[m] = (errores[m] || 0) + 1; espera = Math.min(60000, Math.max(2000, espera * 2)); }
       await dormir(espera);
     }
   }));
