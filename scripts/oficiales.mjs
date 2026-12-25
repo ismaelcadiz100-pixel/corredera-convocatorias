@@ -49,9 +49,10 @@ function leon(xml) {
 // Cataluña: plazas, bolsas y ayudas de los entes locales con el plazo todavía abierto (AOC y Diputación de Barcelona)
 const PROV_CAT = { '08': 'Barcelona', 17: 'Girona', 25: 'Lleida', 43: 'Tarragona' };
 function catalunya(json) {
-  return JSON.parse(json).map((c) => {
+  // Las de los ministerios ya llegan por el BOE; las de organismos estatales no son solo de Cataluña
+  return JSON.parse(json).filter((c) => !/^Ministerio [^-]*$|Administración Tributaria$/.test(texto(c.nom_ens))).map((c) => {
     const titulo = texto(c.resum).replace(/^convocat[òo]ria:? /i, ''), n = +(titulo.match(/^(\d+) (?:pla[çc]a|places)\b/) || [])[1] || 0, cierre = (c.termini_presentaci_ || '').slice(0, 10), prov = PROV_CAT[String(c.codi_ens || '').padStart(10, '0').slice(0, 2)];
-    return { titulo: `Convocatòria: ${titulo} (${texto(c.nom_ens)})`, enlace: c.enlla?.url || '', fecha: Date.parse(c.data_pub), resumen: `Convoca: ${texto(c.nom_ens)}`, zonas: prov ? [prov] : [], ...(n ? { plazas: n } : {}), ...(cierre ? { cierre } : {}) };
+    return { titulo: `Convocatòria: ${titulo} (${texto(c.nom_ens)})`, enlace: c.enlla?.url || '', fecha: Date.parse(c.data_pub), resumen: `Convoca: ${texto(c.nom_ens)}`, zonas: prov ? [prov, 'Cataluña'] : /^Ministerio|Banco de España/.test(texto(c.nom_ens)) ? [] : ['Cataluña'], ...(n ? { plazas: n } : {}), ...(cierre ? { cierre } : {}) };
   });
 }
 // Euskadi: empleo público de ayuntamientos y otras administraciones. Lo de los ministerios ya llega por el BOE.
@@ -76,7 +77,7 @@ export const REGISTROS = [
   ['bop-avila', 'Boletín de la Provincia de Ávila', 'https://www.diputacionavila.es/bop/rss.xml', ['Ávila'], 'avila', 3],
   ['leon-empleo', 'Diputación de León', 'https://www.dipuleon.es/.galleries/Enlaces-Generales/02-Feed-de-Ofertas-de-Empleo', ['León'], 'leon', 3],
   ['leon-ayudas', 'Diputación de León', 'https://www.dipuleon.es/.galleries/Enlaces-Generales/01-Feed-de-Ayudas-y-Subvenciones', ['León'], 'leon', 3],
-  ['cat-plazas', 'Convocatorias de Cataluña (CIDO)', socrata('a2hm-uzyj', `termini_presentaci_>='${iso(hoy)}'`), ['Cataluña'], 'catalunya', 3],
-  ['cat-ayudas', 'Convocatorias de Cataluña (CIDO)', socrata('3gku-b36y', "estat='Termini obert'"), ['Cataluña'], 'catalunya', 3],
+  ['cat-plazas', 'Convocatorias de Cataluña (CIDO)', socrata('a2hm-uzyj', `termini_presentaci_>='${iso(hoy)}'`), [], 'catalunya', 3],
+  ['cat-ayudas', 'Convocatorias de Cataluña (CIDO)', socrata('3gku-b36y', "estat='Termini obert'"), [], 'catalunya', 3],
   ['euskadi-empleo', 'Open Data Euskadi', 'https://opendata.euskadi.eus/contenidos/ds_rrhh/empleo_publico_otras_ope/opendata/ofertas.xml', [], 'euskadi', 6],
 ];

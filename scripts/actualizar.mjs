@@ -103,7 +103,7 @@ async function probar(f) {
     if (cat === 'auto') continue;
     const acierta = !enZona || enZona(txt); if (acierta) n++;
     const k = clave(titulo, enlace), ya = almacen.get(k), zonas = [...new Set([...territorios(txt), ...(f.zonas || []), ...(b.zonas || [])])];
-    if (ya && zonas.length && !ya.zonas?.length) ya.zonas = zonas;
+    if (ya && (propio || (zonas.length && !ya.zonas?.length))) ya.zonas = zonas;
     if (ya) { if (!f.oficial) ya.host = host; if (f.directa && /news\.google\.com/.test(ya.enlace)) ya.enlace = enlace; continue; } // mejor el enlace directo que el de Google
     almacen.set(k, { titulo, enlace, fecha: new Date(Math.min(fecha, Date.now())).toISOString(), resumen: sinTildes(resumen).startsWith(sinTildes(titulo).slice(0, 40)) ? '' : resumen.slice(0, 200), categoria: cat, fuente, zonas, ...(b.plazas ? { plazas: b.plazas } : {}), ...(b.cierre ? { cierre: b.cierre } : {}), ...(f.oficial ? {} : { host }) });
   }

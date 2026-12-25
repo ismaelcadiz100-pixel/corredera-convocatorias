@@ -25,7 +25,9 @@ const NO = new RegExp([
 const FUERTE = /\bconvoca(n|r[aá]n?)?\b.*(plazas?|ayudas|becas|subvenci|bolsa|oposici|proceso|puestos?|premios?)|\b(abre|abren|abierto|ampl[ií]a) (el |un |nuevo )?plazo|plazo (de|para) (solicit|inscrip|present)|bolsas? de (empleo|trabajo)|c[oó]mo (solicitar|pedir|inscribir)|ofertas? de (empleo|trabajo)|proceso selectivo|pruebas selectivas|convocatoria (de |para |p[uú]blica|\d{4})/i;
 const TAJANTE = /desconvoc|\b(anula(da|n)?|suspend\w+|sentencia|fraude|estaf\w+|huelga|denuncian?|critican?|exigen?|reclaman?|detenid\w+|tumba)\b|\bpolémica|encuesta de|(PP|PSOE|Vox) |comisi[oó]n de investigaci[oó]n|\bcenso de\b|beneficiarios de|(obtienen|consiguen|logran) (una )?plaza|se examinan?\b|recibe (m[aá]s de )?\d|sin confirmarse|programaci[oó]n|recibos?\b|notifican|beneficiarios menos|^[“"«‘']/i;
 
-export const esAbierta = (titulo, enlace) => esOficial(enlace) || !TAJANTE.test(titulo) && (FUERTE.test(titulo) || (SI.test(titulo) && !NO.test(titulo)));
+// Trámites que publican los boletines y a los que nadie puede apuntarse
+const TRAMITE = /relaci[oó]n (\w+ )?de (las |los )?(personas|aspirantes|admitid|aprobad)|listas? (definitiv|provisional)|admitid[oa]s y excluid|corrigen errores|correcci[oó]n de errores|deja sin efecto|declara desiert|por (la|el) que se modifica|se resuelve (la|el|las) (convocatoria|concurso|provisi)|adjudicaci[oó]n de (las )?plazas|Acuerdo de convalidaci[oó]n/i;
+export const esAbierta = (titulo, enlace) => esOficial(enlace) ? !TRAMITE.test(titulo) : !TAJANTE.test(titulo) && (FUERTE.test(titulo) || (SI.test(titulo) && !NO.test(titulo)));
 
 const LETRAS = { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, veinte: 20 };
 export function plazasDe(t) {
