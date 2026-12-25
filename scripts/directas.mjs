@@ -22,6 +22,9 @@ export function webs(publicadas) {
   return r;
 }
 
+// Tope de tiempo de verdad: hay webs que cortan la respuesta a medias y dejan la petición colgada para siempre
+export const conTope = (promesa, ms) => { let t; return Promise.race([promesa, new Promise((_, no) => { t = setTimeout(() => no(new Error('sin respuesta')), ms); })]).finally(() => clearTimeout(t)); };
+
 async function trae(url, ms = 12000) {
   const r = await fetch(url, { headers: { 'user-agent': AGENTE, 'accept-language': 'es-ES,es' }, signal: AbortSignal.timeout(ms) });
   const texto = r.ok ? (await r.text()).slice(0, 2e6) : ''; if (!r.ok) await r.body?.cancel();
@@ -72,7 +75,7 @@ export async function descubre(guardado, publicadas, hasta, hilos = 24) {
   const cola = [...lista].filter(([h]) => { const g = guardado[h]; return !g || ahora - g.t > (g.f ? 15 : 30) * DIA; }).sort(([a], [b]) => (guardado[a]?.t || 0) - (guardado[b]?.t || 0));
   await Promise.all(Array.from({ length: hilos }, async () => {
     while (i < cola.length && Date.now() < hasta) {
-      const [h, { municipio, zona }] = cola[i++]; let r = null; try { r = await mira(h); } catch {}
+      const [h, { municipio, zona }] = cola[i++]; let r = null; try { r = await conTope(mira(h), 45000); } catch {}
       vistas++; const g = { t: Date.now() };
       // El dominio de un municipio solo vale si de verdad es la web de su ayuntamiento
       const vale = r && (!municipio || (/ayuntamiento|ajuntament|concello|udala/i.test((r.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '') && sinTildes(r.html).toLowerCase().includes(sinTildes(municipio).toLowerCase())));

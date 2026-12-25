@@ -9,7 +9,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { candidatas } from './candidatas.mjs';
 import { territorios, pruebaZona, sinTildes } from './zonas.mjs';
-import { descubre, directas, AGENTE } from './directas.mjs';
+import { descubre, directas, conTope, AGENTE } from './directas.mjs';
 import { generaPaginas } from './paginas.mjs';
 import { detalles } from './detalles.mjs';
 import { esConvocatoria, esOficial, oficialVale, hostDe, hostFuera, fiable, nombreFuente, limpiaTitulo, esSeccion, sinRepetidas } from './filtros.mjs';
@@ -150,13 +150,13 @@ async function carrilDirecto() {
   await Promise.all(Array.from({ length: 16 }, async () => {
     while (cola.length && Date.now() - inicio < LIMITE) for (const f of cola.shift()) {
       if (Date.now() - inicio > LIMITE) break;
-      try { estado[f.id] = [Date.now(), await probar(f)]; ok++; } catch (e) { estado[f.id] = [Date.now(), 0]; mal++; }
+      try { estado[f.id] = [Date.now(), await conTope(probar(f), 30000)]; ok++; } catch (e) { estado[f.id] = [Date.now(), 0]; mal++; }
       await dormir(800);
     }
   }));
   console.log(`RSS propios: ${ok} bien, ${mal} mal, ${cola.length} webs sin tiempo, ${lista.length} canales, ${Math.round((Date.now() - inicio) / 1000)} s`);
 }
-await Promise.all([carrilDirecto().then(() => descubre(guardado, publicadas, inicio + LIMITE)), carril('Oficiales', candidatas.oficiales.filter((f) => inicio - hora(f) > (/^bdns-[1-9]/.test(f.id) ? 3 * H : 10 * MIN)), 3, 500), carril('Google', turnos(candidatas.google), 1, 1200)]);
+await Promise.all([conTope(carrilDirecto().then(() => descubre(guardado, publicadas, inicio + LIMITE)), LIMITE + 60000).catch((e) => console.log('RSS propios:', e.message)), carril('Oficiales', candidatas.oficiales.filter((f) => inicio - hora(f) > (/^bdns-[1-9]/.test(f.id) ? 3 * H : 10 * MIN)), 3, 500), carril('Google', turnos(candidatas.google), 1, 1200)]);
 
 // Fechas de solicitud y presupuesto de cada ficha de la Base Nacional de Subvenciones (una sola vez por ficha)
 const euros = (n) => n >= 1e6 ? (n / 1e6).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' M€' : n.toLocaleString('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' }) + ' €';
