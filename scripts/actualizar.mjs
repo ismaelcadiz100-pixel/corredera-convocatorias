@@ -131,7 +131,7 @@ async function carril(nombre, cola, hilos, pausa) {
 // Google admite un ritmo limitado, así que el tiempo se reparte: una búsqueda activa que toca refrescar
 // (cada 2 h las que más dan, cada 5 h el resto) y una de prueba (nunca probadas primero; luego las de reserva).
 function turnos(lista) {
-  const cada = (f) => activa(f) ? (noticias(f) >= 20 ? 2 : 5) * H : noticias(f) > 0 ? 12 * H : 72 * H;
+  const cada = (f) => activa(f) ? (noticias(f) >= 20 ? 2 : 5) * H : noticias(f) > 0 ? 24 * H : 120 * H;
   const retraso = (f) => (inicio - hora(f)) / cada(f), toca = lista.filter((f) => retraso(f) > 1);
   const vivas = toca.filter(activa).sort((a, b) => retraso(b) - retraso(a)), prueba = [...toca.filter((f) => !hora(f)), ...toca.filter((f) => hora(f) && !activa(f)).sort((a, b) => retraso(b) - retraso(a))];
   const cola = []; for (let i = 0; i < Math.max(vivas.length, prueba.length); i++) { if (vivas[i]) cola.push(vivas[i]); if (prueba[i]) cola.push(prueba[i]); }
