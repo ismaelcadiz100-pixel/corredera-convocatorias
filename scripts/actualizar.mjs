@@ -131,11 +131,12 @@ async function carril(nombre, cola, hilos, pausa) {
 }
 
 // Google admite un ritmo limitado, así que el tiempo se reparte: una búsqueda activa que toca refrescar
-// (cada 2 h las que más dan, cada 5 h el resto) y una de prueba (nunca probadas primero; luego las de reserva).
+// (cada 2 h las que más dan, cada 5 h las medianas, cada 8 h las que dan pocas) y una de prueba (nunca probadas primero,
+// empezando por las tandas más prometedoras; luego las de reserva).
 function turnos(lista) {
-  const cada = (f) => activa(f) ? (noticias(f) >= 20 ? 2 : 5) * H : noticias(f) > 0 ? 24 * H : 120 * H;
+  const cada = (f) => activa(f) ? (noticias(f) >= 20 ? 2 : noticias(f) >= 8 ? 5 : 8) * H : noticias(f) > 0 ? 24 * H : 120 * H;
   const retraso = (f) => (inicio - hora(f)) / cada(f), toca = lista.filter((f) => retraso(f) > 1);
-  const vivas = toca.filter(activa).sort((a, b) => retraso(b) - retraso(a)), prueba = [...toca.filter((f) => !hora(f)), ...toca.filter((f) => hora(f) && !activa(f)).sort((a, b) => retraso(b) - retraso(a))];
+  const vivas = toca.filter(activa).sort((a, b) => retraso(b) - retraso(a)), prueba = [...toca.filter((f) => !hora(f) && f.primero), ...toca.filter((f) => !hora(f) && !f.primero), ...toca.filter((f) => hora(f) && !activa(f)).sort((a, b) => retraso(b) - retraso(a))];
   const cola = []; for (let i = 0; i < Math.max(vivas.length, prueba.length); i++) { if (vivas[i]) cola.push(vivas[i]); if (prueba[i]) cola.push(prueba[i]); }
   return cola;
 }
@@ -150,13 +151,13 @@ async function carrilDirecto() {
   await Promise.all(Array.from({ length: 16 }, async () => {
     while (cola.length && Date.now() - inicio < LIMITE) for (const f of cola.shift()) {
       if (Date.now() - inicio > LIMITE) break;
-      try { estado[f.id] = [Date.now(), await conTope(probar(f), 30000)]; ok++; } catch (e) { estado[f.id] = [Date.now(), 0]; mal++; }
+      try { estado[f.id] = [Date.now(), await conTope(probar(f), 30000)]; ok++; } catch { const antes = noticias(f) >> 1; estado[f.id] = [antes ? Date.now() : Date.now() - 18 * H, antes]; mal++; } // un fallo suelto no la borra; varios seguidos, sí
       await dormir(800);
     }
   }));
   console.log(`RSS propios: ${ok} bien, ${mal} mal, ${cola.length} webs sin tiempo, ${lista.length} canales, ${Math.round((Date.now() - inicio) / 1000)} s`);
 }
-await Promise.all([conTope(Promise.all([carrilDirecto(), descubre(guardado, publicadas, inicio + LIMITE)]), LIMITE + 60000).catch((e) => console.log('RSS propios:', e.message)), carril('Oficiales', candidatas.oficiales.filter((f) => inicio - hora(f) > (/^bdns-[1-9]/.test(f.id) ? 3 * H : 10 * MIN)), 3, 500), carril('Google', turnos(candidatas.google), 1, 1200)]);
+await Promise.all([conTope(carrilDirecto().then(() => descubre(guardado, publicadas, inicio + LIMITE)), LIMITE + 60000).catch((e) => console.log('RSS propios:', e.message)), carril('Oficiales', candidatas.oficiales.filter((f) => inicio - hora(f) > (/^bdns-[1-9]/.test(f.id) ? 3 * H : 10 * MIN)), 3, 500), carril('Google', turnos(candidatas.google), 1, 1200)]);
 
 // Fechas de solicitud y presupuesto de cada ficha de la Base Nacional de Subvenciones (una sola vez por ficha)
 const euros = (n) => n >= 1e6 ? (n / 1e6).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' M€' : n.toLocaleString('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' }) + ' €';

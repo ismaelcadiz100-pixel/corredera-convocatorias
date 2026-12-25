@@ -70,16 +70,18 @@ export async function mira(host) {
 const conTildes = (n, html) => { const t = html.normalize('NFC'), i = sinTildes(t).indexOf(n), v = i < 0 ? '' : t.slice(i, i + n.length); return v && sinTildes(v) === n ? v : n; };
 
 // Mira las webs que tocan durante un tiempo limitado y apunta los canales encontrados
-export async function descubre(guardado, publicadas, hasta, hilos = 48) {
+export async function descubre(guardado, publicadas, hasta, hilos = 20) {
   const lista = webs(publicadas), ahora = Date.now(); let i = 0, vistas = 0, nuevas = 0;
-  const cola = [...lista].filter(([h]) => { const g = guardado[h]; return !g || ahora - g.t > (g.f ? 15 : 30) * DIA; }).sort(([a], [b]) => (guardado[a]?.t || 0) - (guardado[b]?.t || 0));
+  // Se vuelve a mirar a los 15 días si tenía RSS, a los 30 si no, y a los 2 si no respondió
+  const cola = [...lista].filter(([h]) => { const g = guardado[h]; return !g || ahora - g.t > (g.f ? 15 : g.s ? 30 : g.x ? 2 : 0) * DIA; }).sort(([a], [b]) => (guardado[a]?.t || 0) - (guardado[b]?.t || 0));
   await Promise.all(Array.from({ length: hilos }, async () => {
     while (i < cola.length && Date.now() < hasta) {
       const [h, { municipio, zona }] = cola[i++]; let r = null; try { r = await conTope(mira(h), 45000); } catch {}
-      vistas++; const g = { t: Date.now() };
+      vistas++; const g = { t: Date.now(), [r ? 's' : 'x']: 1 };
       // El dominio de un municipio solo vale si de verdad es la web de su ayuntamiento
       const vale = r && (!municipio || (/ayuntamiento|ajuntament|concello|udala/i.test((r.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '') && sinTildes(r.html).toLowerCase().includes(sinTildes(municipio).toLowerCase())));
-      if (vale && r.urls.length) { g.f = r.urls; if (municipio) { g.n = `Ayuntamiento de ${conTildes(municipio, r.html)}`; g.z = [zona, ...(PADRE[zona] ? [PADRE[zona]] : [])]; } if (!guardado[h]?.f) nuevas++; }
+      if (vale && r.urls.length) { g.f = r.urls; delete g.s; if (municipio) { g.n = `Ayuntamiento de ${conTildes(municipio, r.html)}`; g.z = [zona, ...(PADRE[zona] ? [PADRE[zona]] : [])]; } if (!guardado[h]?.f) nuevas++; }
+      else if (!r && guardado[h]?.f) g.f = guardado[h].f, g.n = guardado[h].n, g.z = guardado[h].z;
       guardado[h] = g;
     }
   }));

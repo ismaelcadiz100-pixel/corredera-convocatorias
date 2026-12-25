@@ -10,7 +10,7 @@ export { WEBS };
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const leer = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url)));
 const google = [], vistas = new Set();
-const add = (id, nombre, q, cat) => { const k = slug(q); if (!vistas.has(k)) { vistas.add(k); google.push({ id: 'g-' + id, nombre: 'Google: ' + nombre, q, cat, motor: 'google' }); } };
+const add = (id, nombre, q, cat, primero) => { const k = slug(q); if (!vistas.has(k)) { vistas.add(k); google.push({ id: 'g-' + id, nombre: 'Google: ' + nombre, q, cat, motor: 'google', ...(primero && { primero }) }); } };
 const limpio = (t) => t.replace(/["()]/g, '');
 
 const PROV = ['Álava', 'Albacete', 'Alicante', 'Almería', 'Asturias', 'Ávila', 'Badajoz', 'Baleares', 'Barcelona', 'Burgos', 'Cáceres', 'Cádiz', 'Cantabria', 'Castellón', 'Ciudad Real', 'Córdoba', 'A Coruña', 'Cuenca', 'Girona', 'Granada', 'Guadalajara', 'Gipuzkoa', 'Huelva', 'Huesca', 'Jaén', 'León', 'Lleida', 'Lugo', 'Madrid', 'Málaga', 'Murcia', 'Navarra', 'Ourense', 'Palencia', 'Las Palmas', 'Pontevedra', 'La Rioja', 'Salamanca', 'Tenerife', 'Segovia', 'Sevilla', 'Soria', 'Tarragona', 'Teruel', 'Toledo', 'Valencia', 'Valladolid', 'Bizkaia', 'Zamora', 'Zaragoza', 'Ceuta', 'Melilla'];
@@ -56,7 +56,7 @@ for (const m of MUNICIPIOS) add(`m-${slug(m)}`, `${m}: convocatorias`, `"${m}" (
 for (const [t, c] of [['ayudas OR subvenciones OR becas', 'ayudas'], ['plazas OR oposiciones OR empleo', 'empleo']]) for (const m of MUNICIPIOS) add(`m-${slug(m)}-${slug(t)}`, `${m}: ${t}`, `"${m}" (${t})`, c);
 
 // Webs oficiales, universidades, profesiones, frases, más temas y organismos, islas y lenguas cooficiales
-for (const [id, nombre, q, cat] of tandas) add(slug(id), limpio(nombre), q, cat);
+for (const [id, nombre, q, cat, primero] of tandas) add(slug(id), limpio(nombre), q, cat, primero);
 // Los medios que entraron solos y ya dan bastantes noticias se buscan también por el resto de temas
 const cuantas = {}; for (const x of publicadas) { const h = (x.host || '').replace(/^www\./, ''); cuantas[h] = (cuantas[h] || 0) + 1; }
 for (const h of [...nuevos].sort()) if (cuantas[h] >= 5) porMedio(h, POR_MEDIO.slice(4));
