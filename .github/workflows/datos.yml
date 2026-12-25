@@ -1,6 +1,8 @@
+# Una descarga cada media hora, en :00 y :30 (dura unos 12 min). Reparto acordado con Corredera de Noticias, que comparte
+# cuenta: ellos descargan en el :48 de las horas pares, así que hay que dejar libre de :45 a :55.
 name: Datos (fuentes RSS)
 on:
-  schedule: [{cron: '11,41 * * * *'}]
+  schedule: [{cron: '17 * * * *'}]
   workflow_dispatch:
   push:
     branches: [claude/project-thread-05kwa8]
@@ -9,7 +11,18 @@ permissions:
   contents: write
   actions: write
 jobs:
+  # El horario de GitHub puede retrasarse o no llegar, por eso solo vigila: si la cadena se cortó, la vuelve a arrancar.
+  vigila:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          ULTIMO=$(date -d "$(gh api "repos/$GITHUB_REPOSITORY/branches/datos" --jq .commit.commit.committer.date)" +%s)
+          EDAD=$(( ($(date +%s) - ULTIMO) / 60 )); echo "Últimos datos: hace $EDAD min"
+          if [ "$EDAD" -gt 70 ]; then gh workflow run datos.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"; fi
+        env: {GH_TOKEN: '${{ github.token }}'}
   datos:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     concurrency: {group: datos}
@@ -23,7 +36,7 @@ jobs:
           git fetch --depth=1 origin datos
           for f in estado almacen historial directas; do git show FETCH_HEAD:public/data/$f.json > /tmp/$f.json 2>/dev/null && mv /tmp/$f.json public/data/$f.json || true; done
       - run: node scripts/actualizar.mjs
-        env: {MINUTOS: 12}
+        env: {MINUTOS: 11}
       - name: Publicar en la rama "datos"
         run: |
           git config user.name "convocatorias-bot"
@@ -36,28 +49,28 @@ jobs:
   # El cron de GitHub no es fiable aquí: el aviso a buscadores cuelga de esta cadena (una vez cada ~6 h).
   avisar:
     needs: datos
-    if: ${{ always() && needs.datos.result != 'cancelled' }}
+    if: ${{ always() && needs.datos.result != 'cancelled' && needs.datos.result != 'skipped' }}
     runs-on: ubuntu-latest
     steps:
       - run: |
           H=$(date -u +%H); M=$(date -u +%M)
-          if [ $((10#$H % 6)) -eq 0 ] && [ $((10#$M)) -lt 15 ]; then gh workflow run indexnow.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"; fi
+          if [ $((10#$H % 6)) -eq 0 ] && [ $((10#$M)) -lt 30 ]; then gh workflow run indexnow.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"; fi
         env: {GH_TOKEN: '${{ github.token }}'}
-  # El horario de GitHub puede retrasarse o no llegar: cada ejecución deja preparada la siguiente.
+  # Cada ejecución deja preparada la siguiente.
   # Una ejecución sustituida por otra no relanza nada: si lo hiciera, se crearían copias sin fin.
   # Solo espera la más reciente (cancela a la anterior), así nunca hay dos cadenas a la vez.
   siguiente:
     needs: datos
-    if: ${{ always() && needs.datos.result != 'cancelled' }}
+    if: ${{ always() && needs.datos.result != 'cancelled' && needs.datos.result != 'skipped' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     concurrency: {group: siguiente, cancel-in-progress: true}
     steps:
-      # Un ciclo cada 12 minutos como mínimo: cuando no hay búsquedas pendientes la descarga dura muy poco.
+      # Espera a la próxima media hora en punto. Si ya hay otra ejecución más nueva, esa sigue la cadena.
       - run: |
-          INICIO=$(date -d "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '[.jobs[]|select(.name=="datos")][0].started_at')" +%s) || INICIO=$(date +%s)
-          ESPERA=$((INICIO + 720 - $(date +%s))); [ "$ESPERA" -ge 30 ] || ESPERA=30; [ "$ESPERA" -le 720 ] || ESPERA=720
+          AHORA=$(date +%s); ESPERA=$((1800 - AHORA % 1800)); [ "$ESPERA" -ge 60 ] || ESPERA=$((ESPERA + 1800))
           echo "Espera de $ESPERA s"; sleep "$ESPERA"
-        env: {GH_TOKEN: '${{ github.token }}'}
-      - run: gh workflow run datos.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
+          NUEVAS=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/datos.yml/runs?per_page=20" --jq "[.workflow_runs[]|select(.id > $GITHUB_RUN_ID and .status != \"completed\" and .event != \"schedule\")]|length") || NUEVAS=0
+          if [ "$NUEVAS" -gt 0 ]; then echo "Ya sigue otra ejecución"; exit 0; fi
+          gh workflow run datos.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
         env: {GH_TOKEN: '${{ github.token }}'}
