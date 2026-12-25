@@ -39,9 +39,12 @@ export function fiable(fuente, host, texto) {
   return REVISADOS.has(k) || hostEspanol(host) || INEQUIVOCO.test(texto);
 }
 
+// Noticias sobre otros países: el país es el protagonista de la frase, no el destino de una beca española
+const PAIS = 'Dinamarca|Alemania|Francia|Italia|China|Jap[oó]n|India|Rusia|Ucrania|Brasil|Israel|Marruecos|Turqu[ií]a|Polonia|Suecia|Noruega|Grecia|EE\\.? ?UU\\.?|Canad[aá]';
+const FUERA_PAIS = new RegExp(`^(${PAIS})(?=[ ,])(?! (y|o|e) Espa)|(empleo|paro|subvenciones|bonos|ayudas) (de|en|a) (${PAIS})(?=[ ,.]|$)|(trabajo|negocios|empleos?|puestos de trabajo) en (${PAIS})(?=[ ,.]|$)|(planta|f[aá]brica|obras) en (${PAIS})|en Marruecos|en Miami|Choc[oó]\\b|(da|dan) a (${PAIS}) `, 'i');
 export function esConvocatoria(titulo) {
   const t = titulo.replace(SITIO, ' ');
-  if (RUIDO.test(t) || FUERA_TXT.test(t) || t.includes('\ufffd')) return false;
+  if (RUIDO.test(t) || FUERA_TXT.test(t) || (FUERA_PAIS.test(t) && !/becas?\b|erasmus|espa[nñ]ol|galicia|euskadi|navarra|catalu/i.test(t)) || t.includes('\ufffd')) return false;
   if (CONVOCA.test(t) && NO_CONVOCA.test(t) && !/oposiciones|plazas|becas|ayudas/i.test(t)) return false;
   if (/\bfiesta|\bbel[eé]n\b|cabalgata/i.test(t) && !/subvenci|ayudas|becas|empleo/i.test(t)) return false;
   if (DIRECTO.test(t)) return true;
