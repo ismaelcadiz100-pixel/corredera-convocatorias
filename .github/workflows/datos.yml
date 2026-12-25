@@ -21,7 +21,7 @@ jobs:
         run: |
           mkdir -p public/data
           git fetch --depth=1 origin datos
-          for f in estado almacen historial; do git show FETCH_HEAD:public/data/$f.json > /tmp/$f.json 2>/dev/null && mv /tmp/$f.json public/data/$f.json || true; done
+          for f in estado almacen historial directas; do git show FETCH_HEAD:public/data/$f.json > /tmp/$f.json 2>/dev/null && mv /tmp/$f.json public/data/$f.json || true; done
       - run: node scripts/actualizar.mjs
         env: {MINUTOS: 12}
       - name: Publicar en la rama "datos"
@@ -30,7 +30,7 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git checkout --orphan datos
           git rm -rf --cached . >/dev/null 2>&1 || true
-          git add -f public/data/convocatorias.json public/data/estado.json public/data/almacen.json public/data/historial.json public/data/paginas
+          git add -f public/data/convocatorias.json public/data/estado.json public/data/almacen.json public/data/historial.json public/data/directas.json public/data/paginas
           git commit -qm "Datos $(date -u +%FT%TZ)"
           git push -f origin datos
   # El cron de GitHub no es fiable aquí: el aviso a buscadores cuelga de esta cadena (una vez cada ~6 h).

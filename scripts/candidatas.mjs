@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { consultas } from './consultas.mjs';
 import { MUNICIPIOS } from './zonas.mjs';
 import { hostBloqueado, hostEspanol } from './filtros.mjs';
-import { tandas } from './tandas.mjs';
+import { tandas, WEBS } from './tandas.mjs';
+export { WEBS };
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const leer = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url)));
 const google = [], vistas = new Set();
@@ -14,7 +15,8 @@ const limpio = (t) => t.replace(/["()]/g, '');
 
 const PROV = ['Álava', 'Albacete', 'Alicante', 'Almería', 'Asturias', 'Ávila', 'Badajoz', 'Baleares', 'Barcelona', 'Burgos', 'Cáceres', 'Cádiz', 'Cantabria', 'Castellón', 'Ciudad Real', 'Córdoba', 'A Coruña', 'Cuenca', 'Girona', 'Granada', 'Guadalajara', 'Gipuzkoa', 'Huelva', 'Huesca', 'Jaén', 'León', 'Lleida', 'Lugo', 'Madrid', 'Málaga', 'Murcia', 'Navarra', 'Ourense', 'Palencia', 'Las Palmas', 'Pontevedra', 'La Rioja', 'Salamanca', 'Tenerife', 'Segovia', 'Sevilla', 'Soria', 'Tarragona', 'Teruel', 'Toledo', 'Valencia', 'Valladolid', 'Bizkaia', 'Zamora', 'Zaragoza', 'Ceuta', 'Melilla'];
 const CCAA = ['Andalucía', 'Aragón', 'Canarias', 'Castilla-La Mancha', 'Castilla y León', 'Cataluña', 'Comunidad Valenciana', 'Extremadura', 'Galicia', 'País Vasco'];
-const ZONAS = [...PROV, ...CCAA], MEDIOS = leer('./medios.json');
+const ZONAS = [...PROV, ...CCAA];
+export const MEDIOS = leer('./medios.json');
 
 // Temas nacionales, regionales y provinciales
 for (const c of consultas) add(c.id, c.name, c.q, c.cat);
