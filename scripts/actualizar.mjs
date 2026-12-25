@@ -164,7 +164,9 @@ async function carrilDirecto() {
   }));
   console.log(`RSS propios: ${ok} bien, ${mal} mal, ${cola.length} webs sin tiempo, ${lista.length} canales, ${Math.round((Date.now() - inicio) / 1000)} s`);
 }
-await Promise.all([conTope(carrilDirecto().then(() => descubre(guardado, publicadas, inicio + LIMITE)), LIMITE + 60000).catch((e) => console.log('RSS propios:', e.message)), carril('Oficiales', candidatas.oficiales.filter((f) => inicio - hora(f) > (/^bdns-[1-9]/.test(f.id) ? 3 * H : 10 * MIN)), 3, 500), carril('Google', turnos(candidatas.google), 1, 1200)]);
+// Los boletines van primero y solos: si coinciden con cientos de webs a la vez, la red del ejecutor se satura y fallan
+const oficiales = carril('Oficiales', candidatas.oficiales.filter((f) => inicio - hora(f) > (/^bdns-[1-9]/.test(f.id) ? 3 * H : 10 * MIN)), 3, 500);
+await Promise.all([conTope(oficiales.then(carrilDirecto).then(() => descubre(guardado, publicadas, inicio + LIMITE)), LIMITE + 60000).catch((e) => console.log('RSS propios:', e.message)), carril('Google', turnos(candidatas.google), 1, 1200)]);
 
 // Fechas de solicitud y presupuesto de cada ficha de la Base Nacional de Subvenciones (una sola vez por ficha)
 const euros = (n) => n >= 1e6 ? (n / 1e6).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' M€' : n.toLocaleString('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' }) + ' €';
