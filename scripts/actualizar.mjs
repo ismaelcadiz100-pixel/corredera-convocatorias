@@ -75,7 +75,6 @@ function entradasJcyl(texto) {
 function aclara(f, b) {
   if (f.id === 'cantabria-bolsas') return /Bolsas abiertas|Concursos abiertos/i.test(b.etiquetas) ? { ...b, titulo: frase(b.titulo).replace(/^Bolsa (de empleo )?(abierta y permanente )?/i, 'Bolsa de empleo abierta: ') } : null;
   if (f.id.startsWith('boccan') && b.titulo.length > 150 && !/[.)]$/.test(b.titulo)) return { ...b, titulo: b.titulo.replace(/\s+\S*$/, '') + '…' };
-  if (f.id.startsWith('cido') && !oficialVale(b.titulo)) return { ...b, titulo: `Convocatòria: ${b.titulo}` };
   return b;
 }
 
