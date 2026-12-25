@@ -63,6 +63,7 @@ jobs:
     needs: datos
     if: ${{ always() && needs.datos.result != 'cancelled' && needs.datos.result != 'skipped' }}
     runs-on: ubuntu-latest
+    environment: pausa # 15 min de espera sin ocupar máquina (Settings > Environments); el resto se espera abajo
     timeout-minutes: 40
     concurrency: {group: siguiente, cancel-in-progress: true}
     steps:
