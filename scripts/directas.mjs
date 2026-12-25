@@ -70,7 +70,7 @@ export async function mira(host) {
 const conTildes = (n, html) => { const t = html.normalize('NFC'), i = sinTildes(t).indexOf(n), v = i < 0 ? '' : t.slice(i, i + n.length); return v && sinTildes(v) === n ? v : n; };
 
 // Mira las webs que tocan durante un tiempo limitado y apunta los canales encontrados
-export async function descubre(guardado, publicadas, hasta, hilos = 24) {
+export async function descubre(guardado, publicadas, hasta, hilos = 48) {
   const lista = webs(publicadas), ahora = Date.now(); let i = 0, vistas = 0, nuevas = 0;
   const cola = [...lista].filter(([h]) => { const g = guardado[h]; return !g || ahora - g.t > (g.f ? 15 : 30) * DIA; }).sort(([a], [b]) => (guardado[a]?.t || 0) - (guardado[b]?.t || 0));
   await Promise.all(Array.from({ length: hilos }, async () => {
