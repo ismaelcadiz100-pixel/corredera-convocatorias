@@ -6,18 +6,20 @@ const texto = (s = '') => simbolos(simbolos(s)).replace(/<[^>]+>/g, ' ').replace
 const campo = (b, t) => texto((b.match(new RegExp(`<${t}(?:\\s[^>]*)?>([\\s\\S]*?)</${t}>`, 'i')) || [])[1]);
 const MENUDAS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'e', 'en', 'da', 'do', 'para', 'por']);
 const nombre = (s) => s !== s.toUpperCase() ? s : s.toLowerCase().replace(/\p{L}+/gu, (w, i) => i && MENUDAS.has(w) ? w : w[0].toUpperCase() + w.slice(1));
-const frase = (s) => s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase() : s;
+// Los títulos escritos (casi) enteros en mayúsculas se pasan a minúsculas
+const frase = (s) => (s.match(/\p{Ll}/gu) || []).length < s.length / 10 ? s[0] + s.slice(1).toLowerCase() : s;
 const fechaEs = (s) => { const m = s.match(/(\d\d)[/-](\d\d)[/-](\d{4})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
 
 // BOE: el sumario completo del día (el RSS solo trae una parte). Oposiciones, otras disposiciones y otros anuncios.
 // Los extractos de subvenciones se dejan fuera porque ya llegan por la Base Nacional de Subvenciones.
+const EXTRACTO = /^extracto/i;
 function boe(xml) {
   const fecha = Date.parse(campo(xml, 'fecha_publicacion').replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3')), r = [];
   for (const s of xml.split(/<seccion\s/).slice(1)) {
     if (!/^codigo="(2B|3|5B)"/.test(s)) continue;
     for (const d of s.split(/<departamento\s/).slice(1)) {
       const convoca = nombre(texto((d.match(/nombre="([^"]*)"/) || [])[1]));
-      for (const [b] of d.matchAll(/<item>[\s\S]*?<\/item>/g)) { const titulo = campo(b, 'titulo'); if (!/^extracto/i.test(titulo)) r.push({ titulo, enlace: campo(b, 'url_html'), fecha, resumen: `Convoca: ${convoca}` }); }
+      for (const [b] of d.matchAll(/<item>[\s\S]*?<\/item>/g)) { const titulo = campo(b, 'titulo'); if (EXTRACTO.test(titulo) || (s.startsWith('codigo="5B"') && (!/plaza|beca|ayuda|subvenci|premio|oposici|empleo|proceso selectivo/i.test(titulo) || /regantes|usuarios|aprovechamiento|expropia/i.test(titulo)))) continue; r.push({ titulo, enlace: campo(b, 'url_html'), fecha, resumen: `Convoca: ${convoca}` }); }
     }
   }
   return r;
@@ -26,14 +28,14 @@ function boe(xml) {
 function boa(json) {
   return json.split(/\{\s*"NOrden"/).slice(1).map((b) => {
     const c = (k) => texto((b.match(new RegExp(`"${k}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`)) || [])[1]), f = c('FechaPublicacion');
-    return { titulo: c('Titulo'), enlace: ((b.match(/https?:\/\/www\.boa\.aragon\.es\/cgi-bin\/EBOA\/BRSCGI\?CMD=VER(?:DOC|OBJ)[^"`\s]*/i) || [])[0] || '').replace(/&amp;/g, '&'), fecha: Date.parse(f.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3')), resumen: `Convoca: ${nombre(c('Emisor'))}` };
-  });
+    return { titulo: c('Titulo'), enlace: ((b.match(/https?:\/\/www\.boa\.aragon\.es\/cgi-bin\/EBOA\/BRSCGI\?CMD=VER(?:DOC|OBJ)[^"`´\s]*/i) || [])[0] || '').replace(/&amp;/g, '&'), fecha: Date.parse(f.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3')), resumen: `Convoca: ${nombre(c('Emisor'))}` };
+  }).filter((x) => !EXTRACTO.test(x.titulo));
 }
 // BOCYL: una entrada por boletín con la lista de resoluciones dentro
 function bocyl(xml) {
   return (xml.match(/<item>[\s\S]*?<\/item>/gi) || []).flatMap((b) => {
     const fecha = Date.parse(fechaEs(campo(b, 'title'))), dentro = simbolos((b.match(/<description>([\s\S]*?)<\/description>/i) || [])[1] || '');
-    return [...dentro.matchAll(/<a href="([^"]+\.pdf)">([\s\S]*?)<\/a>\s*<\/p>\s*<p[^>]*>([\s\S]*?)<\/p>/gi)].map(([, enlace, quien, titulo]) => ({ titulo: texto(titulo), enlace, fecha, resumen: `Convoca: ${nombre(texto(quien).split(' - ').pop())}` }));
+    return [...dentro.matchAll(/<a href="([^"]+\.pdf)">([\s\S]*?)<\/a>\s*<\/p>\s*<p[^>]*>([\s\S]*?)<\/p>/gi)].map(([, enlace, quien, titulo]) => ({ titulo: texto(titulo), enlace, fecha, resumen: `Convoca: ${nombre(texto(quien).split(' - ').pop())}` })).filter((x) => !EXTRACTO.test(x.titulo));
   });
 }
 // Boletín de la provincia de Ávila: el organismo va en el título y el asunto en la descripción
@@ -56,7 +58,7 @@ function catalunya(json) {
 function euskadi(xml) {
   const hoy = iso(Date.now());
   return (xml.match(/<row num[\s\S]*?<\/row>/g) || []).filter((b) => fechaEs(campo(b, 'rrhhStartDate')) >= iso(Date.now() - 8 * DIA)).map((b) => {
-    const quien = nombre(campo(b, 'rrhhSponsor')), puesto = campo(b, 'documentName').replace(/[.,\s]+$/, ''), cierre = fechaEs(campo(b, 'rrhhEndDate')), zona = campo(b, 'rrhhTerritory');
+    const quien = nombre(campo(b, 'rrhhSponsor').replace(/^UPV(\/EHU)?$/, 'Universidad del País Vasco')), puesto = campo(b, 'documentName').replace(/[.,\s]+$/, ''), cierre = fechaEs(campo(b, 'rrhhEndDate')), zona = campo(b, 'rrhhTerritory');
     if (/^empleo_publico_|^$/.test(puesto) || /^Ministerio/i.test(quien) || (cierre && cierre < hoy)) return null;
     return { titulo: `Convocatoria: ${puesto}${quien && !puesto.includes(quien) ? ` (${quien})` : ''}`, enlace: campo(b, 'friendlyUrl') || campo(b, 'physicalUrl'), fecha: Date.parse(fechaEs(campo(b, 'rrhhStartDate'))), resumen: `Convoca: ${quien}${zona ? ` · ${zona}` : ''}`, plazas: +campo(b, 'rrhhVacancies') || 0, ...(cierre ? { cierre } : {}) };
   }).filter(Boolean);

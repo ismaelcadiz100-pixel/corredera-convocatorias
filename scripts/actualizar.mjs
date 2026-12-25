@@ -6,10 +6,11 @@
 // Norma "10 de cada 10": solo cuenta como fuente activa la que en su última comprobación dio al menos
 // MINIMO convocatorias de los últimos 7 días, de medios fiables (y, si es de una zona, que hablen de esa zona).
 // Las demás pasan a reserva y se vuelven a probar solas; si dan noticias, entran.
+import { LECTORES } from './oficiales.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { candidatas } from './candidatas.mjs';
 import { territorios, pruebaZona, sinTildes } from './zonas.mjs';
-import { descubre, directas, conTope, AGENTE } from './directas.mjs';
+import { descubre, directas, conTope, AGENTE, clave as claveCanal } from './directas.mjs';
 import { generaPaginas } from './paginas.mjs';
 import { detalles } from './detalles.mjs';
 import { esConvocatoria, esOficial, oficialVale, hostDe, hostFuera, fiable, nombreFuente, limpiaTitulo, esSeccion, sinRepetidas } from './filtros.mjs';
@@ -80,16 +81,17 @@ function aclara(f, b) {
 }
 
 async function probar(f) {
-  const bdns = f.id.startsWith('bdns'), jcyl = f.id.startsWith('jcyl'), json = bdns || jcyl;
+  const bdns = f.id.startsWith('bdns'), jcyl = f.id.startsWith('jcyl'), json = bdns || jcyl, propio = LECTORES[f.lector];
   const url = f.url || `https://news.google.com/rss/search?q=${encodeURIComponent(f.q + ' when:7d')}&hl=es&gl=ES&ceid=ES:es`;
-  const r = await fetch(url, { headers: { 'user-agent': f.directa ? AGENTE : 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', 'accept-language': 'es-ES,es', ...(json ? { accept: 'application/json' } : {}) }, signal: AbortSignal.timeout(20000) });
+  const r = await fetch(url, { headers: { 'user-agent': f.directa ? AGENTE : 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', 'accept-language': 'es-ES,es', ...(json ? { accept: 'application/json' } : f.lector === 'boe' ? { accept: 'application/xml' } : {}) }, signal: AbortSignal.timeout(propio ? 60000 : 20000) });
+  if (r.status === 404 && f.lector === 'boe') { await r.body?.cancel(); return 0; } // festivos: ese día no hay BOE
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const buf = await r.arrayBuffer();
   const juego = ((r.headers.get('content-type') || '').match(/charset=["']?([\w-]+)/i) || new TextDecoder('latin1').decode(buf.slice(0, 200)).match(/encoding=["']([\w-]+)/i) || [])[1] || 'utf-8';
   let xml = new TextDecoder(juego).decode(buf); if (xml.includes('\ufffd')) xml = new TextDecoder('windows-1252').decode(buf);
-  if (!json && !/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('no es RSS');
+  if (!json && !propio && !/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('no es RSS');
   const enZona = f.oficial || f.directa ? null : pruebaZona(f.nombre); let n = 0;
-  const lista = (bdns ? entradasBdns(xml) : jcyl ? entradasJcyl(xml) : entradas(xml)).map((b) => f.oficial ? aclara(f, b) : b).filter(Boolean);
+  const lista = (propio ? propio(xml) : bdns ? entradasBdns(xml) : jcyl ? entradasJcyl(xml) : entradas(xml)).map((b) => f.oficial ? aclara(f, b) : b).filter(Boolean);
   if (f.oficial && !hora(f)) console.log('  nueva', f.id, lista.length, 'entradas;', lista.slice(0, 2).map((b) => `${b.titulo} | ${b.enlace} | ${b.fecha}`).join(' // '));
   for (const b of lista) {
     const { fecha } = b, enlace = f.oficial || f.directa ? b.enlace.replace(/^http:/, 'https:') : b.enlace;
@@ -100,7 +102,7 @@ async function probar(f) {
     const cat = (REGLAS.find(([, x]) => x.test(titulo)) || REGLAS.find(([, x]) => x.test(resumen)) || [f.cat])[0];
     if (cat === 'auto') continue;
     const acierta = !enZona || enZona(txt); if (acierta) n++;
-    const k = clave(titulo, enlace), ya = almacen.get(k), zonas = [...new Set([...territorios(txt), ...(f.zonas || [])])];
+    const k = clave(titulo, enlace), ya = almacen.get(k), zonas = [...new Set([...territorios(txt), ...(f.zonas || []), ...(b.zonas || [])])];
     if (ya && zonas.length && !ya.zonas?.length) ya.zonas = zonas;
     if (ya) { if (!f.oficial) ya.host = host; if (f.directa && /news\.google\.com/.test(ya.enlace)) ya.enlace = enlace; continue; } // mejor el enlace directo que el de Google
     almacen.set(k, { titulo, enlace, fecha: new Date(Math.min(fecha, Date.now())).toISOString(), resumen: sinTildes(resumen).startsWith(sinTildes(titulo).slice(0, 40)) ? '' : resumen.slice(0, 200), categoria: cat, fuente, zonas, ...(b.plazas ? { plazas: b.plazas } : {}), ...(b.cierre ? { cierre: b.cierre } : {}), ...(f.oficial ? {} : { host }) });
@@ -165,8 +167,8 @@ async function carrilDirecto() {
   console.log(`RSS propios: ${ok} bien, ${mal} mal, ${cola.length} webs sin tiempo, ${lista.length} canales, ${Math.round((Date.now() - inicio) / 1000)} s`);
 }
 // Los boletines van primero y solos: si coinciden con cientos de webs a la vez, la red del ejecutor se satura y fallan
-const oficiales = carril('Oficiales', candidatas.oficiales.filter((f) => inicio - hora(f) > (/^bdns-[1-9]/.test(f.id) ? 3 * H : 10 * MIN)), 3, 500);
-await Promise.all([conTope(oficiales.then(carrilDirecto).then(() => descubre(guardado, publicadas, inicio + LIMITE)), LIMITE + 60000).catch((e) => console.log('RSS propios:', e.message)), carril('Google', turnos(candidatas.google), 1, 1200)]);
+const oficiales = carril('Oficiales', candidatas.oficiales.filter((f) => inicio - hora(f) > (f.cada ? f.cada * H - 10 * MIN : /^bdns-[1-9]/.test(f.id) ? 3 * H : 10 * MIN)), 3, 500);
+await Promise.all([conTope(oficiales.then(carrilDirecto).then(() => descubre(guardado, publicadas, inicio + LIMITE, (u) => noticias({ id: claveCanal(u) }) > 0)), LIMITE + 60000).catch((e) => console.log('RSS propios:', e.message)), carril('Google', turnos(candidatas.google), 1, 1200)]);
 
 // Fechas de solicitud y presupuesto de cada ficha de la Base Nacional de Subvenciones (una sola vez por ficha)
 const euros = (n) => n >= 1e6 ? (n / 1e6).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' M€' : n.toLocaleString('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' }) + ' €';

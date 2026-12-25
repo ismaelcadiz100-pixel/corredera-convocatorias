@@ -1,6 +1,7 @@
 // Todas las fuentes posibles: búsquedas RSS de Google News y boletines oficiales.
 // Solo cuentan como activas las que dan noticias de forma constante (lo decide actualizar.mjs en cada ejecución).
 // El orden importa: las que nunca se han probado se prueban de arriba abajo.
+import { REGISTROS } from './oficiales.mjs';
 import { readFileSync } from 'node:fs';
 import { consultas } from './consultas.mjs';
 import { MUNICIPIOS } from './zonas.mjs';
@@ -82,6 +83,8 @@ const oficiales = [
   // Base de Datos Nacional de Subvenciones: todas las administraciones de España (reutilización permitida citando el origen)
   ...[0, 1, 2, 3, 4, 5].map((n) => [`bdns-${n}`, 'Base Nacional de Subvenciones', `https://www.infosubvenciones.es/bdnstrans/api/convocatorias/ultimas?vpd=GE&page=${n}&pageSize=200`]),
 ].map(([id, nombre, url, zonas]) => ({ id, nombre, url, zonas, cat: id.startsWith('bdns') ? 'subvenciones' : /^(jcyl|cantabria)/.test(id) ? 'empleo-publico' : 'auto', oficial: true, motor: 'oficial' }));
+// Registros con formato propio (BOE completo, Aragón, Castilla y León, Ávila, León, Cataluña y Euskadi)
+oficiales.push(...REGISTROS.map(([id, nombre, url, zonas, lector, cada]) => ({ id, nombre, url, zonas, lector, cada, cat: 'empleo-publico', oficial: true, motor: 'oficial' })));
 // Identificadores siempre únicos: si dos fuentes coinciden, la segunda lleva sufijo
 const usados = new Set();
 for (const f of [...oficiales, ...google]) { let id = f.id, n = 2; while (usados.has(id)) id = `${f.id}-${n++}`; f.id = id; usados.add(id); }
