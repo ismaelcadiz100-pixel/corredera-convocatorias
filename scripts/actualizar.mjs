@@ -31,7 +31,7 @@ const REGLAS = [
 const clave = (t, enlace) => esOficial(enlace) ? enlace.replace(/^https?:/, '') : sinTildes(t.toLowerCase()).replace(/[^a-z0-9]/g, '').slice(0, 110);
 const vale = (t, enlace) => esOficial(enlace) ? oficialVale(t) : esConvocatoria(t) && !esSeccion(t, enlace);
 
-const estado = await leer('estado.json', {}); // id -> [hora, noticias]
+const estado = await leer('estado.json', {}); // id -> [hora, noticias, desde cuándo no da ninguna]
 const almacen = new Map();
 for (const x of await leer('almacen.json', [])) {
   const fuente = nombreFuente(x.fuente), titulo = limpiaTitulo(x.titulo, x.fuente);
@@ -115,6 +115,13 @@ async function conReintentos(f) {
 
 const noticias = (f) => (estado[f.id] || [0, 0])[1], hora = (f) => (estado[f.id] || [0])[0], activa = (f) => noticias(f) >= MINIMO;
 
+// Cada fuente se juzga sola en cada consulta. Si pasa 7 días seguidos vacía queda descartada y no se vuelve a consultar.
+// Como cada consulta ya mira los 7 días anteriores, son dos semanas sin una sola noticia; un fallo de red suelto no la descarta.
+// Los boletines oficiales no se descartan nunca: hay secciones que pasan semanas sin publicar.
+const SILENCIO = 7 * 24 * H, vacia = (e) => e && !e[1] ? e[2] || e[0] : 0;
+const descartada = (f) => { const e = estado[f.id]; return !f.oficial && !!vacia(e) && e[0] - vacia(e) >= SILENCIO; };
+const apunta = (f, n, hora = Date.now()) => { estado[f.id] = n ? [hora, n] : [hora, 0, vacia(estado[f.id]) || hora]; };
+
 // Si una web oficial no responde ni con reintentos, sus demás canales se dejan para la siguiente vuelta y no frenan al resto
 const caidas = new Set(), sitio = (f) => hostDe(f.url || '');
 async function carril(nombre, cola, hilos, pausa) {
@@ -122,7 +129,7 @@ async function carril(nombre, cola, hilos, pausa) {
   await Promise.all(Array.from({ length: hilos }, async () => {
     while (i < cola.length && Date.now() - inicio < LIMITE && seguidos < 12) {
       const f = cola[i++]; if (f.oficial && caidas.has(sitio(f))) { console.log('  oficial', f.id, 'se salta, no responde', sitio(f)); continue; }
-      try { const n = await conReintentos(f); estado[f.id] = [Date.now(), n]; ok++; if (f.oficial) console.log('  oficial', f.id, n); seguidos = 0; espera = Math.max(pausa, espera * 0.8); }
+      try { const n = await conReintentos(f); apunta(f, n); ok++; if (f.oficial) console.log('  oficial', f.id, n); seguidos = 0; espera = Math.max(pausa, espera * 0.8); }
       catch (e) { mal++; seguidos++; const m = nombre + ' ' + (e.name === 'TimeoutError' ? 'sin respuesta' : e.message); if (f.oficial && /fetch failed/.test(e.message)) caidas.add(sitio(f)); if (f.oficial) console.log('  oficial', f.id, 'FALLA', e.message, e.cause?.code || e.cause?.message || ''); errores[m] = (errores[m] || 0) + 1; espera = Math.min(60000, Math.max(2000, espera * 2)); }
       await dormir(espera);
     }
@@ -134,8 +141,8 @@ async function carril(nombre, cola, hilos, pausa) {
 // (cada 2 h las que más dan, cada 5 h las medianas, cada 8 h las que dan pocas) y una de prueba (nunca probadas primero,
 // empezando por las tandas más prometedoras; luego las de reserva).
 function turnos(lista) {
-  const cada = (f) => activa(f) ? (noticias(f) >= 20 ? 2 : noticias(f) >= 8 ? 5 : 8) * H : noticias(f) > 0 ? 24 * H : 120 * H;
-  const retraso = (f) => (inicio - hora(f)) / cada(f), toca = lista.filter((f) => retraso(f) > 1);
+  const cada = (f) => activa(f) ? (noticias(f) >= 20 ? 2 : noticias(f) >= 8 ? 5 : 8) * H : noticias(f) > 0 ? 24 * H : 84 * H;
+  const retraso = (f) => (inicio - hora(f)) / cada(f), toca = lista.filter((f) => !descartada(f) && retraso(f) > 1);
   const vivas = toca.filter(activa).sort((a, b) => retraso(b) - retraso(a)), prueba = [...toca.filter((f) => !hora(f) && f.primero), ...toca.filter((f) => !hora(f) && !f.primero), ...toca.filter((f) => hora(f) && !activa(f)).sort((a, b) => retraso(b) - retraso(a))];
   const cola = []; for (let i = 0; i < Math.max(vivas.length, prueba.length); i++) { if (vivas[i]) cola.push(vivas[i]); if (prueba[i]) cola.push(prueba[i]); }
   return cola;
@@ -146,12 +153,12 @@ const guardado = await leer('directas.json', {}), publicadas = [...almacen.value
 async function carrilDirecto() {
   const cada = (f) => (activa(f) ? 1 : noticias(f) > 0 ? 3 : 24) * H, porWeb = new Map(); let ok = 0, mal = 0;
   const lista = directas(guardado, publicadas);
-  for (const f of lista) if (inicio - hora(f) > cada(f)) porWeb.set(f.sitio, [...(porWeb.get(f.sitio) || []), f]);
+  for (const f of lista) if (!descartada(f) && inicio - hora(f) > cada(f)) porWeb.set(f.sitio, [...(porWeb.get(f.sitio) || []), f]);
   const cola = [...porWeb.values()].sort((a, b) => Math.min(...a.map(hora)) - Math.min(...b.map(hora)));
   await Promise.all(Array.from({ length: 16 }, async () => {
     while (cola.length && Date.now() - inicio < LIMITE) for (const f of cola.shift()) {
       if (Date.now() - inicio > LIMITE) break;
-      try { estado[f.id] = [Date.now(), await conTope(probar(f), 30000)]; ok++; } catch { const antes = noticias(f) >> 1; estado[f.id] = [antes ? Date.now() : Date.now() - 18 * H, antes]; mal++; } // un fallo suelto no la borra; varios seguidos, sí
+      try { apunta(f, await conTope(probar(f), 30000)); ok++; } catch { const antes = noticias(f) >> 1; apunta(f, antes, antes ? Date.now() : Date.now() - 18 * H); mal++; } // un fallo suelto no la borra; varios seguidos, sí
       await dormir(800);
     }
   }));
@@ -184,14 +191,14 @@ await fichasBdns();
 
 const todas = [...candidatas.oficiales, ...directas(guardado, publicadas), ...candidatas.google], ids = new Set(todas.map((f) => f.id));
 for (const id of Object.keys(estado)) if (!ids.has(id)) delete estado[id];
-const probadas = todas.filter((f) => estado[f.id]).length, activas = todas.filter(activa).length;
+const probadas = todas.filter((f) => estado[f.id]).length, activas = todas.filter(activa).length, descartadas = todas.filter(descartada).length;
 const items = sinRepetidas([...almacen.values()]).sort((a, b) => b.fecha.localeCompare(a.fecha));
 await mkdir(DIR, { recursive: true });
-const salida = { actualizado: new Date().toISOString(), dias: DIAS, total: items.length, fuentes: activas, fuentesOk: activas, reserva: probadas - activas, sinProbar: todas.length - probadas, errores, feeds: [], items: items.map(({ host, ficha, ...x }) => ({ ...x, ...detalles(x) })) };
+const salida = { actualizado: new Date().toISOString(), dias: DIAS, total: items.length, fuentes: activas, fuentesOk: activas, reserva: probadas - activas - descartadas, descartadas, sinProbar: todas.length - probadas, errores, feeds: [], items: items.map(({ host, ficha, ...x }) => ({ ...x, ...detalles(x) })) };
 await writeFile(new URL('convocatorias.json', DIR), JSON.stringify(salida));
 await writeFile(new URL('estado.json', DIR), JSON.stringify(estado));
 await writeFile(new URL('directas.json', DIR), JSON.stringify(guardado));
 await writeFile(new URL('almacen.json', DIR), JSON.stringify(items));
 await generaPaginas(DIR, salida.items, { actualizado: salida.actualizado, activas, reserva: salida.reserva, historial: await leer('historial.json', {}) });
-console.log({ candidatas: todas.length, probadas, activas, antes, noticias: items.length, errores });
+console.log({ candidatas: todas.length, probadas, activas, descartadas, antes, noticias: items.length, errores });
 if (!items.length) process.exit(1); // no publicar una web vacía
