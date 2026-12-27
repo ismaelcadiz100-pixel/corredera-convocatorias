@@ -37,7 +37,10 @@ export function plazasDe(t) {
   return n > 0 && n < 100000 && !(n >= 2015 && n <= 2035 && !m[1].includes('.')) ? n : 0;
 }
 // "14,5 millones", "hasta 6.000 euros": se copia tal cual lo dice el titular
+// el sueldo de una oferta de empleo no es el importe de una convocatoria
+const SUELDO = /\b(sueldos?|salarios?|salarial(?:es)?|n[oó]minas?|retribu\w+|remuneraci\w+)\b/i;
 export function importeDe(t) {
+  if (SUELDO.test(t)) return '';
   const m = t.match(/(hasta |m[aá]s de |casi )?(?<![\d.,])(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?) ?(millones(?: de euros)?|M ?€|€|euros?)(?![\wáéíóú])/i);
   if (!m) return '';
   const millones = /^m/i.test(m[3]); if (!millones && Number(m[2].replace(/\./g, '').replace(',', '.')) < 50) return '';
