@@ -102,7 +102,7 @@ footer{color:var(--mut);font-size:.85rem;text-align:center;padding:16px 16px cal
 <label>Ordenar por<select id="orden"><option value="f">Más recientes</option><option value="c">Cierran antes</option><option value="p">Más plazas</option><option value="a">De la A a la Z</option></select></label>
 <label>Plazas<select id="plz"><option value="0">Cualquier número</option><option value="2">2 o más</option><option value="10">10 o más</option><option value="50">50 o más</option><option value="100">100 o más</option></select></label>
 <label>Fuente<select id="fuente"><option value="">Todas las fuentes</option></select></label>
-<div class="pie"><button class="chip" id="cb">Compartir esta búsqueda</button><button class="chip" id="rec">Recordar estos filtros</button><button class="chip" id="lim">Quitar filtros</button></div></div></div>
+<div class="pie"><button class="chip" id="csv">Descargar en Excel (CSV)</button><a class="chip" id="rssl" href="/rss/todo.xml">RSS de esta selección</a><button class="chip" id="cb">Compartir esta búsqueda</button><button class="chip" id="rec">Recordar estos filtros</button><button class="chip" id="lim">Quitar filtros</button></div></div></div>
 <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
 <div class="chips" role="group" aria-label="Ver"><button class="chip" id="sem" aria-pressed="false">Cierran esta semana</button><button class="chip" id="cie" aria-pressed="false">Con fecha de cierre</button><button class="chip" id="gua" aria-pressed="false">Guardadas</button><button class="chip" id="not" aria-pressed="false">Incluir noticias</button><a class="chip" href="/estadisticas">Estadísticas</a><button class="chip" id="vc" aria-pressed="false">Vista compacta</button><button class="chip" id="ins" hidden>Instalar la app</button></div>
 <div id="nov" hidden><span id="novt"></span><button class="lnk" id="novb">Ver solo lo nuevo</button></div>
@@ -201,7 +201,7 @@ function pinta(){
   $('cnt').innerHTML=`<b>${num(l.length)}</b> ${conN?(l.length===1?'resultado, con noticias':'resultados, con noticias'):l.length===1?'convocatoria':'convocatorias'}${$('terr').value?' en '+esc($('terr').value):''}`;
   $('lista').innerHTML=l.slice(0,vis).map(carta).join('')||vacio();
   $('gua').innerHTML=`Guardadas <small>${guardadas.length}</small>`;$('gua').setAttribute('aria-pressed',soloG);$('cie').setAttribute('aria-pressed',soloC);$('sem').setAttribute('aria-pressed',soloS);pintaSug();$('not').setAttribute('aria-pressed',conN);
-  const n=activos();$('fil').textContent=n?`Filtros (${n})`:'Filtros';$('fil').classList.toggle('on',!!n);$('mas').hidden=l.length<=vis;guardaURL();
+  const n=activos();$('fil').textContent=n?`Filtros (${n})`:'Filtros';$('fil').classList.toggle('on',!!n);$('mas').hidden=l.length<=vis;guardaURL();pintaRss();
 }
 const SUG=['auxiliar administrativo','bolsa de empleo','ayuda alquiler','beca','subvención autónomos','oposiciones policía','enfermería','profesor'];
 let alertas=(Array.isArray(ls.get('alertas'))?ls.get('alertas'):[]).filter(a=>a&&typeof a.q==='string'&&a.q);
@@ -247,6 +247,15 @@ $('vc').onclick=()=>{const v=!$('lista').classList.contains('comp');$('lista').c
 if(ls.get('compacta')){$('lista').classList.add('comp');$('vc').setAttribute('aria-pressed',true)}
 addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();$('q').focus()}});
 $('not').onclick=async()=>{conN=!conN;if(conN&&!noticias){$('cnt').textContent='Cargando noticias…';try{noticias=abre(await baja('/datos/noticias.json'),1)}catch(_){conN=false;avisa('No se han podido cargar las noticias')}}repinta()};
+const slug=t=>norm(t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function pintaRss(){const t=$('terr').value;$('rssl').href=t?'/rss/'+slug(t)+'.xml':cat!=='todas'?'/rss/'+cat+'.xml':'/rss/todo.xml'}
+$('csv').onclick=async()=>{
+  if(!vistas.length)return avisa('No hay nada que descargar');
+  await traeEnlaces().catch(()=>{});
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',f=['Título','Tipo','Fuente','Territorio','Plazas','Importe','Cierre','Publicada','Enlace'];
+  const filas=vistas.map(d=>[d.titulo,CATS[d.categoria],d.fuente,(d.zonas||[]).join(', '),d.plazas||'',d.importe||'',d.cierre||'',new Date(d.t).toISOString().slice(0,10),d.enlace||largo(enlaces?.[d.id])].map(q).join(';'));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[f.map(q).join(';'),...filas].join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='convocatorias-'+HOY+'.csv';document.body.appendChild(a);a.click();a.remove();avisa(vistas.length+' convocatorias descargadas');
+};
 $('cb').onclick=async()=>{const u=location.href;try{if(navigator.share)await navigator.share({title:'Convocatorias',url:u});else{await navigator.clipboard.writeText(u);avisa('Enlace de la búsqueda copiado')}}catch(_){}};
 $('lim').onclick=()=>{$('q').value='';['terr','fuente'].forEach(i=>$(i).value='');$('plazo').value='0';$('plz').value='0';$('orden').value='f';cat='todas';soloC=soloS=soloG=false;desdeV=0;$('novb').textContent='Ver solo lo nuevo';repinta()};
 
