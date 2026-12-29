@@ -2,7 +2,7 @@
 // Las prepara scripts/paginas.mjs en cada descarga y se guardan en la rama "datos": aquí solo se entregan.
 // Qué rutas pasan por aquí lo decide public/_routes.json; el resto son archivos normales.
 const RAIZ = 'https://raw.githubusercontent.com/ismaelcadiz100-pixel/corredera-convocatorias/datos/public/data/paginas';
-const CSP = "default-src 'none'; script-src 'sha256-1j8mgSauTCj64F9p6W4Z9pue5zJQfIGYuz9nu/rj+/Q=' https://static.cloudflareinsights.com; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
+const CSP = "default-src 'none'; script-src 'sha256-JPqIEexREuAFAK8nYeKkABcd80KWu0ql0SaKaB11ZIo=' 'sha256-1j8mgSauTCj64F9p6W4Z9pue5zJQfIGYuz9nu/rj+/Q=' https://static.cloudflareinsights.com; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
 
 export async function onRequest({ request, next }) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Método no permitido', { status: 405, headers: { allow: 'GET, HEAD' } });
