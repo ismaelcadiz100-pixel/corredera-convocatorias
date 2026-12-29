@@ -48,7 +48,7 @@ h1{font-size:clamp(1.3rem,4vw + .5rem,2rem);margin:.4em 0 .2em;line-height:1.2}h
 const PAYPAL = 'R64JX2KZR25WL';
 const CAFE = `<a id="cafe" href="https://www.paypal.com/donate/?hosted_button_id=${PAYPAL}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.5 2.5 0 0 1 0 5h-2M7 2v3M10 2v3M13 2v3"/></svg><b>Donar un café</b></a>`;
 function marco({ ruta, titulo, desc, h1, cuerpo, indexar = true, miga = [], rss, tabs }) {
-  tabs ??= `<nav class="tabs" aria-label="Tipo de convocatoria"><a href="/">Todas</a>${Object.entries(CATS).map(([c, n]) => `<a href="/${c}" style="--c:${COL[c]}">${n}</a>`).join('')}<a href="/zona"${ruta === '/zona' ? ' aria-current="page"' : ''}>Territorios</a><a href="/estadisticas"${ruta === '/estadisticas' ? ' aria-current="page"' : ''}>Estadísticas</a></nav>`;
+  tabs ??= `<nav class="tabs" aria-label="Tipo de convocatoria"><a href="/">Todas</a>${Object.entries(CATS).map(([c, n]) => `<a href="/${c}" style="--c:${COL[c]}">${n}</a>`).join('')}<a href="/hoy"${ruta === '/hoy' ? ' aria-current="page"' : ''}>Hoy</a><a href="/cierran-esta-semana"${ruta === '/cierran-esta-semana' ? ' aria-current="page"' : ''}>Cierran esta semana</a><a href="/zona"${ruta === '/zona' ? ' aria-current="page"' : ''}>Territorios</a><a href="/estadisticas"${ruta === '/estadisticas' ? ' aria-current="page"' : ''}>Estadísticas</a></nav>`;
   const migas = [['Inicio', '/'], ...miga, [h1, ruta]];
   const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: migas.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: WEB + u })) };
   return `<!doctype html>
@@ -119,19 +119,19 @@ export async function generaPaginas(DIR, items, { actualizado, activas, reserva,
   const navZonas = (c, zonas) => `<nav class="nav" aria-label="Territorios">${zonas.map((z) => `<a href="/${c || 'zona'}/${slug(z)}">${esc(visible(z))}</a>`).join('')}</nav>`;
   const cercanas = (z) => { const p = PADRE[z] || z; return [p, ...TERRITORIOS.filter((x) => PADRE[x] === p)].filter((x) => x !== z); };
 
-  function lista(ruta, todo, h1, { cat, zona, miga, rss }) {
+  function lista(ruta, todo, h1, { cat, zona, miga, rss, especial, seccion, desc: descFija }) {
     const l = todo.filter((x) => !x.noticia), noticias = todo.filter((x) => x.noticia), carta = ficha(isoDia(actualizado));
     const hoy = l.filter((x) => Date.parse(actualizado) - Date.parse(x.fecha) < 864e5).length, medios = cuenta(l, (x) => x.fuente).slice(0, 3).map(([n]) => n);
     const buscar = '/?' + new URLSearchParams({ ...(cat ? { c: cat } : {}), ...(zona ? { t: zona } : {}) }), indexar = todo.length >= MINIMO_INDEXAR;
-    const desc = l.length ? `${plural(l.length)} de los últimos 7 días, ${num(hoy)} en las últimas 24 horas. Actualizado el ${dia(actualizado)}.` : noticias.length ? `Sin convocatorias nuevas en los últimos 7 días. ${noticias.length === 1 ? 'Hay 1 noticia relacionada' : `Hay ${num(noticias.length)} noticias relacionadas`}. La página se actualiza sola.` : 'Ahora mismo no hay convocatorias de los últimos 7 días. La página se actualiza sola.';
+    const desc = descFija ? descFija(l.length, hoy) : l.length ? `${plural(l.length)} de los últimos 7 días, ${num(hoy)} en las últimas 24 horas. Actualizado el ${dia(actualizado)}.` : noticias.length ? `Sin convocatorias nuevas en los últimos 7 días. ${noticias.length === 1 ? 'Hay 1 noticia relacionada' : `Hay ${num(noticias.length)} noticias relacionadas`}. La página se actualiza sola.` : 'Ahora mismo no hay convocatorias de los últimos 7 días. La página se actualiza sola.';
     const hoyIso = isoDia(actualizado), pronto = l.filter((x) => x.cierre >= hoyIso).sort((a, b) => a.cierre.localeCompare(b.cierre)).slice(0, 4);
     const cn = {}; for (const x of l) cn[x.categoria] = (cn[x.categoria] || 0) + 1;
-    const tabs = `<nav class="tabs" aria-label="Tipo de convocatoria"><a href="${zona ? '/zona/' + slug(zona) : '/'}"${cat ? '' : ' aria-current="page"'}>Todas</a>${Object.entries(CATS).map(([c, n]) => `<a href="/${c}${zona ? '/' + slug(zona) : ''}" style="--c:${COL[c]}"${c === cat ? ' aria-current="page"' : ''}>${n}${zona || cat ? '' : ` <small>${num(cn[c] || 0)}</small>`}</a>`).join('')}<a href="/zona">Territorios</a><a href="/estadisticas">Estadísticas</a></nav>`;
+    const tabs = `<nav class="tabs" aria-label="Tipo de convocatoria"><a href="${zona ? '/zona/' + slug(zona) : '/'}"${cat || especial ? '' : ' aria-current="page"'}>Todas</a>${Object.entries(CATS).map(([c, n]) => `<a href="/${c}${zona ? '/' + slug(zona) : ''}" style="--c:${COL[c]}"${c === cat ? ' aria-current="page"' : ''}>${n}${zona || cat || especial ? '' : ` <small>${num(cn[c] || 0)}</small>`}</a>`).join('')}<a href="/hoy"${ruta === '/hoy' ? ' aria-current="page"' : ''}>Hoy</a><a href="/cierran-esta-semana"${ruta === '/cierran-esta-semana' ? ' aria-current="page"' : ''}>Cierran esta semana</a><a href="/zona">Territorios</a><a href="/estadisticas">Estadísticas</a></nav>`;
     const reparto = cat ? '' : cuenta(l, (x) => CATS[x.categoria]).map(([n, v]) => `${n.toLowerCase()} (${num(v)})`).join(', ');
     const cuerpo = `${l.length ? `<p>${reparto ? `Por tipo: ${esc(reparto)}. ` : ''}Medios y boletines que más han publicado: ${esc(medios.join(', '))}.</p>` : ''}
 <div class="bot"><a class="p" href="${esc(buscar)}">Buscar y filtrar</a><a href="https://wa.me/?text=${encodeURIComponent(h1 + ' ' + WEB + ruta)}" target="_blank" rel="noopener">Compartir</a>${rss ? `<a href="${rss}">RSS</a>` : ''}</div>
-${pronto.length ? `<h2>Cierran pronto</h2><div class="rej">${pronto.map(carta).join('\n')}</div>` : ''}
-<h2>Lo último</h2>${l.length ? `<div class="rej tres">${l.slice(0, POR_PAGINA).map(carta).join('\n')}</div>` : ''}${l.length ? '' :  '<p>Ahora mismo no hay ninguna. Prueba con otra categoría o con un territorio cercano.</p>'}${l.length > POR_PAGINA ? `<p><a href="${esc(buscar)}">Ver las ${num(l.length)} en el buscador</a></p>` : ''}
+${pronto.length && !especial ? `<h2>Cierran pronto</h2><div class="rej">${pronto.map(carta).join('\n')}</div>` : ''}
+<h2>${seccion || 'Lo último'}</h2>${l.length ? `<div class="rej tres">${l.slice(0, POR_PAGINA).map(carta).join('\n')}</div>` : ''}${l.length ? '' :  '<p>Ahora mismo no hay ninguna. Prueba con otra categoría o con un territorio cercano.</p>'}${l.length > POR_PAGINA ? `<p><a href="${esc(buscar)}">Ver las ${num(l.length)} en el buscador</a></p>` : ''}
 ${noticias.length ? `<h2>Noticias relacionadas</h2><div class="rej">${noticias.slice(0, 10).map(carta).join('\n')}</div>` : ''}
 ${zona ? `<h2>Más ${enZona(zona)}</h2>${navCats(zona, cat)}${cercanas(zona).length ? `<h2>Cerca</h2>${navZonas(cat, cercanas(zona))}` : ''}` : `<h2>Otras categorías</h2>${navCats('', cat)}<h2>Por comunidad</h2>${navZonas(cat, comunidades)}<h2>Por provincia</h2>${navZonas(cat, TERRITORIOS.filter((z) => PADRE[z]))}`}`;
     pon(ruta + '.html', marco({ ruta, h1, titulo: `${h1} · últimos 7 días`, desc, cuerpo, indexar, miga, rss, tabs }));
@@ -142,6 +142,13 @@ ${zona ? `<h2>Más ${enZona(zona)}</h2>${navCats(zona, cat)}${cercanas(zona).len
     const l = items.filter((x) => x.categoria === c);
     lista('/' + c, l, `${n} en toda España`, { cat: c, miga: [], rss: `/rss/${c}.xml` });
     pon(`/rss/${c}.xml`, canal(`${n} en toda España`, '/' + c, abiertas(l), actualizado));
+  }
+  { // Páginas de acceso rápido: lo de hoy y lo que cierra esta semana
+    const ahora = Date.parse(actualizado), h = isoDia(actualizado);
+    const hoy24 = items.filter((x) => ahora - Date.parse(x.fecha) < 864e5);
+    lista('/hoy', hoy24, 'Convocatorias de hoy', { especial: true, miga: [], rss: '/rss/todo.xml', seccion: 'Publicadas en las últimas 24 horas', desc: (n) => n ? `${plural(n)} publicadas en las últimas 24 horas, de empleo, oposiciones, ayudas, becas y subvenciones de toda España. Actualizado el ${dia(actualizado)}.` : 'Ahora mismo no hay convocatorias de las últimas 24 horas. La página se actualiza sola.' });
+    const semana = items.filter((x) => !x.noticia && x.cierre >= h && Math.round((Date.parse(x.cierre) - Date.parse(h)) / 864e5) <= 7).sort((a, b) => a.cierre.localeCompare(b.cierre) || Date.parse(b.fecha) - Date.parse(a.fecha));
+    lista('/cierran-esta-semana', semana, 'Convocatorias que cierran esta semana', { especial: true, miga: [], seccion: 'De la que antes cierra a la que más tarde', desc: (n) => n ? `${plural(n)} con el plazo abierto que cierran en los próximos 7 días, ordenadas por fecha de cierre. Actualizado el ${dia(actualizado)}.` : 'Ahora mismo no hay convocatorias con plazo que cierre en los próximos 7 días.' });
   }
   for (const z of TERRITORIOS) {
     const l = porZona.get(z), s = slug(z), padre = PADRE[z] ? [[visible(PADRE[z]), '/zona/' + slug(PADRE[z])]] : [];
