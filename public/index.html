@@ -298,7 +298,7 @@ lista().then(([j,l])=>{
   const ant=Number(ls.get('visita'))||0;if(!ant||Date.now()-ant>18e5){const n=ant?filtra(false).filter(d=>d.t>ant).length:0;if(n){$('novt').textContent=`${num(n)} ${n===1?'nueva':'nuevas'} desde tu última visita`;$('nov').hidden=false;$('novb').onclick=()=>{soloG=false;desdeV=desdeV?0:ant;$('novb').textContent=desdeV?'Ver todas':'Ver solo lo nuevo';repinta()}}ls.set('visita',Date.now())}
   $('h24').onclick=()=>{$('plazo').value='1';soloG=false;repinta();$('busca').scrollIntoView()};
   pinta();if(datos.some(d=>!d.enlace))traeEnlaces().catch(()=>{});
-}).catch(()=>{$('cnt').textContent='';$('lista').innerHTML='<div class="vacio"><p>No se han podido cargar las convocatorias.</p><button class="lnk" onclick="location.reload()">Reintentar</button></div>'});
+}).catch(()=>{$('cnt').textContent='';$('lista').innerHTML='<div class="vacio"><p>No se han podido cargar las convocatorias.</p><button class="lnk">Reintentar</button></div>';$('lista').querySelector('button').onclick=()=>location.reload()});
 if('IntersectionObserver' in window)new IntersectionObserver(e=>{if(e[0].isIntersecting&&!$('mas').hidden&&vis<150){vis+=30;pinta()}},{rootMargin:'600px'}).observe($('mas'));
 addEventListener('scroll',()=>{$('arr').hidden=scrollY<800;$('busca').classList.toggle('fija',scrollY>140)},{passive:true});$('arr').onclick=()=>scrollTo({top:0});
 // Instalar como aplicación

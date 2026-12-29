@@ -1,0 +1,26 @@
+name: Seguridad
+on:
+  pull_request:
+  push:
+    branches: [claude/project-thread-05kwa8]
+    paths: ['public/**', 'functions/**', 'worker/**', 'scripts/csp.mjs', 'scripts/seguridad.mjs', '.github/**']
+  schedule: [{cron: '41 4 * * 1'}]
+permissions: {contents: read}
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: {node-version: 20}
+      - run: node scripts/seguridad.mjs
+  codeql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {contents: read, security-events: write}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: github/codeql-action/init@faf3e3d1797bc5b1e86869552ce4a683cbc8d678 # v4.39.7
+        with: {languages: javascript-typescript}
+      - uses: github/codeql-action/analyze@faf3e3d1797bc5b1e86869552ce4a683cbc8d678 # v4.39.7

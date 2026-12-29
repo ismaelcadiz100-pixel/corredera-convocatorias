@@ -5,6 +5,7 @@ on:
   push:
     branches: [claude/project-thread-05kwa8]
     paths: ['public/index.html', 'public/sitemap.xml', 'scripts/paginas.mjs']
+permissions: {contents: read}
 jobs:
   ping:
     runs-on: ubuntu-latest
