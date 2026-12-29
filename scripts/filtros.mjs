@@ -11,15 +11,15 @@ const CONVOCA = /convocatorias?\b|convocat[oòó]ri(a|es)\b|\bdeialdi|\bconvoque
 const CONVOCA_SI = /ayuda|beca|subvenci|plaza|proceso|prueba|examen|puesto|bolsa|oposici|empleo|m[eé]ritos|millones|euros|premios?\b|l[ií]nea|contrato|investiga|Erasmus|t[eé]cnic|personal|aspirant|bases|proyectos|solicitud|inscripci|sol·licitud|solicitude|entitats|empreses|projectes|artistes|premis?\b|discapacidad|doctora|artist|creaci[oó]n|cultura|comerci|empresa|entidades|asociaciones|autonom|LEADER|FP\b/i;
 const NO_CONVOCA = /huelga|\bparos?\b.*convoc|convoc.*\bparos?\b|manifestaci|concentraci[oó]n|elecciones|asamblea|\bpleno\b|junta general|ronda de consultas|rueda de prensa|desconvoc|regresos? en la convocatoria|convocatoria (del|de) (Real|Bar[cç]a|Atl[eé]tic|Sevilla FC|Betis|Valencia CF|equipo|selecci[oó]n)|convocad[oa]s? (por|con|para) (el|la) (selecci[oó]n|partido)|encuentro por la vida|protesta|movilizaci/i;
 const NO_PLAZA = /Mesa del Congreso|Poder Judicial|\bhotel(es|eras?)?\b|vuelos?\b|aerol[ií]nea|San Silvestre|carrera|traves[ií]a|marat[oó]n|calles y plazas|plazas y calles|aparcar|aparcamientos?|p[aá]rking|estacionamiento|\bOTA\b|sin hogar|albergue|refugiados|centros? (de )?d[ií]a|recarga|cuatro plazas de \w+ acerc|comedores|se llenan? de m[uú]sica|excursi|autob[uú]s(es)? de \d+ plazas|places (de|d') ?(p[aà]rquing|aparcament|hotel|garatge|dormir|l'hospital)|prazas de (garaxe|aparcamento)/i;
-const RUIDO = /plazas? de (abastos|toros|garaje|aparcamiento)|plazas hoteleras|hor[oó]scopo|loter[ií]a|quiniela|f[uú]tbol|baloncesto|\bliga\b(?! espa[nñ]ola contra)|\bgol(es)?\b|fichaje|asesin|apuñal|detenid[oa]s?\b|tiroteo|hach[ií]s|marihuana|\bibex\b|previsi[oó]n meteorol|oposici[oó]n (critica|acusa|exige|pide|denuncia|reprocha|venezolana)|l[ií]der de la oposici[oó]n|grupos? parlamentarios?|subvenci\S+ (electoral\S*|a Bildu)|bono(s)? del (tesoro|estado)|prima de riesgo|ayuda(s)? de c[aá]mara/i;
+const RUIDO = /\bcasinos?\b|sin dep[oó]sito|casas? de apuestas|tragaperras|plazas? de (abastos|toros|garaje|aparcamiento)|plazas hoteleras|hor[oó]scopo|loter[ií]a|quiniela|f[uú]tbol|baloncesto|\bliga\b(?! espa[nñ]ola contra)|\bgol(es)?\b|fichaje|asesin|apuñal|detenid[oa]s?\b|tiroteo|hach[ií]s|marihuana|\bibex\b|previsi[oó]n meteorol|oposici[oó]n (critica|acusa|exige|pide|denuncia|reprocha|venezolana)|l[ií]der de la oposici[oó]n|grupos? parlamentarios?|subvenci\S+ (electoral\S*|a Bildu)|bono(s)? del (tesoro|estado)|prima de riesgo|ayuda(s)? de c[aá]mara/i;
 const FUERA_TXT = /M[eé]xico|mexican[oa]|\bPer[uú]\b|peruan[oa]|Colombia|Argentin|\bChile\b|chilen[oa]|Ecuador|ecuatorian|Bolivia|Guatemala|Honduras|Venezuela|venezolan|El Salvador|Nicaragua|Costa Rica|Panam[aá]|Paragua|Urugua|Rep[uú]blica Dominicana|Puerto Rico|Pronabec|Beca 18|Benito Ju[aá]rez|Rita Cetina|\bANSES\b|Minedu|ICETEX|Bienestar 202|\bpesos\b|\bsoles\b|\bUGEL\b|Milei|Sheinbaum|\bKast\b|Bogot[aá]|Agencia Andina|Infobae|Edomex|Senacyt|Red Uno|Reino Unido|Estados Unidos/i;
 // "La plaza de San Julián" es un sitio, no un puesto
 const SITIO = /\b[Pp]laza (de |del |Mayor\b)(la |las |los |el )?(?!Polic|T[eé]cnic|Auxiliar|Administrativ|Bomber|Arquitect|Ingenier|Trabajador|Agente|Oficial|Profesor|M[eé]dic|Conserje|Pe[oó]n|Renfe|Correos|Gesti[oó]n|Enfermer|Psic|Secretari|Intervent)[A-ZÁÉÍÓÚ][\wáéíóúñ]*/g;
 const FUERA_HOST = /\.(mx|ar|pe|cl|co|ec|gt|uy|py|bo|ve|cr|pa|do|hn|sv|ni|cu|br|us|pr|au|uk|vn|it|de|fr|pt|in|ru|ch)$/i;
-const OFICIAL = /(^|\.)(boe\.es|juntadeandalucia\.es|gobiernodecanarias\.org|bocyl\.jcyl\.es|xunta\.gal|bocm\.es|doe\.juntaex\.es|borm\.es|infosubvenciones\.es|euskadi\.eus|cantabria\.es|jcyl\.es|boa\.aragon\.es|diputacionavila\.es|dipuleon\.es|cido\.diba\.cat)$/i;
+const OFICIAL = /(^|\.)(boe\.es|juntadeandalucia\.es|gobiernodecanarias\.org|bocyl\.jcyl\.es|xunta\.gal|bocm\.es|doe\.juntaex\.es|borm\.es|infosubvenciones\.es|euskadi\.eus|cantabria\.es|jcyl\.es|boa\.aragon\.es|diputacionavila\.es|dipuleon\.es|cido\.diba\.cat|dogv\.gva\.es|docm\.jccm\.es|web\.larioja\.org|araba\.eus|bizkaia\.eus|caib\.es|dipucordoba\.es|dguadalajara\.es|deputacionlugo\.gal)$/i;
 
 export const hostDe = (u) => { try { return new URL(u).hostname; } catch { return ''; } };
-export const esOficial = (enlace) => OFICIAL.test(hostDe(enlace)) && /BOE-|\/boja\/|\/boc\/|bocyl|diario-oficial-galicia|dog\/|\/pdfs\/doe\/|\/services\/anuncio\/|\/bdnstrans\/GE\/|y22-bopv|\/bopv2\/|verAnuncioAction|empleopublico\.cantabria|\/OfertasEmpleo\/|\/EmpleoPublico\/.*\/Convocatoria\/|\/cgi-bin\/EBOA\/|\/bops\/|\/anuncios-y-convocatorias\/|cido\.diba\.cat\/(oposicions|subvencions)\/|\/empleo_publico\//i.test(enlace);
+export const esOficial = (enlace) => OFICIAL.test(hostDe(enlace)) && /BOE-|\/boja\/|\/boc\/|bocyl|diario-oficial-galicia|dog\/|\/pdfs\/doe\/|\/services\/anuncio\/|\/bdnstrans\/GE\/|y22-bopv|\/bopv2\/|verAnuncioAction|empleopublico\.cantabria|\/OfertasEmpleo\/|\/EmpleoPublico\/.*\/Convocatoria\/|\/cgi-bin\/EBOA\/|\/bops\/|\/anuncios-y-convocatorias\/|cido\.diba\.cat\/(oposicions|subvencions)\/|\/empleo_publico\/|dogv\.gva\.es\/datos\/|docm\/descargarArchivo|bor-portada\/boranuncio|botha\/Busquedas|Bao_bob|eboibfront\/es\/|bocm\.es\/bocm-\d|visor-pdf\/|\/2-anuncios\/|lugo\.org\/files\/inline-files/i.test(enlace);
 export const hostFuera = (h) => FUERA_HOST.test(h);
 
 
@@ -54,9 +54,9 @@ export function esConvocatoria(titulo) {
   return CONVOCA.test(t) && CONVOCA_SI.test(t);
 }
 // Los boletines oficiales usan un lenguaje fijo: basta con que hable de una convocatoria
-const OFICIAL_SI = /convoca|convocat[oò]ri|\bborsa\b|\bplaces\b|proc[eé]s selectiu|\bayudas?\b|\bbecas?\b|subvenci|oposici|proceso selectivo|procesos selectivos|pruebas selectivas|\bplazas?\b|bolsa de (empleo|trabajo)|oferta de empleo|lista de (admitidos|espera)|personas? aspirantes?|premios?\b/i;
+const OFICIAL_SI = /convoca|\bprazas?\b|oferta empleo p[uú]blico|proceso selectivo|\bbases (espec[ií]ficas|reguladoras|que)|convocat[oò]ri|\bborsa\b|\bplaces\b|proc[eé]s selectiu|\bayudas?\b|\bbecas?\b|subvenci|oposici|proceso selectivo|procesos selectivos|pruebas selectivas|\bplazas?\b|bolsa de (empleo|trabajo)|oferta de empleo|lista de (admitidos|espera)|personas? aspirantes?|premios?\b/i;
 // Nombramientos, ceses y subvenciones a dedo no son convocatorias (y llevan nombres de personas)
-const OFICIAL_NO = /\bse nombran?\b(?!.*tribunal)|\bnombramientos?\b|\bcese\b|toma de posesi[oó]n|concesi[oó]n (directa|de (la |una )?subv)|concessi[oó]|subvenci[oó]n(es)? (directas?|nominativas?)|nominativ|\bconvenio\b|recurso (de alzada|potestativo|contencioso)|tr[aá]mite de audiencia|emplazamiento|adjudicaci[oó]n directa|\bconcede(n|r)?\b|\bse resuelven?\b.*(subvenci|ayudas|becas|premios)|adjudicaci[oó]n de (las )?plazas/i;
+const OFICIAL_NO = /\bse nombran?\b(?!.*tribunal)|\bnombramientos?\b|\bcese\b|toma de posesi[oó]n|concesi[oó]n (directa|de (la |una )?subv)|concessi[oó]|subvenci[oó]n(es)? (directas?|nominativas?)|nominativ|\bconvenio\b|recurso (de alzada|potestativo|contencioso)|tr[aá]mite de audiencia|emplazamiento|adjudicaci[oó]n directa|\bconcede(n|r)?\b|\bse resuelven?\b.*(subvenci|ayudas|becas|premios)|adjudicaci[oó]n de (las )?plazas|asamblea general|junta general|\bruina\b|expropia|justiprecio|actas previas|emplaza a|transferencia de cr[eé]dito|cobratori|padr[oó]n|interposici[oó]n de recurso|\bnomeamento|ayuda a domicilio|estudio de detalle|ordenanza fiscal|licencia (urban|de obra|ambiental|de actividad)|explotaci[oó]n de (vacuno|porcino|ganado|gallinas|pollos)|contrataci[oó]n en periodo de prueba|adjudicaci[oó]n de (espacios|parcelas|puestos|huertos|viviendas)|ampliaci[oó]n de cr[eé]dito/i;
 export const oficialVale = (titulo) => OFICIAL_SI.test(titulo) && !OFICIAL_NO.test(titulo);
 
 // Texto en UTF-8 leído como Latin-1 ("AndalucÃ­a")
@@ -81,11 +81,25 @@ export function limpiaTitulo(titulo, fuente) {
 // Portadas de sección, no noticias
 export const esSeccion = (titulo, enlace) => titulo.split(/\s+/).length < 4 || /\/(tag|tags|temas|etiqueta|category|categoria)\//i.test(enlace);
 
+// La misma resolución dos veces: el extracto y la orden completa, el boletín y la Base Nacional de Subvenciones,
+// o la copia que da Google de una página que ya tenemos del propio boletín
+const FORMULA = /resoluci[oó]n|orden|anuncio|extracto|decreto|acuerdo/i;
+const nucleo = (t) => sinTildes(t).toLowerCase().replace(/^(dog|boe|boja|bopz|bocyl)\b.{0,40}? - /, '').replace(/^extracto (de|del) (la |el )?/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function copiasDeBoletin(items) {
+  const vistos = new Map(), fuera = new Set(), copia = (x) => /news\.google/.test(x.enlace);
+  const orden = (x) => copia(x) ? 3 : /^extracto/i.test(x.titulo) ? 2 : x.cierre ? 0 : 1;
+  for (const x of items.filter((x) => (esOficial(x.enlace) || copia(x)) && FORMULA.test(x.titulo.slice(0, 90))).sort((a, b) => orden(a) - orden(b))) {
+    const n = nucleo(x.titulo.replace(/…$/, '')); if (n.length < 110) continue;
+    const k = n.slice(0, 110), otros = vistos.get(k) || [], ya = otros.find((o) => (o.n.startsWith(n) || n.startsWith(o.n) || (n.length > 200 && o.n.slice(0, 200) === n.slice(0, 200))) && (orden(x) >= 2 || hostDe(o.x.enlace) !== hostDe(x.enlace)));
+    if (ya) { for (const c of ['cierre', 'importe', 'plazas']) if (x[c] && !ya.x[c]) ya.x[c] = x[c]; fuera.add(x); } else vistos.set(k, [...otros, { n, x }]);
+  }
+  return items.filter((x) => !fuera.has(x));
+}
 // Mismo hecho contado con casi las mismas palabras: se queda la de enlace directo
 const palabras = (s) => new Set(sinTildes(s).toLowerCase().match(/[a-z0-9,.]*[a-z0-9]{3,}|\d+/g) || []);
 export function sinRepetidas(items) {
   const indirecto = (x) => /msn\.com|news\.google/.test(x.enlace), indice = new Map(), fuera = new Set();
-  const enlaces = new Set(); items = items.filter((x) => !enlaces.has(x.enlace) && enlaces.add(x.enlace));
+  const enlaces = new Set(); items = copiasDeBoletin(items.filter((x) => !enlaces.has(x.enlace) && enlaces.add(x.enlace)));
   const datos = items.map((x) => ({ x, p: palabras(x.titulo), n: (x.titulo.match(/\d[\d.,]*/g) || []).join(), may: new Set((x.titulo.match(/(?<=\s)[A-ZÁÉÍÓÚÑ][\wáéíóúñ]+/g) || []).map((m) => sinTildes(m).toLowerCase())), ini: sinTildes((x.titulo.match(/^[A-ZÁÉÍÓÚÑ]\S*/) || [''])[0]).toLowerCase() }));
   datos.sort((a, b) => indirecto(a.x) - indirecto(b.x));
   for (const d of datos) {
@@ -93,7 +107,8 @@ export function sinRepetidas(items) {
     const cerca = new Map();
     for (const w of d.p) for (const o of indice.get(w) || []) cerca.set(o, (cerca.get(o) || 0) + 1);
     let rep = false;
-    for (const [o, k] of cerca) if (k / Math.max(o.p.size, d.p.size) >= 0.85 && o.n === d.n) {
+    // Un mismo medio que cuenta dos veces lo mismo cambia más las palabras
+    for (const [o, k] of cerca) if (k / Math.max(o.p.size, d.p.size) >= (d.x.host && o.x.host === d.x.host ? 0.7 : 0.85) && o.n === d.n) {
       const dif = [...d.p].filter((w) => !o.p.has(w)).concat([...o.p].filter((w) => !d.p.has(w)));
       if (!dif.some((w) => d.may.has(w) || o.may.has(w) || w === d.ini || w === o.ini)) { rep = true; break; }
     }
