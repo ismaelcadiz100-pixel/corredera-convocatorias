@@ -15,23 +15,38 @@ const enZona = (z) => ({ 'Baleares': 'en Baleares', 'Comunidad de Madrid': 'en l
 const dia = (f) => new Date(f).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' });
 const isoDia = (f) => new Date(f).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
 const cuenta = (l, k) => { const c = {}; for (const x of l) for (const v of [].concat(k(x))) c[v] = (c[v] || 0) + 1; return Object.entries(c).sort((a, b) => b[1] - a[1]); };
-const diaCorto = (f) => new Date(f + 'T12:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const diaCorto = (f) => new Date(f + 'T12:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', ...(f.slice(0, 4) !== new Date().getFullYear() + '' ? { year: 'numeric' } : {}), timeZone: 'UTC' });
 const plural = (n) => num(n) + (n === 1 ? ' convocatoria' : ' convocatorias');
 
 const CSS = `:root{--bg:#f4f6f9;--card:#fff;--tx:#1b2430;--mut:#5b6678;--ac:#0b6bcb;--barra:#0b6bcb;--bd:#e3e7ee;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#18202a;--tx:#e8edf3;--mut:#a3afbf;--ac:#7bbcff;--barra:#3987e5;--bd:#27323f}.tag{color:color-mix(in srgb,var(--c) 45%,#fff)!important}}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--tx);overflow-wrap:anywhere}
-header{background:linear-gradient(135deg,#0b6bcb,#0a4a8f);color:#fff;padding:18px 16px}header a{color:#fff}.w,main{max-width:900px;margin:auto}main{padding:16px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--tx);overflow-wrap:anywhere}
+header{background:linear-gradient(135deg,#0b6bcb,#0a4a8f);color:#fff;padding:18px 16px}header a{color:#fff}.w,main{max-width:1100px;margin:auto}main{padding:12px 16px}
 h1{font-size:clamp(1.3rem,4vw + .5rem,2rem);margin:.4em 0 .2em;line-height:1.2}h2{font-size:1.15rem;margin:1.6em 0 .6em}a{color:var(--ac)}a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
-.miga{font-size:.88rem}.item{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--c,var(--bd));border-radius:12px;padding:12px 14px;margin:0 0 8px}.item h3{font-size:1rem;margin:0;line-height:1.35}.item h3 a{color:var(--tx);text-decoration:none}.item h3 a:hover{text-decoration:underline}
-.meta{font-size:.85rem;color:var(--mut);margin:.35em 0 0}.tag{color:var(--c);font-weight:600}.datos{display:flex;gap:6px;flex-wrap:wrap;margin:.45em 0 0;padding:0;list-style:none;font-size:.85rem}.datos li{background:var(--bg);border-radius:6px;padding:1px 8px;font-weight:600}.datos .cierra{background:#fef3c7;color:#713f12}.datos .cerrado{font-weight:400;color:var(--mut)}.item.n{border-left-color:var(--bd)}.res{font-size:.9rem;color:var(--mut);margin:.35em 0 0}
-.bot{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.bot a,.nav a{display:inline-block;background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:9px 14px;text-decoration:none}.bot a.p{background:#0b6bcb;color:#fff;border-color:#0b6bcb}.nav{display:flex;gap:6px;flex-wrap:wrap}.nav a{font-size:.9rem}
+.miga{font-size:.88rem}.item{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--c,var(--bd));border-radius:12px;padding:12px 14px;margin:0 0 8px}.item h3{font-size:1rem;font-weight:600;margin:0;line-height:1.35}.item h3 a{color:var(--tx);text-decoration:none}.item h3 a:hover{text-decoration:underline}
+.meta{font-size:.85rem;color:var(--mut);margin:.35em 0 0}.tag{color:var(--c);font-weight:600}.datos{display:flex;gap:6px;flex-wrap:wrap;margin:.45em 0 0;padding:0;list-style:none;font-size:.85rem}.datos li{background:var(--bg);border-radius:6px;padding:1px 8px;font-weight:600}.datos .cierra{background:#fef3c7;color:#713f12}.datos .ya{background:#fee2e2;color:#7f1d1d}.datos .cerrado{font-weight:400;color:var(--mut)}.item.n{border-left-color:var(--bd)}.res{font-size:.9rem;color:var(--mut);margin:.35em 0 0}
+.bot{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.bot a,.nav a{display:inline-block;min-height:40px;background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:9px 14px;text-decoration:none}.bot a.p{background:#0b6bcb;color:#fff;border-color:#0b6bcb}.nav{display:flex;gap:6px;flex-wrap:wrap}.nav a{font-size:.9rem}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.tile{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}.tile b{display:block;font-size:1.6rem;line-height:1.2}.tile span{color:var(--mut);font-size:.88rem}
 .graf{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 14px}.graf table{width:100%;border-collapse:collapse;font-size:.92rem}.graf th{text-align:left;font-weight:400;padding:4px 10px 4px 0;width:34%}.graf td{padding:4px 0}.graf tr:hover{background:var(--bg)}.b{display:flex;align-items:center;gap:8px}.b i{display:block;height:14px;min-width:2px;background:var(--barra);border-radius:0 4px 4px 0}.b span{font-variant-numeric:tabular-nums;color:var(--tx);white-space:nowrap}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}footer{color:var(--mut);font-size:.85rem;text-align:center;padding:20px 16px 40px}footer a{display:inline-block;padding:8px 4px}
-@media(forced-colors:active){.b i{background:CanvasText}}`;
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}footer{color:var(--mut);font-size:.85rem;text-align:center;padding:20px 16px 96px}footer a{display:inline-block;padding:8px 4px}
+.skip{position:absolute;left:-999px;top:0;background:#fff;color:#000;padding:8px 12px;z-index:99}.skip:focus{left:8px;top:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:8px 16px;position:sticky;top:0;z-index:5;background:var(--bg)}.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--bd);background:var(--card);border-radius:99px;text-decoration:none;color:var(--tx);font-size:.92rem;white-space:nowrap}.tabs a small{color:var(--mut)}.tabs a[aria-current=page]{background:#0b6bcb;border-color:#0b6bcb;color:#fff}.tabs a[aria-current=page] small{color:#fff}
+.tabs a[style]::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.rej{display:grid;grid-template-columns:1fr;gap:8px}.rej .item{margin:0}
+.rej h3{font-size:.98rem}
+.pronto{border-left-color:#d97706}
+#cafe{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:8px;background:#6f4e37;color:#fff;border-radius:14px;padding:8px 14px;text-decoration:none;box-shadow:0 4px 14px #0005;min-height:48px;font-size:.92rem}#cafe:hover{background:#8a6246}#cafe svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:800px){.rej{grid-template-columns:1fr 1fr}main{padding:12px 24px}.tabs{margin:0 -24px;padding:8px 24px}}
+@media(min-width:1100px){.rej.tres{grid-template-columns:1fr 1fr 1fr}}
+@media print{#cafe,.tabs,.bot,footer nav{display:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(forced-colors:active){.b i{background:CanvasText}.tabs a{border:1px solid CanvasText}}`;
 
-function marco({ ruta, titulo, desc, h1, cuerpo, indexar = true, miga = [], rss }) {
+const PAYPAL = 'R64JX2KZR25WL';
+const CAFE = `<a id="cafe" href="https://www.paypal.com/donate/?hosted_button_id=${PAYPAL}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.5 2.5 0 0 1 0 5h-2M7 2v3M10 2v3M13 2v3"/></svg><b>Donar un café</b></a>`;
+function marco({ ruta, titulo, desc, h1, cuerpo, indexar = true, miga = [], rss, tabs }) {
+  tabs ??= `<nav class="tabs" aria-label="Tipo de convocatoria"><a href="/">Todas</a>${Object.entries(CATS).map(([c, n]) => `<a href="/${c}" style="--c:${COL[c]}">${n}</a>`).join('')}<a href="/zona"${ruta === '/zona' ? ' aria-current="page"' : ''}>Territorios</a><a href="/estadisticas"${ruta === '/estadisticas' ? ' aria-current="page"' : ''}>Estadísticas</a></nav>`;
   const migas = [['Inicio', '/'], ...miga, [h1, ruta]];
   const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: migas.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: WEB + u })) };
   return `<!doctype html>
@@ -40,14 +55,14 @@ function marco({ ruta, titulo, desc, h1, cuerpo, indexar = true, miga = [], rss 
 <meta name="theme-color" content="#0b6bcb"><link rel="icon" href="/icono-192.png"><link rel="manifest" href="/manifest.webmanifest">${rss ? `<link rel="alternate" type="application/rss+xml" title="${esc(h1)}" href="${rss}">` : ''}
 <meta property="og:title" content="${esc(titulo)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${WEB}${ruta}"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:image" content="${WEB}/portada.png"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script><style>${CSS}</style></head>
-<body><header><div class="w"><nav class="miga" aria-label="Ruta">${migas.slice(0, -1).map(([n, u]) => `<a href="${u}">${esc(n)}</a>`).join(' › ')}</nav><h1>${esc(h1)}</h1><div>${esc(desc)}</div></div></header>
-<main>${cuerpo}</main>
-<footer>Corredera de Convocatorias · <a href="/">Buscador</a> · <a href="/estadisticas">Estadísticas</a> · <a href="/legal#aviso">Aviso legal</a> · <a href="/legal#privacidad">Privacidad</a><br>Cada enlace lleva a la fuente original: comprueba siempre las bases y los plazos oficiales.</footer>
+<body><a class="skip" href="#main">Saltar al contenido</a><header><div class="w"><nav class="miga" aria-label="Ruta">${migas.slice(0, -1).map(([n, u]) => `<a href="${u}">${esc(n)}</a>`).join(' › ')}</nav><h1>${esc(h1)}</h1><div>${esc(desc)}</div></div></header>
+<main id="main">${tabs}${cuerpo}</main>
+<footer>Corredera de Convocatorias · <a href="/">Buscador</a> · <a href="/estadisticas">Estadísticas</a> · <a href="/legal#aviso">Aviso legal</a> · <a href="/legal#privacidad">Privacidad</a><br>Cada enlace lleva a la fuente original: comprueba siempre las bases y los plazos oficiales.</footer>${CAFE}
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"8a11158106d44a8aa41089e414e3b4bf"}'></script></body></html>`;
 }
 const datosDe = (x, hoy) => {
   const d = [x.plazas && num(x.plazas) + (x.plazas === 1 ? ' plaza' : ' plazas'), x.importe && esc(x.importe)].filter(Boolean).map((t) => `<li>${t}</li>`);
-  if (x.cierre) d.push(x.cierre >= hoy ? `<li class="cierra">Plazo hasta el ${diaCorto(x.cierre)}</li>` : `<li class="cerrado">Plazo cerrado el ${diaCorto(x.cierre)}</li>`);
+  if (x.cierre) { const n = Math.round((Date.parse(x.cierre) - Date.parse(hoy)) / 864e5); d.push(n < 0 ? `<li class="cerrado">Plazo cerrado el ${diaCorto(x.cierre)}</li>` : `<li class="cierra${n <= 3 ? ' ya' : ''}">${n === 0 ? 'Cierra hoy' : n === 1 ? 'Cierra mañana' : `Plazo hasta el ${diaCorto(x.cierre)}${n <= 15 ? ` (${n} días)` : ''}`}</li>`); }
   return d.length ? `<ul class="datos">${d.join('')}</ul>` : '';
 };
 const ficha = (hoy) => (x) => `<article class="item${x.noticia ? ' n' : ''}" style="--c:${COL[x.categoria]}"><h3><a href="${esc(x.enlace)}" target="_blank" rel="noopener nofollow">${esc(x.titulo)}</a></h3>${datosDe(x, hoy)}${x.resumen ? `<p class="res">${esc(x.resumen)}</p>` : ''}<p class="meta"><span class="tag">${CATS[x.categoria]}</span> · ${esc(x.fuente)} · <time datetime="${x.fecha}">${dia(x.fecha)}</time></p></article>`;
@@ -93,13 +108,17 @@ export async function generaPaginas(DIR, items, { actualizado, activas, reserva,
     const hoy = l.filter((x) => Date.parse(actualizado) - Date.parse(x.fecha) < 864e5).length, medios = cuenta(l, (x) => x.fuente).slice(0, 3).map(([n]) => n);
     const buscar = '/?' + new URLSearchParams({ ...(cat ? { c: cat } : {}), ...(zona ? { t: zona } : {}) }), indexar = todo.length >= MINIMO_INDEXAR;
     const desc = l.length ? `${plural(l.length)} de los últimos 7 días, ${num(hoy)} en las últimas 24 horas. Actualizado el ${dia(actualizado)}.` : noticias.length ? `Sin convocatorias nuevas en los últimos 7 días. ${noticias.length === 1 ? 'Hay 1 noticia relacionada' : `Hay ${num(noticias.length)} noticias relacionadas`}. La página se actualiza sola.` : 'Ahora mismo no hay convocatorias de los últimos 7 días. La página se actualiza sola.';
+    const hoyIso = isoDia(actualizado), pronto = l.filter((x) => x.cierre >= hoyIso).sort((a, b) => a.cierre.localeCompare(b.cierre)).slice(0, 4);
+    const cn = {}; for (const x of l) cn[x.categoria] = (cn[x.categoria] || 0) + 1;
+    const tabs = `<nav class="tabs" aria-label="Tipo de convocatoria"><a href="${zona ? '/zona/' + slug(zona) : '/'}"${cat ? '' : ' aria-current="page"'}>Todas</a>${Object.entries(CATS).map(([c, n]) => `<a href="/${c}${zona ? '/' + slug(zona) : ''}" style="--c:${COL[c]}"${c === cat ? ' aria-current="page"' : ''}>${n}${zona || cat ? '' : ` <small>${num(cn[c] || 0)}</small>`}</a>`).join('')}<a href="/zona">Territorios</a><a href="/estadisticas">Estadísticas</a></nav>`;
     const reparto = cat ? '' : cuenta(l, (x) => CATS[x.categoria]).map(([n, v]) => `${n.toLowerCase()} (${num(v)})`).join(', ');
     const cuerpo = `${l.length ? `<p>${reparto ? `Por tipo: ${esc(reparto)}. ` : ''}Medios y boletines que más han publicado: ${esc(medios.join(', '))}.</p>` : ''}
-<div class="bot"><a class="p" href="${esc(buscar)}">Buscar y filtrar</a><a href="https://wa.me/?text=${encodeURIComponent(h1 + ' ' + WEB + ruta)}" target="_blank" rel="noopener">Compartir por WhatsApp</a>${rss ? `<a href="${rss}">Seguir por RSS</a>` : ''}</div>
-<h2>Lo último</h2>${l.slice(0, POR_PAGINA).map(carta).join('\n') || '<p>Ahora mismo no hay ninguna. Prueba con otra categoría o con un territorio cercano.</p>'}${l.length > POR_PAGINA ? `<p><a href="${esc(buscar)}">Ver las ${num(l.length)} en el buscador</a></p>` : ''}
-${noticias.length ? `<h2>Noticias relacionadas</h2>${noticias.slice(0, 10).map(carta).join('\n')}` : ''}
+<div class="bot"><a class="p" href="${esc(buscar)}">Buscar y filtrar</a><a href="https://wa.me/?text=${encodeURIComponent(h1 + ' ' + WEB + ruta)}" target="_blank" rel="noopener">Compartir</a>${rss ? `<a href="${rss}">RSS</a>` : ''}</div>
+${pronto.length ? `<h2>Cierran pronto</h2><div class="rej">${pronto.map(carta).join('\n')}</div>` : ''}
+<h2>Lo último</h2>${l.length ? `<div class="rej tres">${l.slice(0, POR_PAGINA).map(carta).join('\n')}</div>` : ''}${l.length ? '' :  '<p>Ahora mismo no hay ninguna. Prueba con otra categoría o con un territorio cercano.</p>'}${l.length > POR_PAGINA ? `<p><a href="${esc(buscar)}">Ver las ${num(l.length)} en el buscador</a></p>` : ''}
+${noticias.length ? `<h2>Noticias relacionadas</h2><div class="rej">${noticias.slice(0, 10).map(carta).join('\n')}</div>` : ''}
 ${zona ? `<h2>Más ${enZona(zona)}</h2>${navCats(zona, cat)}${cercanas(zona).length ? `<h2>Cerca</h2>${navZonas(cat, cercanas(zona))}` : ''}` : `<h2>Otras categorías</h2>${navCats('', cat)}<h2>Por comunidad</h2>${navZonas(cat, comunidades)}<h2>Por provincia</h2>${navZonas(cat, TERRITORIOS.filter((z) => PADRE[z]))}`}`;
-    pon(ruta + '.html', marco({ ruta, h1, titulo: `${h1} · últimos 7 días`, desc, cuerpo, indexar, miga, rss }));
+    pon(ruta + '.html', marco({ ruta, h1, titulo: `${h1} · últimos 7 días`, desc, cuerpo, indexar, miga, rss, tabs }));
     if (indexar) sitio.push([ruta, todo[0].fecha]);
   }
 
