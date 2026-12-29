@@ -39,7 +39,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 
 header{background:linear-gradient(135deg,#0b6bcb,#0a4a8f);color:#fff;padding:16px}
 h1{margin:0;font-size:clamp(1.05rem,3.2vw + .5rem,2rem);line-height:1.2}.logo{width:1.25em;height:1.25em;vertical-align:-.3em;margin-right:.25em;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sub{font-size:.92rem;margin-top:6px}.sub b{font-weight:700}
+.sub{font-size:.92rem;margin-top:6px}.sub b{font-weight:700}.hb{background:none;border:0;color:inherit;font:inherit;padding:6px 0;text-decoration:underline dotted;cursor:pointer}
 
 .busca{position:sticky;top:0;z-index:7;background:var(--bg);margin:0 -16px;padding:10px 16px 8px;border-bottom:1px solid transparent}.busca.fija{border-color:var(--bd)}
 .fila{display:flex;gap:8px}.fila input{flex:1;min-width:0}
@@ -102,7 +102,7 @@ footer{color:var(--mut);font-size:.85rem;text-align:center;padding:16px 16px cal
 <label>Ordenar por<select id="orden"><option value="f">Más recientes</option><option value="c">Cierran antes</option><option value="p">Más plazas</option><option value="a">De la A a la Z</option></select></label>
 <label>Plazas<select id="plz"><option value="0">Cualquier número</option><option value="2">2 o más</option><option value="10">10 o más</option><option value="50">50 o más</option><option value="100">100 o más</option></select></label>
 <label>Fuente<select id="fuente"><option value="">Todas las fuentes</option></select></label>
-<div class="pie"><button class="chip" id="rec">Recordar estos filtros</button><button class="chip" id="lim">Quitar filtros</button></div></div></div>
+<div class="pie"><button class="chip" id="cb">Compartir esta búsqueda</button><button class="chip" id="rec">Recordar estos filtros</button><button class="chip" id="lim">Quitar filtros</button></div></div></div>
 <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
 <div class="chips" role="group" aria-label="Ver"><button class="chip" id="sem" aria-pressed="false">Cierran esta semana</button><button class="chip" id="cie" aria-pressed="false">Con fecha de cierre</button><button class="chip" id="gua" aria-pressed="false">Guardadas</button><button class="chip" id="not" aria-pressed="false">Incluir noticias</button><a class="chip" href="/estadisticas">Estadísticas</a><button class="chip" id="vc" aria-pressed="false">Vista compacta</button><button class="chip" id="ins" hidden>Instalar la app</button></div>
 <div id="nov" hidden><span id="novt"></span><button class="lnk" id="novb">Ver solo lo nuevo</button></div>
@@ -170,6 +170,7 @@ function ordena(l){
   if(o==='a')return l.sort((a,b)=>a.titulo.localeCompare(b.titulo,'es'));
   if(o==='p')return l.sort((a,b)=>(b.plazas||0)-(a.plazas||0)||b.t-a.t);
   if(o==='c'||soloC||soloS){const k=d=>d.cierre>=HOY?d.cierre:'9999';return l.sort((a,b)=>k(a).localeCompare(k(b))||b.t-a.t)}
+  if($('q').value.trim()){const ws=palabras($('q').value);for(const d of l){d.nt??=norm(d.titulo);d.pt=ws.filter(w=>d.nt.includes(w)).length}return l.sort((a,b)=>b.pt-a.pt||b.t-a.t)}
   return reparte(l.sort((a,b)=>b.t-a.t));
 }
 function hechos(d){
@@ -246,6 +247,7 @@ $('vc').onclick=()=>{const v=!$('lista').classList.contains('comp');$('lista').c
 if(ls.get('compacta')){$('lista').classList.add('comp');$('vc').setAttribute('aria-pressed',true)}
 addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();$('q').focus()}});
 $('not').onclick=async()=>{conN=!conN;if(conN&&!noticias){$('cnt').textContent='Cargando noticias…';try{noticias=abre(await baja('/datos/noticias.json'),1)}catch(_){conN=false;avisa('No se han podido cargar las noticias')}}repinta()};
+$('cb').onclick=async()=>{const u=location.href;try{if(navigator.share)await navigator.share({title:'Convocatorias',url:u});else{await navigator.clipboard.writeText(u);avisa('Enlace de la búsqueda copiado')}}catch(_){}};
 $('lim').onclick=()=>{$('q').value='';['terr','fuente'].forEach(i=>$(i).value='');$('plazo').value='0';$('plz').value='0';$('orden').value='f';cat='todas';soloC=soloS=soloG=false;desdeV=0;$('novb').textContent='Ver solo lo nuevo';repinta()};
 
 const params=()=>{const u=new URLSearchParams();if($('q').value.trim())u.set('q',$('q').value.trim());if(cat!=='todas')u.set('c',cat);if($('plazo').value!=='0')u.set('p',$('plazo').value);if($('terr').value)u.set('t',$('terr').value);if($('orden').value!=='f')u.set('o',$('orden').value);if($('plz').value!=='0')u.set('m',$('plz').value);if(soloC)u.set('a','1');return u.toString()};
@@ -263,9 +265,10 @@ lista().then(([j,l])=>{
   $('terr').innerHTML='<option value="">Toda España</option>'+Object.entries(zc).sort((a,b)=>a[0].localeCompare(b[0],'es')).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${n})</option>`).join('');
   const zt=UP.get('t');if(zt){const ops=[...$('terr').options],o=ops.find(o=>o.value===zt)||ops.find(o=>o.value&&norm(o.value).endsWith(norm(zt)));if(!o)$('terr').add(new Option(zt+' (0)',zt));$('terr').value=o?o.value:zt}
   const hoy=datos.filter(d=>Date.now()-d.t<DIA).length;
-  $('act').innerHTML=`<b>${num(datos.length)}</b> convocatorias en 7 días · <b>${num(hoy)}</b> en 24 horas<br>${num(j.activas)} fuentes activas · actualizado ${hace(Date.parse(j.actualizado))}`;
+  $('act').innerHTML=`<b>${num(datos.length)}</b> convocatorias en 7 días · <button class="hb" id="h24" aria-label="Ver solo las de las últimas 24 horas"><b>${num(hoy)}</b> en 24 horas</button><br>${num(j.activas)} fuentes activas · actualizado ${hace(Date.parse(j.actualizado))}`;
   // Lo publicado desde la última visita (solo cuenta si pasó más de media hora)
   const ant=Number(ls.get('visita'))||0;if(!ant||Date.now()-ant>18e5){const n=ant?filtra(false).filter(d=>d.t>ant).length:0;if(n){$('novt').textContent=`${num(n)} ${n===1?'nueva':'nuevas'} desde tu última visita`;$('nov').hidden=false;$('novb').onclick=()=>{soloG=false;desdeV=desdeV?0:ant;$('novb').textContent=desdeV?'Ver todas':'Ver solo lo nuevo';repinta()}}ls.set('visita',Date.now())}
+  $('h24').onclick=()=>{$('plazo').value='1';soloG=false;repinta();$('busca').scrollIntoView()};
   pinta();if(datos.some(d=>!d.enlace))traeEnlaces().catch(()=>{});
 }).catch(()=>{$('cnt').textContent='';$('lista').innerHTML='<div class="vacio"><p>No se han podido cargar las convocatorias.</p><button class="lnk" onclick="location.reload()">Reintentar</button></div>'});
 if('IntersectionObserver' in window)new IntersectionObserver(e=>{if(e[0].isIntersecting&&!$('mas').hidden&&vis<150){vis+=30;pinta()}},{rootMargin:'600px'}).observe($('mas'));
