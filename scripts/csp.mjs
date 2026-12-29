@@ -9,7 +9,7 @@ const DIR = new URL('../public/', import.meta.url);
 const huellas = new Set();
 for (const f of readdirSync(DIR).filter((x) => x.endsWith('.html'))) {
   const html = readFileSync(new URL(f, DIR), 'utf8');
-  for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+  for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*[^>]*>/gi)) {
     if (/\bsrc\s*=/i.test(m[1]) || /type\s*=\s*["']?application\/(ld\+)?json/i.test(m[1])) continue;
     if (m[2].trim()) huellas.add("'sha256-" + createHash('sha256').update(m[2]).digest('base64') + "'");
   }
