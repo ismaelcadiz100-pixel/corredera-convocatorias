@@ -8,7 +8,7 @@ const SI = new RegExp([
   String.raw`\bplazo\b(?!.*(corto|largo|medio) plazo)`, String.raw`\b(se puede|puede[ns]?|podr[aá]n?|c[oó]mo) (solicitar|pedir|optar|inscribir|presentar|apuntar|acceder|cobrar)`, String.raw`c[oó]mo (solicitarl[oa]s?|pedirl[oa]s?|optar|inscribirse|apuntarse|acceder)`, String.raw`\bsolicit(ar|arse|arl[oa]s?|a (tu|la|el)|ud(es)?)\b`, String.raw`\brequisitos\b`, String.raw`inscr[ií]b(e|ete|irse)`,
   String.raw`\b(\d[\d.]*|un[ao]?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte) (nuevas |nuevos )?(plazas?|puestos?|vacantes?|becas|empleos p[uú]blicos)\b`, String.raw`\bplazas? (fijas?|de|para|vacantes?|libres?)\b`,
   String.raw`\b(bolsas?) (de|d'|temporal)`, String.raw`oferta (p[uú]blica )?de empleo`, String.raw`\bO[PE]{2}\b|\bOPE\b`, String.raw`ofertas? de (empleo|trabajo)`, String.raw`\b(busca|buscan|selecciona|contrata(r[aá]n?)?|necesita|necesitan|incorpora|se necesitan?|se buscan?|recluta)\b`, String.raw`(proceso|procesos|pruebas?) selectiv`, String.raw`^(oposici[oó]n(es)?|becas?|bono|cheque|ayudas?|subvenci[oó]n(es)?|empleo|bolsa|plazas?|convocatoria|premios?|concurso)\b (a|al|de|del|en|para|por|[A-ZÁÉÍÓÚ0-9])`, String.raw`^(nuevas?|estas? son las) (ayudas|becas|subvenci|convocatoria|bolsa|oposici)`,
-  String.raw`(lanza|ofrece|ofertan?|publica|saca|convocar[aá]|aprueba (las |la |su |una |nueva )*(bases|convocatoria|oferta|bolsa)|pone en marcha|activa|habilita|anuncia|estrena|destina(r[aá])?|dispondr[aá]|contar[aá] con)\b.*(ayudas?|becas?|bono|subvenci|plazas|empleo p[uú]blico|bolsa|oposici|cheque|l[ií]nea)`, String.raw`\b(ayudas?|becas?|subvenci[oó]n(es)?|bono)\b.* (de|con) hasta [\d.,]+`, String.raw`\bhasta [\d.,]+ ?(euros|€).*(ayuda|beca|subvenci|bono)`, String.raw`(aspirantes|admitid|lista (definitiva|provisional)|listado (definitivo|provisional)|temario|fecha(s)? (de|del) examen|bases (de|reguladoras|para))`, String.raw`\bax?udas (para|a|ao)\b|\bajuts (per|a)\b|\bprazas?\b|\bplaces\b`,
+  String.raw`(lanza|ofrece|ofertan?|publica|saca|convocar[aá]|aprueba (las |la |su |una |nueva )*(bases|convocatoria|oferta|bolsa)|pone en marcha|activa|habilita|anuncia|estrena|destina(r[aá])?|dispondr[aá]|contar[aá] con)\b.*(ayudas?|becas?|bono|subvenci|plazas|empleo p[uú]blico|bolsa|oposici|cheque|l[ií]nea)`, String.raw`\b(ayudas?|becas?|subvenci[oó]n(es)?|bono)\b.* (de|con) hasta [\d.,]+`, String.raw`\bhasta [\d.,]+ ?(euros|€).*(ayuda|beca|subvenci|bono)`, String.raw`(temario|fecha(s)? (de|del) examen|bases (de|reguladoras|para))`, String.raw`\bax?udas (para|a|ao)\b|\bajuts (per|a)\b|\bprazas?\b|\bplaces\b`,
   // Catalán, gallego y euskera
   String.raw`\b(obert|obre|obren|oberta|aberto|abre)\b.*(termini|convocat|inscripci|prazo|ajuts|beques|axudas)|termini (de|per a?) (sol|inscrip|present)|prazo (de|para) (solicit|inscrip|present)`, String.raw`\bbors(a|es) (de|d')|proc[eé]s selectiu|ofert(a|es) (de|d'|p[uú]blica)|oferta de emprego|deialdi|eskaintza|\b(com|c[oó]mo) (sol·licitar|demanar)`, String.raw`^(beques|ajuts|axudas|subvencions|subvenci[oó]ns|oposicions)\b`, String.raw`\bsol·licit|\b(laguntzak|bekak|lanpostuak)\b`,
 ].join('|'), 'i');
@@ -23,11 +23,15 @@ const NO = new RegExp([
 ].join('|'), 'i');
 // Aunque lleve palabras de noticia, esto solo lo dice una convocatoria
 const FUERTE = /\bconvoca(n|r[aá]n?)?\b.*(plazas?|ayudas|becas|subvenci|bolsa|oposici|proceso|puestos?|premios?)|\b(abre|abren|abierto|ampl[ií]a) (el |un |nuevo )?plazo|plazo (de|para) (solicit|inscrip|present)|bolsas? de (empleo|trabajo)|c[oó]mo (solicitar|pedir|inscribir)|ofertas? de (empleo|trabajo)|proceso selectivo|pruebas selectivas|convocatoria (de |para |p[uú]blica|\d{4})/i;
-const TAJANTE = /desconvoc|\b(anula(da|n)?|suspend\w+|sentencia|fraude|estaf\w+|huelga|denuncian?|critican?|exigen?|reclaman?|detenid\w+|tumba)\b|\bpolémica|encuesta de|(PP|PSOE|Vox) |comisi[oó]n de investigaci[oó]n|\bcenso de\b|beneficiarios de|(obtienen|consiguen|logran) (una )?plaza|se examinan?\b|recibe (m[aá]s de )?\d|sin confirmarse|programaci[oó]n|recibos?\b|notifican|beneficiarios menos|^[“"«‘']/i;
+const TAJANTE = /desconvoc|\b(anula(da|n)?|suspend\w+|sentencia|fraude|estaf\w+|huelga|denuncian?|critican?|exigen?|reclaman?|detenid\w+|tumba)\b|\bpolémica|encuesta de|(PP|PSOE|Vox) |comisi[oó]n de investigaci[oó]n|\bcenso de\b|beneficiarios de|(obtienen|consiguen|logran) (una )?plaza|se examinan?\b|recibe (m[aá]s de )?\d|sin confirmarse|programaci[oó]n|recibos?\b|notifican|beneficiarios menos|\barchivos?( [-|–]|$)|^(archivos?|etiqueta|categor[ií]a)\b|^([uú]ltimas )?noticias (de|sobre)\b|listas? (provisional|definitiva)|listado (provisional|definitivo)|admitid[oa]s|solo (un|una|dos|tres|\d+) aspirantes?|plazas de acogida|(corrige|ajusta|rectifica) (su|la) oferta|\bRPT\b|adjudicaci[oó]n|\banexo \d|plazas y calles|\b(prev[eé]n?|estudia|baraja) (convocar|sacar|abrir)|aprobados\b|^[“"«‘']/i;
 
 // Trámites que publican los boletines y a los que nadie puede apuntarse
 const TRAMITE = /relaci[oó]n (\w+ )?de (las |los )?(personas|aspirantes|admitid|aprobad)|listas? (definitiv|provisional)|admitid[oa]s y excluid|corrigen errores|correcci[oó]n de errores|deja sin efecto|declara desiert|por (la|el) que se modifica|se resuelve (la|el|las) (convocatoria|concurso|provisi)|adjudicaci[oó]n de (las )?plazas|Acuerdo de convalidaci[oó]n/i;
-export const esAbierta = (titulo, enlace) => esOficial(enlace) ? !TRAMITE.test(titulo) : !TAJANTE.test(titulo) && (FUERTE.test(titulo) || (SI.test(titulo) && !NO.test(titulo)));
+// Estos también, salvo que el mismo anuncio convoque algo o apruebe sus bases
+const TRAMITE_SUAVE = /adjudicaci[oó]n definitiva|\bse adjudican?\b|lista de espera|\bse (nombran?|designan?)\b|tribunal(es)? (calificador|de selecci)|\bse resuelven?\b|^resoluci[oó]n d[eo]l? (proceso|concurso|convocatoria)|resoluci[oó]n (definitiva|provisional|de concesi)|propuesta de resoluci[oó]n|(^|aprueban? (el |los )?|aprobaci[oó]n (inicial |definitiva )?(del? )?|modificaci[oó]n[^.]{0,30} )plan(es)? estrat[eé]gicos?|que han? (aprobado|superado|obtenido)|concedid[ao]s?|beneficiari[oa]s inclu|relaci[oó]n de (subvenciones|ayudas|beneficiari)|notificaci[oó]n|desestimaci|recursos? de reposici|rectifica|subsanaci[oó]n|modificaci[oó]n (parcial )?de las bases|\bse modifican?\b|aprobar la modificaci|plazo de (ejecuci[oó]n|justificaci[oó]n)|aprobados|calificaciones|(finalizaci[oó]n|resoluci[oó]n) d[eo] proceso|aprobaci[oó]n provisional|persoas admitidas|relaci[oó]n (definitiva|provisional)|levantamiento|fecha (del|de los) (primer )?(ejercicio|examen)|condicionalidad|concesi[oó]n parcial|aprueba la concesi[oó]n/i;
+const CONVOCA_DE_VERDAD = /\bse convocan?\b|\bconvocatoria y (las )?bases|(bases|aprueban?) y? ?(la |las )?(convocatoria|bases)|ampl[ií]a (el|la) (plazo de (presentaci|solicit)|dotaci)/i;
+export const esTramite = (t) => TRAMITE.test(t) || (TRAMITE_SUAVE.test(t) && !CONVOCA_DE_VERDAD.test(t));
+export const esAbierta = (titulo, enlace) => esOficial(enlace) ? !esTramite(titulo) : !TAJANTE.test(titulo) && !(/^(resoluci[oó]n|orden|anuncio|dog \d)/i.test(titulo) && esTramite(titulo)) && (FUERTE.test(titulo) || (SI.test(titulo) && !NO.test(titulo)));
 
 const LETRAS = { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, veinte: 20 };
 export function plazasDe(t) {
@@ -61,7 +65,24 @@ export function cierreDe(t, fecha) {
 
 // Todo junto, para la web. Lo que ya trae la ficha (Base Nacional de Subvenciones) manda sobre el titular.
 export function detalles(x) {
-  if (!esAbierta(x.titulo, x.enlace)) return { noticia: true };
+  if (x.tramite || !esAbierta(x.titulo, x.enlace)) return { noticia: true };
   const plazas = x.plazas || plazasDe(x.titulo), importe = x.importe || importeDe(x.titulo), cierre = x.cierre || cierreDe(x.titulo, x.fecha);
   return { ...(plazas ? { plazas } : {}), ...(importe ? { importe } : {}), ...(cierre ? { cierre } : {}) };
+}
+
+// Los títulos oficiales empiezan por la fecha y el cargo que firma. Para la web se deja delante lo que se convoca y detrás quién:
+// «Resolución de 22 de diciembre de 2026, del Ayuntamiento de Lalín (Pontevedra), referente a la convocatoria para proveer una plaza»
+// -> «Convocatoria: 1 plaza de Recepcionista (Ayuntamiento de Lalín, Pontevedra)». En el almacén queda siempre el título original.
+const mayuscula = (s) => s[0].toUpperCase() + s.slice(1);
+export function titular(x) {
+  if (!esOficial(x.enlace)) return x.titulo;
+  if (/^(Ofertas de empleo|Otros anuncios|Personal)\. /.test(x.titulo)) { const quien = (x.titulo.match(/\(([^()]+)\)$/) || [])[1]; return x.puesto && quien ? `${/^\d/.test(x.puesto) ? 'Convocatoria: ' : ''}${x.puesto} (${quien})` : x.titulo; }
+  const m = x.titulo.match(/^(?:extracto (?:de la |del? ))?(?:resoluci[oó]n|orden|acuerdo|anuncio|decreto)\b(.{0,340}?),? (?:por (?:la|el) (?:que|cual)|referente a|relativ[oa] a) (.{35,})$/i);
+  if (!m) return x.titulo;
+  const cabeza = m[1].replace(/^.*?\b(?:de )?\d{1,2}(?: de \p{L}+ de |\/\d\d\/)\d{4},?\s*/u, '').replace(/,\s*$/, '');
+  let quien = (cabeza.match(/^(?:conjunta )?(?:de la |del |de los |de las |de )(\p{Lu}.+)$/u) || [])[1] || (x.resumen?.match(/^Convoca: ([^·]+)/) || [])[1] || '';
+  const ente = quien.match(/\b(?:Ayuntamiento|Diputación|Universidad|Cabildo|Mancomunidad|Consell|Consejería|Conselleria|Servicio)\b.*$/); if (ente && quien.length > 60) quien = ente[0];
+  quien = quien.replace(/\s*\(([^()]+)\)/, ', $1').trim(); if (/^(Secretaría General( Técnica)?|Dirección Gerencia|Subsecretaría|Presidencia|Viceconsejería|Gerencia|Alcaldía|Rectorado)$|ADMINISTRACI|^Administración Local|^\W*$/.test(quien) || quien.length > 95) quien = '';
+  const cosa = x.puesto ? `Convocatoria: ${x.puesto}` : mayuscula(m[2].replace(/\s*\(?Expte\.?:? ?[\w./-]+\)?\.?$/i, '').replace(/\.$/, ''));
+  return !quien || cosa.includes(quien) ? (quien || !x.puesto ? cosa : x.titulo) : `${cosa} (${quien})`;
 }

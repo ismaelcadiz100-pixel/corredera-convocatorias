@@ -65,11 +65,11 @@ for (const h of [...nuevos].sort()) if (cuantas[h] >= 5) porMedio(h, POR_MEDIO.s
 // Boletines y organismos con RSS propio (los que fallen o vengan vacíos no cuentan)
 const B = 'https://www.boe.es/rss/', C = 'https://www.gobiernodecanarias.org/boc/feeds/capitulo/', G = 'https://www.xunta.gal/diario-oficial-galicia/rss/', J = 'https://analisis.datosabiertos.jcyl.es/api/explore/v2.1/catalog/datasets/';
 const oficiales = [
-  ['boe', 'BOE', B + 'boe.php'], ['boe-2b', 'BOE', B + 'boe.php?s=2B'], ['boe-3', 'BOE', B + 'boe.php?s=3'], ['boe-5b', 'BOE', B + 'boe.php?s=5B'],
-  ['boe-ayudas', 'BOE', B + 'canal.php?c=ayudas'], ['boe-becas', 'BOE', B + 'canal.php?c=becas'], ['boe-premios', 'BOE', B + 'canal.php?c=premios'], ['boe-oposiciones', 'BOE', B + 'canal_per.php?l=p&c=140'],
+  // El resto del BOE llega completo por su sumario diario (oficiales.mjs)
+  ['boe-ayudas', 'BOE', B + 'canal.php?c=ayudas'], ['boe-becas', 'BOE', B + 'canal.php?c=becas'], ['boe-premios', 'BOE', B + 'canal.php?c=premios'],
   ['boja', 'BOJA', 'https://www.juntadeandalucia.es/boja/distribucion/boja.xml', ['Andalucía']],
   ['boc-o', 'BOC Canarias', C + 'otras_resoluciones.rss', ['Canarias']], ['boc-a', 'BOC Canarias', C + 'anuncios.rss', ['Canarias']],
-  ['dog', 'DOG', G + 'Sumario_es.rss', ['Galicia']], ...[1, 2, 3, 4, 5, 6].map((n) => [`dog-${n}`, 'DOG', `${G}Seccion${n}_es.rss`, ['Galicia']]),
+  ['dog', 'DOG', G + 'Sumario_es.rss', ['Galicia']], ...[6, 7, 9].map((n) => [`dog-${n}`, 'DOG', `${G}Seccion${n}_es.rss`, ['Galicia']]),
   ...[2, 3, 4].map((n) => [`doe-${n}`, 'DOE Extremadura', `https://doe.juntaex.es/rss/rss.php?seccion=${n}`, ['Extremadura']]),
   ['borm', 'BORM Murcia', 'https://www.borm.es/rss/boletin.xml', ['Murcia']],
   ['boc-op', 'BOC Canarias', C + 'autoridades_personal_oposiciones.rss', ['Canarias']], ['boc-otros', 'BOC Canarias', C + 'otros_anuncios.rss', ['Canarias']],
@@ -83,8 +83,8 @@ const oficiales = [
   // Base de Datos Nacional de Subvenciones: todas las administraciones de España (reutilización permitida citando el origen)
   ...[0, 1, 2, 3, 4, 5].map((n) => [`bdns-${n}`, 'Base Nacional de Subvenciones', `https://www.infosubvenciones.es/bdnstrans/api/convocatorias/ultimas?vpd=GE&page=${n}&pageSize=200`]),
 ].map(([id, nombre, url, zonas]) => ({ id, nombre, url, zonas, cat: id.startsWith('bdns') ? 'subvenciones' : /^(jcyl|cantabria)/.test(id) ? 'empleo-publico' : 'auto', oficial: true, motor: 'oficial' }));
-// Registros con formato propio (BOE completo, Aragón, Castilla y León, Ávila, León, Cataluña y Euskadi)
-oficiales.push(...REGISTROS.map(([id, nombre, url, zonas, lector, cada]) => ({ id, nombre, url, zonas, lector, cada, cat: 'empleo-publico', oficial: true, motor: 'oficial' })));
+// Registros con formato propio (BOE completo, boletines autonómicos y provinciales, Cataluña y Euskadi)
+oficiales.push(...REGISTROS.map(([id, nombre, url, zonas, lector, cada]) => ({ id, nombre, url, zonas, lector, cada, cat: lector === 'bdns' ? 'subvenciones' : 'empleo-publico', oficial: true, motor: 'oficial' })));
 // Identificadores siempre únicos: si dos fuentes coinciden, la segunda lleva sufijo
 const usados = new Set();
 for (const f of [...oficiales, ...google]) { let id = f.id, n = 2; while (usados.has(id)) id = `${f.id}-${n++}`; f.id = id; usados.add(id); }
