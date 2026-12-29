@@ -1,6 +1,6 @@
-// Permite instalar la web y abrirla sin conexión: siempre intenta la red primero.
-const CACHE = 'convocatorias-2', BASE = ['/', '/config.js', '/icono-192.png'];
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())); });
+// Permite instalar la web y abrirla sin conexión: siempre intenta la red primero y guarda la última lista.
+const CACHE = 'convocatorias-3', BASE = ['/', '/config.js', '/icono-192.png', '/datos/lista.json', '/datos/enlaces.json'];
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/config.js', '/icono-192.png'])).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
