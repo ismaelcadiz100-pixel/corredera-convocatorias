@@ -41,6 +41,8 @@ h1{font-size:clamp(1.3rem,4vw + .5rem,2rem);margin:.4em 0 .2em;line-height:1.2}h
 @media(min-width:1100px){.rej.tres{grid-template-columns:1fr 1fr 1fr}}
 @media print{#cafe,.tabs,.bot,footer nav{display:none!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.mapa{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;max-width:640px;margin:0 auto}.mapa a{aspect-ratio:1;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:var(--tx);font-size:.68rem;line-height:1.15;border:1px solid var(--bd);background:var(--card)}.mapa a b{font-size:.82rem}.mapa a.q1{background:color-mix(in srgb,var(--barra) 15%,var(--card))}.mapa a.q2{background:color-mix(in srgb,var(--barra) 35%,var(--card))}.mapa a.q3{background:color-mix(in srgb,var(--barra) 60%,var(--card));color:#fff}.mapa a.q4{background:var(--barra);color:#fff}.mapa a:hover,.mapa a:focus-visible{outline:3px solid #f59e0b;outline-offset:1px}.mapa-n{text-align:center;color:var(--mut);font-size:.85rem}
+@media(min-width:560px){.mapa a{font-size:.78rem}.mapa a b{font-size:.98rem}}
 @media(forced-colors:active){.b i{background:CanvasText}.tabs a{border:1px solid CanvasText}}`;
 
 const PAYPAL = 'R64JX2KZR25WL';
@@ -60,6 +62,20 @@ function marco({ ruta, titulo, desc, h1, cuerpo, indexar = true, miga = [], rss,
 <footer>Corredera de Convocatorias · <a href="/">Buscador</a> · <a href="/estadisticas">Estadísticas</a> · <a href="/legal#aviso">Aviso legal</a> · <a href="/legal#privacidad">Privacidad</a><br>Cada enlace lleva a la fuente original: comprueba siempre las bases y los plazos oficiales.</footer>${CAFE}
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"8a11158106d44a8aa41089e414e3b4bf"}'></script></body></html>`;
 }
+
+// Mapa de cuadros: cada provincia (o comunidad de una sola provincia) en su sitio aproximado, con la matrícula como etiqueta
+const MAPA = { 'Coruña': ['C', 1, 0], 'Lugo': ['LU', 2, 0], 'Asturias': ['O', 3, 0], 'Cantabria': ['S', 4, 0], 'Bizkaia': ['BI', 5, 0], 'Gipuzkoa': ['SS', 6, 0],
+  'Pontevedra': ['PO', 1, 1], 'Ourense': ['OU', 2, 1], 'León': ['LE', 3, 1], 'Palencia': ['P', 4, 1], 'Burgos': ['BU', 5, 1], 'Álava': ['VI', 6, 1], 'Navarra': ['NA', 7, 1], 'Huesca': ['HU', 8, 1], 'Lleida': ['L', 9, 1], 'Girona': ['GI', 10, 1],
+  'Zamora': ['ZA', 3, 2], 'Valladolid': ['VA', 4, 2], 'Soria': ['SO', 5, 2], 'La Rioja': ['LO', 6, 2], 'Zaragoza': ['Z', 8, 2], 'Tarragona': ['T', 9, 2], 'Barcelona': ['B', 10, 2],
+  'Salamanca': ['SA', 3, 3], 'Ávila': ['AV', 4, 3], 'Segovia': ['SG', 5, 3], 'Guadalajara': ['GU', 6, 3], 'Teruel': ['TE', 8, 3], 'Castellón': ['CS', 9, 3], 'Baleares': ['IB', 11, 3],
+  'Cáceres': ['CC', 3, 4], 'Toledo': ['TO', 4, 4], 'Comunidad de Madrid': ['M', 5, 4], 'Cuenca': ['CU', 6, 4], 'Albacete': ['AB', 7, 4], 'Valencia': ['V', 8, 4],
+  'Badajoz': ['BA', 3, 5], 'Ciudad Real': ['CR', 5, 5], 'Jaén': ['J', 6, 5], 'Murcia': ['MU', 7, 5], 'Alicante': ['A', 8, 5],
+  'Huelva': ['H', 3, 6], 'Sevilla': ['SE', 4, 6], 'Córdoba': ['CO', 5, 6], 'Granada': ['GR', 6, 6], 'Almería': ['AL', 7, 6],
+  'Cádiz': ['CA', 4, 7], 'Málaga': ['MA', 5, 7], 'Ceuta': ['CE', 3, 7], 'Melilla': ['ML', 7, 7], 'Tenerife': ['TF', 1, 7], 'Las Palmas': ['GC', 2, 7] };
+const mapa = (cuentaDe) => {
+  const max = Math.max(1, ...Object.keys(MAPA).map(cuentaDe)), banda = (v) => !v ? '' : v / max > .66 ? ' q4' : v / max > .33 ? ' q3' : v / max > .12 ? ' q2' : ' q1';
+  return `<div class="mapa" role="group" aria-label="Mapa de provincias">${Object.entries(MAPA).map(([z, [m, x, y]]) => { const v = cuentaDe(z); return `<a class="${banda(v).trim()}" style="grid-column:${x};grid-row:${y + 1}" href="/zona/${slug(z)}" title="${esc(visible(z))}: ${plural(v)}" aria-label="${esc(visible(z))}: ${plural(v)}">${m}<b>${num(v)}</b></a>`; }).join('')}</div><p class="mapa-n">Cada cuadro es una provincia (la comunidad entera si solo tiene una) con su matrícula; cuanto más oscuro, más convocatorias. Toca uno para verlas.</p>`;
+};
 const datosDe = (x, hoy) => {
   const d = [x.plazas && num(x.plazas) + (x.plazas === 1 ? ' plaza' : ' plazas'), x.importe && esc(x.importe)].filter(Boolean).map((t) => `<li>${t}</li>`);
   if (x.cierre) { const n = Math.round((Date.parse(x.cierre) - Date.parse(hoy)) / 864e5); d.push(n < 0 ? `<li class="cerrado">Plazo cerrado el ${diaCorto(x.cierre)}</li>` : `<li class="cierra${n <= 3 ? ' ya' : ''}">${n === 0 ? 'Cierra hoy' : n === 1 ? 'Cierra mañana' : `Plazo hasta el ${diaCorto(x.cierre)}${n <= 15 ? ` (${n} días)` : ''}`}</li>`); }
@@ -135,7 +151,7 @@ ${zona ? `<h2>Más ${enZona(zona)}</h2>${navCats(zona, cat)}${cercanas(zona).len
   }
   pon('/rss/todo.xml', canal('Corredera de Convocatorias', '/', abiertas(items), actualizado));
   pon('/zona.html', marco({ ruta: '/zona', h1: 'Convocatorias por territorio', titulo: 'Convocatorias por comunidad y provincia', desc: 'Elige tu comunidad o tu provincia para ver empleo, oposiciones, ayudas, becas y subvenciones de los últimos 7 días.',
-    cuerpo: comunidades.map((c) => `<h2>${esc(visible(c))}</h2><nav class="nav" aria-label="${esc(visible(c))}">${[c, ...TERRITORIOS.filter((x) => PADRE[x] === c)].map((z, i) => `<a href="/zona/${slug(z)}">${esc(i ? visible(z) : 'Todo ' + visible(z))} (${num(abiertas(porZona.get(z)).length)})</a>`).join('')}</nav>`).join('') }));
+    cuerpo: `${mapa((z) => abiertas(porZona.get(z) || []).length)}` + comunidades.map((c) => `<h2>${esc(visible(c))}</h2><nav class="nav" aria-label="${esc(visible(c))}">${[c, ...TERRITORIOS.filter((x) => PADRE[x] === c)].map((z, i) => `<a href="/zona/${slug(z)}">${esc(i ? visible(z) : 'Todo ' + visible(z))} (${num(abiertas(porZona.get(z)).length)})</a>`).join('')}</nav>`).join('') }));
   sitio.push(['/zona', actualizado]);
 
   datosBuscador(pon, items, { actualizado, activas, reserva });
@@ -155,6 +171,7 @@ ${barras('Por tipo', 'Tipo', cuenta(items, (x) => x.categoria).map(([c, v]) => [
 ${barras('Por día de publicación', 'Día', dias.map(([d, v]) => [new Date(d + 'T12:00Z').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }) + (d === isoDia(actualizado) ? ' (hasta ahora)' : ''), v]))}
 ${(() => { const h = isoDia(actualizado), prox = cuenta(items.filter((x) => x.cierre >= h && Math.round((Date.parse(x.cierre) - Date.parse(h)) / 864e5) < 14), (x) => x.cierre).sort((a, b) => a[0].localeCompare(b[0])); return prox.length ? barras('Plazos que vencen en los próximos 14 días', 'Día', prox.map(([d, v]) => [new Date(d + 'T12:00Z').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) + (d === h ? ' (hoy)' : ''), v])) : ''; })()}
 ${(() => { const top = items.filter((x) => x.plazas > 0).sort((a, b) => b.plazas - a.plazas).filter((x, i, l) => l.findIndex((y) => y.plazas === x.plazas && y.categoria === x.categoria) === i).slice(0, 8); return top.length ? `<h2>Las convocatorias con más plazas</h2>${top.map(ficha(isoDia(actualizado))).join('\n')}` : ''; })()}
+<h2>Mapa de provincias</h2>${mapa((z) => porZona.get(z)?.length || 0)}
 ${barras('Por comunidad', 'Comunidad', comunidades.map((z) => [visible(z), porZona.get(z).length, '/zona/' + slug(z)]).sort((a, b) => b[1] - a[1]))}
 ${barras('Las 15 provincias con más', 'Provincia', TERRITORIOS.filter((z) => PADRE[z]).map((z) => [visible(z), porZona.get(z).length, '/zona/' + slug(z)]).sort((a, b) => b[1] - a[1]).slice(0, 15))}
 ${barras('Los 15 medios y boletines que más publican', 'Medio', cuenta(items, (x) => x.fuente).slice(0, 15))}` }));
