@@ -6,9 +6,19 @@
 <title>Aviso legal, privacidad y cookies · Corredera de Convocatorias</title>
 <meta name="description" content="Aviso legal, política de privacidad, política de cookies y condiciones de uso de convocatorias.xyz.">
 <link rel="canonical" href="https://convocatorias.xyz/legal">
+<script>try{var d=document.documentElement,t=localStorage.getItem("tema"),q=localStorage.getItem("paleta");if(t)d.dataset.tema=JSON.parse(t);if(q)d.dataset.paleta=JSON.parse(q)}catch(e){}</script>
 <style>
-:root{--bg:#f4f6f9;--card:#fff;--tx:#1b2430;--mut:#667085;--ac:#0b6bcb;--bd:#e3e7ee}
-@media(prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#18202a;--tx:#e8edf3;--mut:#93a0b1;--ac:#5aa9f5;--bd:#27323f}}
+:root{--bg:#f4f6f9;--card:#fff;--tx:#1b2430;--mut:#5b6678;--ac:#0b6bcb;--bd:#e3e7ee;--barra:var(--brand);color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#0f141b;--card:#18202a;--tx:#e8edf3;--mut:#a3afbf;--ac:#7bbcff;--bd:#27323f;--barra:color-mix(in srgb,var(--brand) 65%,#fff)}:root:not([data-tema=claro]) .tag{color:color-mix(in srgb,var(--c) 45%,#fff)!important}}
+:root[data-tema=oscuro]{--bg:#0f141b;--card:#18202a;--tx:#e8edf3;--mut:#a3afbf;--ac:#7bbcff;--bd:#27323f;--barra:color-mix(in srgb,var(--brand) 65%,#fff);color-scheme:dark}:root[data-tema=oscuro] .tag{color:color-mix(in srgb,var(--c) 45%,#fff)!important}:root[data-tema=claro]{--bg:#f4f6f9;--card:#fff;--tx:#1b2430;--mut:#5b6678;--ac:#0b6bcb;--bd:#e3e7ee;--barra:var(--brand);color-scheme:light}
+:root{--brand:#0b6bcb;--brand2:#0a4a8f}
+:root[data-paleta=verde]{--brand:#0f7a4d;--brand2:#0a5435;--ac:#0f7a4d}
+:root[data-paleta=violeta]{--brand:#6d3fd0;--brand2:#47269c;--ac:#6d3fd0}
+:root[data-paleta=ambar]{--brand:#b45309;--brand2:#7c2d12;--ac:#b45309}
+:root[data-paleta=rosa]{--brand:#be185d;--brand2:#831843;--ac:#be185d}
+:root[data-paleta=grafito]{--brand:#374151;--brand2:#111827;--ac:#374151}
+@media(prefers-color-scheme:dark){:root[data-paleta=verde]:not([data-tema=claro]){--ac:#6fdca6}:root[data-paleta=violeta]:not([data-tema=claro]){--ac:#bfa6ff}:root[data-paleta=ambar]:not([data-tema=claro]){--ac:#fbbf6a}:root[data-paleta=rosa]:not([data-tema=claro]){--ac:#f9a8d4}:root[data-paleta=grafito]:not([data-tema=claro]){--ac:#cbd5e1}}
+:root[data-paleta=verde][data-tema=oscuro]{--ac:#6fdca6}:root[data-paleta=violeta][data-tema=oscuro]{--ac:#bfa6ff}:root[data-paleta=ambar][data-tema=oscuro]{--ac:#fbbf6a}:root[data-paleta=rosa][data-tema=oscuro]{--ac:#f9a8d4}:root[data-paleta=grafito][data-tema=oscuro]{--ac:#cbd5e1}
 *{box-sizing:border-box}body{margin:0;font:clamp(15px,1.4vw + 11px,17px)/1.6 system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-wrap:anywhere}
 main{max-width:820px;margin:auto;padding:16px}a{color:var(--ac)}a:focus-visible{outline:3px solid #f59e0b}
 section{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px 18px 14px;margin:14px 0}h1{font-size:1.6rem}h2{font-size:1.2rem;margin-bottom:4px}.m{color:var(--mut);font-size:.88rem}

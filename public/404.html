@@ -2,7 +2,16 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Página no encontrada · Corredera de Convocatorias</title>
 <meta name="robots" content="noindex"><meta name="color-scheme" content="light dark">
-<style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,sans-serif;max-width:620px;margin:10vh auto;padding:0 16px;text-align:center}a{color:#0b6bcb}@media(prefers-color-scheme:dark){a{color:#7bbcff}}nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:20px 0}nav a{border:1px solid #8886;border-radius:99px;padding:10px 16px;text-decoration:none}.p{background:#0b6bcb;border-color:#0b6bcb;color:#fff}</style></head>
+<script>try{var d=document.documentElement,t=localStorage.getItem("tema"),q=localStorage.getItem("paleta");if(t)d.dataset.tema=JSON.parse(t);if(q)d.dataset.paleta=JSON.parse(q)}catch(e){}</script><style>:root{--ac:#0b6bcb;--bd:#8886;color-scheme:light dark}@media(prefers-color-scheme:dark){:root:not([data-tema=claro]){--ac:#7bbcff;background:#0f141b;color:#e8edf3}}:root[data-tema=oscuro]{--ac:#7bbcff;background:#0f141b;color:#e8edf3;color-scheme:dark}
+:root{--brand:#0b6bcb;--brand2:#0a4a8f}
+:root[data-paleta=verde]{--brand:#0f7a4d;--brand2:#0a5435;--ac:#0f7a4d}
+:root[data-paleta=violeta]{--brand:#6d3fd0;--brand2:#47269c;--ac:#6d3fd0}
+:root[data-paleta=ambar]{--brand:#b45309;--brand2:#7c2d12;--ac:#b45309}
+:root[data-paleta=rosa]{--brand:#be185d;--brand2:#831843;--ac:#be185d}
+:root[data-paleta=grafito]{--brand:#374151;--brand2:#111827;--ac:#374151}
+@media(prefers-color-scheme:dark){:root[data-paleta=verde]:not([data-tema=claro]){--ac:#6fdca6}:root[data-paleta=violeta]:not([data-tema=claro]){--ac:#bfa6ff}:root[data-paleta=ambar]:not([data-tema=claro]){--ac:#fbbf6a}:root[data-paleta=rosa]:not([data-tema=claro]){--ac:#f9a8d4}:root[data-paleta=grafito]:not([data-tema=claro]){--ac:#cbd5e1}}
+:root[data-paleta=verde][data-tema=oscuro]{--ac:#6fdca6}:root[data-paleta=violeta][data-tema=oscuro]{--ac:#bfa6ff}:root[data-paleta=ambar][data-tema=oscuro]{--ac:#fbbf6a}:root[data-paleta=rosa][data-tema=oscuro]{--ac:#f9a8d4}:root[data-paleta=grafito][data-tema=oscuro]{--ac:#cbd5e1}
+body{font:16px/1.5 system-ui,sans-serif;max-width:620px;margin:10vh auto;padding:0 16px;text-align:center}a{color:var(--ac)}nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:20px 0}nav a{border:1px solid #8886;border-radius:99px;padding:10px 16px;text-decoration:none}.p{background:var(--brand);border-color:var(--brand);color:#fff}</style></head>
 <body><h1>No encontramos esa página</h1><p>La dirección no existe o ha cambiado. Prueba con una de estas:</p>
 <nav><a class="p" href="/">Buscar convocatorias</a><a href="/hoy">Lo de hoy</a><a href="/cierran-esta-semana">Cierran esta semana</a></nav>
 <nav aria-label="Tipos"><a href="/empleo">Empleo</a><a href="/empleo-publico">Empleo público</a><a href="/oposiciones">Oposiciones</a><a href="/ayudas">Ayudas</a><a href="/becas">Becas</a><a href="/subvenciones">Subvenciones</a></nav>
