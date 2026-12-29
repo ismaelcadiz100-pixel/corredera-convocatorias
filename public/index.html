@@ -54,7 +54,7 @@ input[type=search],select{padding:10px 12px;border:1px solid var(--bd);border-ra
 #nov{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--new);border-radius:12px;padding:2px 14px;margin-bottom:10px;display:flex;gap:0 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 
 mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}@media(prefers-color-scheme:dark){mark{background:#7a5c0a}}
-.sug{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;font-size:.88rem;color:var(--mut);margin:6px 0 0}.sug button{flex:none;white-space:nowrap;border:1px solid var(--bd);background:var(--card);border-radius:99px;padding:0 12px;min-height:36px;font-size:.88rem}
+.sug{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;font-size:.88rem;color:var(--mut);margin:6px 0 0}.alt{display:inline-flex;flex:none}.alt button:first-child{border-radius:99px 0 0 99px;border-color:var(--ac);color:var(--ac)}.alt button:last-child{border-radius:0 99px 99px 0;border-left:0;padding:0 10px}.alt b{background:var(--ac);color:var(--bg);border-radius:99px;padding:0 6px;margin-left:4px;font-size:.78rem}.sug button{flex:none;white-space:nowrap;border:1px solid var(--bd);background:var(--card);border-radius:99px;padding:0 12px;min-height:36px;font-size:.88rem}
 .ca{background:none;border:0;color:var(--mut);width:44px;height:44px;flex:none;border-radius:10px}.ca .ic{width:20px;height:20px}
 .comp .res{display:none}.comp .item{padding-top:8px}.comp .item h2{font-size:.96rem}.comp #lista,#lista.comp{gap:6px}
 #lista{display:grid;grid-template-columns:1fr;gap:10px}
@@ -97,6 +97,7 @@ footer{color:var(--mut);font-size:.85rem;text-align:center;padding:16px 16px cal
 <label>Territorio<select id="terr"><option value="">Toda España</option></select></label>
 <label>Publicado<select id="plazo"><option value="0">Últimos 7 días</option><option value="3">Últimos 3 días</option><option value="1">Últimas 24 horas</option></select></label>
 <label>Ordenar por<select id="orden"><option value="f">Más recientes</option><option value="c">Cierran antes</option><option value="p">Más plazas</option><option value="a">De la A a la Z</option></select></label>
+<label>Plazas<select id="plz"><option value="0">Cualquier número</option><option value="2">2 o más</option><option value="10">10 o más</option><option value="50">50 o más</option><option value="100">100 o más</option></select></label>
 <label>Fuente<select id="fuente"><option value="">Todas las fuentes</option></select></label>
 <div class="pie"><button class="chip" id="rec">Recordar estos filtros</button><button class="chip" id="lim">Quitar filtros</button></div></div></div>
 <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
@@ -153,7 +154,7 @@ const palabras=t=>norm(t).split(/[\s,;]+/).filter(Boolean).map(w=>w.length>4?w.r
 function filtra(sinCat){
   const q=palabras($('q').value),fu=$('fuente').value,te=$('terr').value,lim=Date.now()-(+$('plazo').value||7)*DIA;
   const base=soloG?guardadas.map(prepara):conN&&noticias?datos.concat(noticias):datos;
-  return base.filter(d=>(sinCat||cat==='todas'||d.categoria===cat)&&(soloG||d.t>=lim)&&d.t>desdeV&&(!soloC||d.cierre>=HOY)&&(!soloS||(d.cierre>=HOY&&faltan(d.cierre)<=7))&&(!fu||d.fuente===fu)&&(!te||(d.zonas||[]).includes(te))&&q.every(w=>d.bus.includes(w)));
+  return base.filter(d=>(sinCat||cat==='todas'||d.categoria===cat)&&(soloG||d.t>=lim)&&d.t>desdeV&&(+$('plz').value<=(d.plazas||0))&&(!soloC||d.cierre>=HOY)&&(!soloS||(d.cierre>=HOY&&faltan(d.cierre)<=7))&&(!fu||d.fuente===fu)&&(!te||(d.zonas||[]).includes(te))&&q.every(w=>d.bus.includes(w)));
 }
 // Que un solo medio no ocupe la pantalla entera: se busca entre las 60 siguientes una fuente que no acabe de salir
 function reparte(l){
@@ -184,7 +185,7 @@ const carta=(d,i)=>`<article class="item${d.n?' n':''}" style="--c:${COL[d.categ
 <div class="pie-i"><div class="meta"><span class="tag">${d.n?'Noticia · ':''}${CATS[d.categoria]}</span>${lugar(d.zonas)?' · '+esc(lugar(d.zonas)):''} · ${esc(d.fuente)} · ${Date.now()-d.t<DIA?`<span class="nuevo">${hace(d.t)}</span>`:hace(d.t)}</div>
 ${d.cierre>=HOY?`<button class="ca" data-i="${i}" aria-label="Añadir el plazo al calendario"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M12 13v5M9.500 15.500h5"/></svg></button>`:''}<button class="sv" data-i="${i}" aria-pressed="${guardadas.some(g=>g.titulo===d.titulo&&g.fuente===d.fuente)}" aria-label="Guardar"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg></button><button class="sh" data-i="${i}" aria-label="Compartir"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg></button></div></article>`;
 
-const activos=()=>[$('terr').value,$('plazo').value!=='0',$('orden').value!=='f',$('fuente').value].filter(Boolean).length;
+const activos=()=>[$('terr').value,$('plazo').value!=='0',$('orden').value!=='f',$('fuente').value,$('plz').value!=='0'].filter(Boolean).length;
 function vacio(){
   if(soloG&&!guardadas.length)return '<div class="vacio"><p>Todavía no has guardado ninguna.</p>Pulsa el marcador de una convocatoria y la tendrás aquí, aunque pasen los 7 días.</div>';
   return `<div class="vacio"><p>No hay ninguna con estos filtros.</p>${!conN&&!soloG?'<button class="lnk" data-v="not">Buscar también en las noticias</button> ':''}<button class="lnk" data-v="lim">Quitar los filtros</button></div>`;
@@ -199,8 +200,20 @@ function pinta(){
   const n=activos();$('fil').textContent=n?`Filtros (${n})`:'Filtros';$('fil').classList.toggle('on',!!n);$('mas').hidden=l.length<=vis;guardaURL();
 }
 const SUG=['auxiliar administrativo','bolsa de empleo','ayuda alquiler','beca','subvención autónomos','oposiciones policía','enfermería','profesor'];
-function pintaSug(){const s=$('sug'),v=!$('q').value.trim()&&cat==='todas'&&!soloG;s.hidden=!v;if(v&&!s.firstChild)s.innerHTML='Prueba con: '+SUG.map(t=>`<button data-s="${esc(t)}">${esc(t)}</button>`).join('')}
-$('sug').onclick=e=>{const t=e.target.dataset.s;if(t){$('q').value=t;repinta()}};
+let alertas=(Array.isArray(ls.get('alertas'))?ls.get('alertas'):[]).filter(a=>a&&typeof a.q==='string'&&a.q);
+const cuentaAl=a=>{const ws=palabras(a.q);return datos.filter(d=>d.t>a.v&&ws.every(w=>d.bus.includes(w))).length};
+function pintaSug(){
+  const v=!$('q').value.trim()&&cat==='todas'&&!soloG,sg=$('sug'),qn=norm($('q').value.trim());
+  const al=alertas.map((a,i)=>{const n=datos.length?cuentaAl(a):0;return `<span class="alt"><button data-al="${i}" aria-label="Alerta ${esc(a.q)}${n?`, ${n} nuevas`:''}">${esc(a.q)}${n?` <b>${n}</b>`:''}</button><button data-ad="${i}" aria-label="Quitar la alerta ${esc(a.q)}">×</button></span>`}).join('');
+  const crear=qn&&!alertas.some(a=>norm(a.q)===qn)&&alertas.length<10?'<button data-ac="1">Avisarme de esto</button>':'';
+  sg.hidden=!(v||al||crear);
+  sg.innerHTML=(al?'Mis alertas: '+al+' ':'')+crear+(v?(al?' ':'')+'Prueba con: '+SUG.map(t=>`<button data-s="${esc(t)}">${esc(t)}</button>`).join(''):'');
+}
+$('sug').onclick=e=>{const d=e.target.dataset;
+  if(d.s){$('q').value=d.s;repinta()}
+  else if(d.ac){alertas.unshift({q:$('q').value.trim(),v:Date.now()});ls.set('alertas',alertas);avisa('Alerta guardada en este dispositivo');pintaSug()}
+  else if(d.ad!==undefined){alertas.splice(+d.ad,1);ls.set('alertas',alertas);pintaSug()}
+  else if(d.al!==undefined){const a=alertas[+d.al];$('q').value=a.q;a.v=Date.now();ls.set('alertas',alertas);repinta()}};
 const repinta=()=>{vis=30;pinta()};
 
 $('lista').onclick=async e=>{
@@ -221,7 +234,7 @@ $('lista').onclick=async e=>{
 };
 $('chips').onclick=e=>{const k=e.target.closest('.chip')?.dataset.k;if(k){cat=k;repinta()}};
 let tm;$('q').oninput=()=>{clearTimeout(tm);tm=setTimeout(repinta,150)};$('q').onkeydown=e=>{if(e.key==='Enter')$('q').blur()};
-['plazo','fuente','orden','terr'].forEach(i=>$(i).onchange=repinta);$('mas').onclick=()=>{vis+=30;pinta()};
+['plazo','fuente','orden','terr','plz'].forEach(i=>$(i).onchange=repinta);$('mas').onclick=()=>{vis+=30;pinta()};
 $('fil').onclick=()=>{const p=$('panel');p.hidden=!p.hidden;$('fil').setAttribute('aria-expanded',!p.hidden)};
 $('gua').onclick=()=>{soloG=!soloG;desdeV=0;$('novb').textContent='Ver solo lo nuevo';repinta()};
 $('cie').onclick=()=>{soloC=!soloC;repinta()};
@@ -230,14 +243,14 @@ $('vc').onclick=()=>{const v=!$('lista').classList.contains('comp');$('lista').c
 if(ls.get('compacta')){$('lista').classList.add('comp');$('vc').setAttribute('aria-pressed',true)}
 addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();$('q').focus()}});
 $('not').onclick=async()=>{conN=!conN;if(conN&&!noticias){$('cnt').textContent='Cargando noticias…';try{noticias=abre(await baja('/datos/noticias.json'),1)}catch(_){conN=false;avisa('No se han podido cargar las noticias')}}repinta()};
-$('lim').onclick=()=>{$('q').value='';['terr','fuente'].forEach(i=>$(i).value='');$('plazo').value='0';$('orden').value='f';cat='todas';soloC=soloS=soloG=false;desdeV=0;$('novb').textContent='Ver solo lo nuevo';repinta()};
+$('lim').onclick=()=>{$('q').value='';['terr','fuente'].forEach(i=>$(i).value='');$('plazo').value='0';$('plz').value='0';$('orden').value='f';cat='todas';soloC=soloS=soloG=false;desdeV=0;$('novb').textContent='Ver solo lo nuevo';repinta()};
 
-const params=()=>{const u=new URLSearchParams();if($('q').value.trim())u.set('q',$('q').value.trim());if(cat!=='todas')u.set('c',cat);if($('plazo').value!=='0')u.set('p',$('plazo').value);if($('terr').value)u.set('t',$('terr').value);if($('orden').value!=='f')u.set('o',$('orden').value);if(soloC)u.set('a','1');return u.toString()};
+const params=()=>{const u=new URLSearchParams();if($('q').value.trim())u.set('q',$('q').value.trim());if(cat!=='todas')u.set('c',cat);if($('plazo').value!=='0')u.set('p',$('plazo').value);if($('terr').value)u.set('t',$('terr').value);if($('orden').value!=='f')u.set('o',$('orden').value);if($('plz').value!=='0')u.set('m',$('plz').value);if(soloC)u.set('a','1');return u.toString()};
 const pintaRec=()=>{const p=params();$('rec').hidden=!p&&!ls.get('mi-busqueda');$('rec').textContent=p===(ls.get('mi-busqueda')||'')?'Olvidar estos filtros':p?'Recordar estos filtros':'Olvidar los filtros guardados'};
 $('rec').onclick=()=>{const p=params();if(!p||p===ls.get('mi-busqueda')){ls.del('mi-busqueda');avisa('Filtros olvidados')}else{ls.set('mi-busqueda',p);avisa('La web se abrirá con estos filtros')}pintaRec()};
 function guardaURL(){const x=params();pintaRec();try{history.replaceState(null,'',x?'?'+x:location.pathname)}catch(_){}}
 const REC=ls.get('mi-busqueda'),UP=new URLSearchParams(location.search||(typeof REC==='string'?REC:''));
-if(UP.get('q'))$('q').value=UP.get('q');if(CATS[UP.get('c')])cat=UP.get('c');if(['1','3'].includes(UP.get('p')))$('plazo').value=UP.get('p');if(['a','c','p'].includes(UP.get('o')))$('orden').value=UP.get('o');soloC=UP.get('a')==='1';
+if(UP.get('q'))$('q').value=UP.get('q');if(CATS[UP.get('c')])cat=UP.get('c');if(['1','3'].includes(UP.get('p')))$('plazo').value=UP.get('p');if(['a','c','p'].includes(UP.get('o')))$('orden').value=UP.get('o');soloC=UP.get('a')==='1';if(['2','10','50','100'].includes(UP.get('m')))$('plz').value=UP.get('m');
 
 // Si la lista ligera fallara, se usa la copia completa del Worker
 const lista=()=>baja('/datos/lista.json',1).then(j=>[j,abre(j)]).catch(()=>baja(window.CONFIG&&CONFIG.DATA_URL).then(j=>{noticias=j.items.filter(d=>d.noticia).map(d=>prepara({...d,n:1}));return [{...j,activas:j.fuentes},j.items.filter(d=>!d.noticia&&/^https?:/.test(d.enlace)&&COL[d.categoria]).map(prepara)]}));
