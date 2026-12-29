@@ -284,6 +284,7 @@ if('IntersectionObserver' in window)new IntersectionObserver(e=>{if(e[0].isInter
 addEventListener('scroll',()=>{$('arr').hidden=scrollY<800;$('busca').classList.toggle('fija',scrollY>140)},{passive:true});$('arr').onclick=()=>scrollTo({top:0});
 // Instalar como aplicación
 let ins;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ins=e;$('ins').hidden=false});$('ins').onclick=async()=>{if(!ins)return;$('ins').hidden=true;ins.prompt();ins=null};
+addEventListener('offline',()=>avisa('Sin conexión: se muestra la última lista guardada'));addEventListener('online',()=>avisa('Conexión recuperada'));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 // Donación (enlace directo a PayPal, sin cargar scripts de terceros)
 const c=window.CONFIG||{};
