@@ -144,6 +144,8 @@ let tAviso;const avisa=t=>{$('aviso').textContent=t;$('aviso').hidden=false;clea
 function hace(f){const m=(Date.now()-f)/6e4;if(m<60)return 'hace '+Math.max(1,Math.round(m))+' min';if(m<1440)return 'hace '+Math.round(m/60)+' h';const d=Math.round(m/1440);return d<2?'ayer':'hace '+d+' días'}
 const diaCorto=f=>new Date(f+'T12:00Z').toLocaleDateString('es-ES',{day:'numeric',month:'short',...(f.slice(0,4)!==HOY.slice(0,4)?{year:'numeric'}:{}),timeZone:'UTC'});
 const faltan=f=>Math.round((Date.parse(f)-Date.parse(HOY))/DIA);
+// La misma noticia publicada por varios medios se muestra una vez, con "También en: ..."
+function agrupa(l){const m=new Map();for(const d of l.slice().sort((a,b)=>b.t-a.t)){const k=norm(d.titulo).replace(/[^a-z0-9]/g,'').slice(0,70);if(k.length<25)continue;const p=m.get(k);if(!p)m.set(k,d);else if(p.fuente!==d.fuente){d.oc=1;(p.otras??=[]).includes(d.fuente)||p.otras.push(d.fuente)}}}
 const prepara=d=>({...d,t:d.t||Date.parse(d.fecha),bus:norm([d.titulo,d.resumen||'',d.fuente,CATS[d.categoria],...(d.zonas||[])].join(' '))});
 // Cada fila de /datos/lista.json: [id, título, minuto, tipo, fuente, zonas, plazas, importe, cierre, resumen, enlace]
 const largo=u=>!u?'':u[0]==='~'?GOOGLE+u.slice(1):/^https?:/.test(u)?u:'';
@@ -157,7 +159,7 @@ const palabras=t=>norm(t).split(/[\s,;]+/).filter(Boolean).map(w=>w.length>4?w.r
 function filtra(sinCat){
   const q=palabras($('q').value),fu=$('fuente').value,te=$('terr').value,lim=Date.now()-(+$('plazo').value||7)*DIA;
   const base=soloG?guardadas.map(prepara):conN&&noticias?datos.concat(noticias):datos;
-  return base.filter(d=>(sinCat||cat==='todas'||d.categoria===cat)&&(soloG||d.t>=lim)&&d.t>desdeV&&(+$('plz').value<=(d.plazas||0))&&(!soloC||d.cierre>=HOY)&&(!soloS||(d.cierre>=HOY&&faltan(d.cierre)<=7))&&(!fu||d.fuente===fu)&&(!te||(d.zonas||[]).includes(te))&&q.every(w=>d.bus.includes(w)));
+  return base.filter(d=>(sinCat||cat==='todas'||d.categoria===cat)&&(soloG||d.t>=lim)&&d.t>desdeV&&(!d.oc||fu)&&(+$('plz').value<=(d.plazas||0))&&(!soloC||d.cierre>=HOY)&&(!soloS||(d.cierre>=HOY&&faltan(d.cierre)<=7))&&(!fu||d.fuente===fu)&&(!te||(d.zonas||[]).includes(te))&&q.every(w=>d.bus.includes(w)));
 }
 // Que un solo medio no ocupe la pantalla entera: se busca entre las 60 siguientes una fuente que no acabe de salir
 function reparte(l){
@@ -186,7 +188,7 @@ function resalta(t){
 }
 const lugar=z=>!z||!z.length?'':z.length>3?'Varias zonas':z[0];
 const carta=(d,i)=>`<article class="item${d.n?' n':''}" style="--c:${COL[d.categoria]}"><h2><a data-i="${i}" href="${esc(d.enlace||'#')}" target="_blank" rel="noopener nofollow">${resalta(d.titulo)}</a></h2>${hechos(d)}${d.resumen?`<p class="res">${esc(d.resumen.slice(0,160))}${d.resumen.length>160?'…':''}</p>`:''}
-<div class="pie-i"><div class="meta"><span class="tag">${d.n?'Noticia · ':''}${CATS[d.categoria]}</span>${lugar(d.zonas)?' · '+esc(lugar(d.zonas)):''} · ${esc(d.fuente)} · ${Date.now()-d.t<DIA?`<span class="nuevo">${hace(d.t)}</span>`:hace(d.t)}</div>
+<div class="pie-i"><div class="meta"><span class="tag">${d.n?'Noticia · ':''}${CATS[d.categoria]}</span>${lugar(d.zonas)?' · '+esc(lugar(d.zonas)):''} · ${esc(d.fuente)}${d.otras?` <span title="También en: ${esc(d.otras.join(', '))}">y ${d.otras.length} más</span>`:''} · ${Date.now()-d.t<DIA?`<span class="nuevo">${hace(d.t)}</span>`:hace(d.t)}</div>
 ${d.cierre>=HOY?`<button class="ca" data-i="${i}" aria-label="Añadir el plazo al calendario"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M12 13v5M9.500 15.500h5"/></svg></button>`:''}<button class="sv" data-i="${i}" aria-pressed="${guardadas.some(g=>g.titulo===d.titulo&&g.fuente===d.fuente)}" aria-label="Guardar"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg></button><button class="sh" data-i="${i}" aria-label="Compartir"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg></button></div></article>`;
 
 const activos=()=>[$('terr').value,$('plazo').value!=='0',$('orden').value!=='f',$('fuente').value,$('plz').value!=='0'].filter(Boolean).length;
@@ -269,7 +271,7 @@ if(UP.get('q'))$('q').value=UP.get('q');if(CATS[UP.get('c')])cat=UP.get('c');if(
 // Si la lista ligera fallara, se usa la copia completa del Worker
 const lista=()=>baja('/datos/lista.json',1).then(j=>[j,abre(j)]).catch(()=>baja(window.CONFIG&&CONFIG.DATA_URL).then(j=>{noticias=j.items.filter(d=>d.noticia).map(d=>prepara({...d,n:1}));return [{...j,activas:j.fuentes},j.items.filter(d=>!d.noticia&&/^https?:/.test(d.enlace)&&COL[d.categoria]).map(prepara)]}));
 lista().then(([j,l])=>{
-  datos=l;const cu={},zc={};datos.forEach(d=>{cu[d.fuente]=(cu[d.fuente]||0)+1;d.zonas.forEach(z=>zc[z]=(zc[z]||0)+1)});
+  datos=l;agrupa(datos);const cu={},zc={};datos.forEach(d=>{cu[d.fuente]=(cu[d.fuente]||0)+1;d.zonas.forEach(z=>zc[z]=(zc[z]||0)+1)});
   $('fuente').innerHTML='<option value="">Todas las fuentes</option>'+Object.entries(cu).sort((a,b)=>b[1]-a[1]).slice(0,80).map(([f,n])=>`<option value="${esc(f)}">${esc(f)} (${n})</option>`).join('');
   $('terr').innerHTML='<option value="">Toda España</option>'+Object.entries(zc).sort((a,b)=>a[0].localeCompare(b[0],'es')).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${n})</option>`).join('');
   const zt=UP.get('t');if(zt){const ops=[...$('terr').options],o=ops.find(o=>o.value===zt)||ops.find(o=>o.value&&norm(o.value).endsWith(norm(zt)));if(!o)$('terr').add(new Option(zt+' (0)',zt));$('terr').value=o?o.value:zt}
