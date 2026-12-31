@@ -7,7 +7,7 @@ window.CONFIG = {
   // Infolinks: tu PID y WSID (los da Infolinks al registrar el sitio; WSID suele ser 0)
   // Afiliados: tu ID de Amazon Afiliados (p. ej. "tuid-21"). Vacío = el bloque no se muestra.
   AMAZON_TAG: "k206-21",
-  // Otros programas: [{titulo:"Red Opositor", url:"https://...", texto:"Temarios y simulacros"}]
+  // Otros programas (opcional): [{titulo:"...", url:"https://...", texto:"..."}]
   AFILIADOS_EXTRA: [],
   INFOLINKS_PID: "",
   INFOLINKS_WSID: "0"
