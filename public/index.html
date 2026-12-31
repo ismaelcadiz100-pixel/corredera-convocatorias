@@ -53,6 +53,11 @@ h1{margin:0;font-size:clamp(1.05rem,3.2vw + .5rem,2rem);line-height:1.2}.logo{wi
 
 .busca{position:sticky;top:0;z-index:7;background:var(--bg);margin:0 -16px;padding:10px 16px 8px;border-bottom:1px solid transparent}.busca.fija{border-color:var(--bd)}
 .fila{display:flex;gap:8px}.fila input{flex:1;min-width:0}
+.fila input#q{min-height:54px;font-size:1.06rem;padding:12px 14px 12px 46px;border:2px solid var(--ac);border-radius:14px;box-shadow:0 2px 10px rgba(11,107,203,.14);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7686' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 14px center/22px}
+.fila input#q:focus{outline:3px solid color-mix(in srgb,var(--ac) 35%,transparent);outline-offset:1px}
+.fila #fil{min-height:54px;border-radius:14px;padding:0 16px;font-weight:600}
+@media(max-width:420px){.fila input#q{padding:12px 8px 12px 40px;background-position:12px center;background-size:20px;font-size:1rem}.fila #fil{padding:0 12px}}
+@media(min-width:760px){.fila input#q{min-height:60px;font-size:1.15rem;padding-left:52px;background-position:18px center;background-size:24px}.fila #fil{min-height:60px;padding:0 22px}}
 input[type=search],select{padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);min-height:46px;min-width:0;width:100%}
 .btn{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:0 14px;min-height:46px;white-space:nowrap}.btn[aria-expanded=true],.btn.on{border-color:var(--ac);color:var(--ac)}
 #panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}#panel label{font-size:.82rem;color:var(--mut)}#panel select{margin-top:2px;color:var(--tx)}
@@ -121,7 +126,7 @@ footer{color:var(--mut);font-size:.85rem;text-align:center;padding:16px 16px cal
 <header><div class="w"><h1><svg class="logo" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M7 2v3M10 2v3M13 2v3"/></svg>Corredera de Convocatorias</h1>
 <div class="sub" id="act">Empleo, oposiciones, ayudas, becas y subvenciones de toda España</div></div></header>
 <main>
-<div class="busca" id="busca"><div class="fila"><input id="q" type="search" aria-label="Buscar convocatorias" enterkeyhint="search" autocomplete="off" placeholder="Puesto, ayuda o municipio"><button class="btn" id="fil" aria-expanded="false" aria-controls="panel">Filtros</button></div>
+<div class="busca" id="busca"><div class="fila"><input id="q" type="search" aria-label="Buscar convocatorias" enterkeyhint="search" autocomplete="off" placeholder="Puesto, ayuda o ciudad"><button class="btn" id="fil" aria-expanded="false" aria-controls="panel">Filtros</button></div>
 <div class="sug" id="sug" hidden></div>
 <div id="panel" hidden>
 <label>Territorio<select id="terr"><option value="">Toda España</option></select></label>
