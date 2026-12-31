@@ -19,11 +19,11 @@ const il = /INFOLINKS_PID:\s*"\d+"/.test(config);
 const IL = il ? ' https://*.infolinks.com https://*.infolinks.net' : '';
 export const csp = [
   "default-src 'self'",
-  `script-src 'self' ${[...huellas].sort().join(' ')} https://static.cloudflareinsights.com${IL}`,
+  `script-src 'self' ${[...huellas].sort().join(' ')} https://static.cloudflareinsights.com https://news.google.com${IL}`,
   `style-src 'self' 'unsafe-inline'${il ? ' https://*.infolinks.com' : ''}`,
   "img-src 'self' data: https:",
-  `connect-src 'self' https://corredera-feeds.ismaelcadiz100.workers.dev https://cloudflareinsights.com${il ? ' https://*.infolinks.com' : ''}`,
-  il ? 'frame-src https://*.infolinks.com' : "frame-src 'none'",
+  `connect-src 'self' https://corredera-feeds.ismaelcadiz100.workers.dev https://cloudflareinsights.com https://news.google.com${il ? ' https://*.infolinks.com' : ''}`,
+  `frame-src https://news.google.com https://accounts.google.com${il ? ' https://*.infolinks.com' : ''}`,
   "object-src 'none'", "base-uri 'self'", "form-action 'none'", "frame-ancestors 'none'",
   "manifest-src 'self'", "worker-src 'self'", 'upgrade-insecure-requests',
 ].join('; ');
