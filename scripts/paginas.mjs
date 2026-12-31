@@ -52,6 +52,10 @@ h1{font-size:clamp(1.3rem,4vw + .5rem,2rem);margin:.4em 0 .2em;line-height:1.2}h
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .mapa{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;max-width:640px;margin:0 auto}.mapa a{aspect-ratio:1;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:var(--tx);font-size:.68rem;line-height:1.15;border:1px solid var(--bd);background:var(--card)}.mapa a b{font-size:.82rem}.mapa a.q1{background:color-mix(in srgb,var(--brand) 15%,var(--card))}.mapa a.q2{background:color-mix(in srgb,var(--brand) 35%,var(--card))}.mapa a.q3{background:color-mix(in srgb,var(--brand) 60%,var(--card));color:#fff}.mapa a.q4{background:var(--brand);color:#fff}.mapa a:hover,.mapa a:focus-visible{outline:3px solid #f59e0b;outline-offset:1px}.mapa-n{text-align:center;color:var(--mut);font-size:.85rem}
 @media(min-width:560px){.mapa a{font-size:.78rem}.mapa a b{font-size:.98rem}}
+.ads:not(:empty){display:grid;gap:10px;grid-template-columns:1fr;margin:22px 0}@media(min-width:760px){.ads:not(:empty){grid-template-columns:1fr 1fr}}
+.ad{background:var(--card);border:1px dashed var(--bd);border-radius:12px;text-align:left;min-width:0}.ad-e{display:block;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);padding:8px 14px 0}
+.ad-a{display:flex;flex-direction:column;gap:4px;padding:6px 14px 12px;color:var(--tx);text-decoration:none;min-height:44px;overflow-wrap:anywhere}.ad-a b{color:var(--ac);font-size:1rem}.ad-a span{color:var(--mut);font-size:.9rem}.ad-b{font-style:normal;font-weight:600;color:var(--ac);font-size:.9rem;padding-top:2px}.ad-a:hover b,.ad-a:focus-visible .ad-b{text-decoration:underline}
+@media print{.ads{display:none!important}}
 @media(forced-colors:active){.b i{background:CanvasText}.tabs a{border:1px solid CanvasText}}`;
 
 export const SCRIPT_TEMA = 'try{var d=document.documentElement,t=localStorage.getItem("tema"),q=localStorage.getItem("paleta");if(t)d.dataset.tema=JSON.parse(t);if(q)d.dataset.paleta=JSON.parse(q)}catch(e){}';
@@ -71,7 +75,7 @@ function marco({ ruta, titulo, desc, h1, cuerpo, indexar = true, miga = [], rss,
 <body><a class="skip" href="#main">Saltar al contenido</a><header><div class="w"><nav class="miga" aria-label="Ruta">${migas.slice(0, -1).map(([n, u]) => `<a href="${u}">${esc(n)}</a>`).join(' › ')}</nav><h1>${esc(h1)}</h1><div>${esc(desc)}</div></div></header>
 <main id="main">${tabs}${cuerpo}</main>
 <footer><button class="lnk" id="tm" hidden></button> · <button class="lnk" id="cl" hidden></button><br>Corredera de Convocatorias · <a href="/">Buscador</a> · <a href="/estadisticas">Estadísticas</a> · <a href="/legal#aviso">Aviso legal</a> · <a href="/legal#privacidad">Privacidad</a><br>Cada enlace lleva a la fuente original: comprueba siempre las bases y los plazos oficiales.</footer>${CAFE}<script>${SCRIPT_BOTONES}</script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"8a11158106d44a8aa41089e414e3b4bf"}'></script></body></html>`;
+<script src="/config.js"></script><script src="/afiliados.js" defer></script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"8a11158106d44a8aa41089e414e3b4bf"}'></script></body></html>`;
 }
 
 // Mapa de cuadros: cada provincia (o comunidad de una sola provincia) en su sitio aproximado, con la matrícula como etiqueta
