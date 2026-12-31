@@ -41,6 +41,19 @@
     {k:'Idiomas',t:'Prepara inglés B1, B2 o C1',d:'Material para acreditar tu nivel de inglés.',u:amz('preparación inglés B2'),b:'Ver material'},
     {k:'Estudio',t:'Material de estudio y papelería',d:'Cuadernos, subrayadores y todo para tu preparación.',u:amz('material de estudio'),b:'Ver material'},
     {k:'Autónomos',t:'Guías para autónomos y emprendedores',d:'Aprende a gestionar tu actividad y tus ayudas.',u:amz('guía autónomos libro'),b:'Ver guías'},
+    {k:'Oposiciones',t:'Calculadoras y material de examen',d:'Calculadoras, bolígrafos y todo lo permitido para el día del examen. Comprueba antes las bases de tu convocatoria.',u:amz('calculadora científica'),b:'Ver calculadoras'},
+    {k:'Estudio',t:'Lámparas y accesorios de escritorio',d:'Una buena luz para estudiar o teletrabajar.',u:amz('lámpara escritorio led'),b:'Ver lámparas'},
+    {k:'Estudio',t:'Auriculares con micrófono',d:'Para entrevistas y pruebas por videollamada.',u:amz('auriculares con micrófono'),b:'Ver auriculares'},
+    {k:'Estudio',t:'Lectores Kindle',d:'Lleva tus temarios y libros en un solo dispositivo.',u:amz('kindle'),b:'Ver Kindle'},
+    {k:'Empleo',t:'Libros para mejorar tu currículum',d:'Guías para redactar un buen CV y buscar trabajo.',u:amz('curriculum vitae libro'),b:'Ver libros'},
+    {k:'Estudio',t:'Técnicas de estudio y memoria',d:'Libros para estudiar mejor y retener más.',u:amz('técnicas de estudio libro'),b:'Ver libros'},
+    {k:'Oposiciones',t:'Constitución y leyes básicas',d:'Códigos básicos para tus oposiciones.',u:amz('código básico constitución'),b:'Ver códigos'},
+    {k:'Idiomas',t:'Diccionarios y gramática',d:'Material para reforzar idiomas y acreditar tu nivel.',u:amz('gramática inglesa libro'),b:'Ver libros'},
+    {k:'Autónomos',t:'Finanzas personales y contabilidad',d:'Entiende tus cuentas y tus ayudas.',u:amz('finanzas personales libro'),b:'Ver libros'},
+    {k:'Estudio',t:'Mochilas y portátiles de estudio',d:'Material para llevar tus apuntes a todas partes.',u:amz('mochila portátil'),b:'Ver mochilas'},
+    {k:'Recomendado',t:'Rastreador Qoosea para mascotas y objetos',d:'Rastreador sin suscripción para llaves, equipaje o mascotas.',u:'https://amzn.to/4k0y12w',b:'Ver en Amazon'},
+    {k:'Recomendado',t:'Cinta adhesiva de doble cara',d:'Cinta transparente de doble cara (6 m) para el hogar o la oficina.',u:'https://amzn.to/4unck05',b:'Ver en Amazon'},
+    {k:'Recomendado',t:'Kit de disfraz de agente de seguridad',d:'Accesorios de disfraz para fiestas y carnaval.',u:'https://amzn.to/4uxRuev',b:'Ver en Amazon'},
     {k:'Recomendado',t:'Mini PC NiPoGi AK1PLUS',d:'Mini ordenador con Windows 11 Pro, 12 GB de RAM y 256 GB de SSD.',u:'https://amzn.to/4h0hxoW',b:'Ver en Amazon'},
     {k:'Recomendado',t:'Tarjeta microSD Netac de 128 GB',d:'Almacenamiento extra para móvil, cámara o tableta.',u:'https://amzn.to/49INyy2',b:'Ver en Amazon'}
   ];
@@ -50,10 +63,14 @@
   function fijos(){
     document.querySelectorAll('.ads').forEach(function(o){if(!o.dataset.ok){o.dataset.ok=1;o.innerHTML=ad()+ad()}});
     var cnt=document.getElementById('cnt');
-    if(cnt&&!document.getElementById('ad-top')){var d=document.createElement('div');d.id='ad-top';d.className='ads';d.dataset.ok=1;d.innerHTML=ad();cnt.parentNode.parentNode.insertBefore(d,cnt.parentNode)}
+    if(cnt&&!document.getElementById('ad-top')){var d=document.createElement('div');d.id='ad-top';d.className='ads';d.dataset.ok=1;d.innerHTML=ad()+ad();cnt.parentNode.parentNode.insertBefore(d,cnt.parentNode)}
     if(!cnt&&!document.getElementById('ad-top')){var tb=document.querySelector('main .tabs');if(tb){var d2=document.createElement('div');d2.id='ad-top';d2.className='ads';d2.dataset.ok=1;d2.innerHTML=ad();tb.after(d2)}}
     var f=document.querySelector('footer');
     if(f&&!document.getElementById('ad-pie')){var p=document.createElement('div');p.id='ad-pie';p.className='ads';p.dataset.ok=1;p.innerHTML=ad()+ad();f.parentNode.insertBefore(p,f)}
+    if(!document.getElementById('ad-mid')){
+      var hs=[].filter.call(document.querySelectorAll('main > h2, main > section.info'),function(x){return x.id!=='recursos'}),pr=!!document.getElementById('lista');
+      hs.slice(pr?0:1,pr?6:8).forEach(function(h,i){if(!pr||i%2===0){var m=document.createElement('div');m.className='ads';m.dataset.ok=1;m.innerHTML=ad();h.parentNode.insertBefore(m,h)}});
+      var mk=document.createElement('span');mk.id='ad-mid';mk.hidden=true;document.body.appendChild(mk)}
     var r=document.getElementById('recursos');
     if(r&&!document.getElementById('ad-rec')){var q=document.createElement('div');q.id='ad-rec';q.className='ads';q.dataset.ok=1;q.innerHTML=ad();r.parentNode.insertBefore(q,r.nextSibling)}
   }
@@ -63,7 +80,7 @@
     try{
       L.querySelectorAll(':scope>.ad').forEach(function(a){a.remove()});
       var it=L.querySelectorAll(':scope>.item:not(.hueco)'),k=0;
-      for(var i=7;i<it.length;i+=8){var t=document.createElement('div');t.className='ad-fila';t.innerHTML=ad();it[i].after(t);if(++k>=12)break}
+      for(var i=4;i<it.length;i+=5){var t=document.createElement('div');t.className='ad-fila';t.innerHTML=(k%2?ad()+ad():ad());it[i].after(t);if(++k>=24)break}
     }finally{busy=false}
   }
   fijos();
