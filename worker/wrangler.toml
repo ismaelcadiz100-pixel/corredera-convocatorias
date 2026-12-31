@@ -1,0 +1,13 @@
+# Worker "corredera-activos": contador de visitantes activos (Durable Object). Se despliega desde GitHub con .github/workflows/activos.yml.
+# El proyecto Pages lo usa con el enlace (binding) ACT -> corredera-activos_Activos (ya configurado en Pages; persiste entre despliegues).
+name = "corredera-activos"
+main = "activos.js"
+compatibility_date = "2025-07-01"
+
+[[durable_objects.bindings]]
+name = "ACT"
+class_name = "Activos"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Activos"]
