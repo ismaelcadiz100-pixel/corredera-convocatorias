@@ -9,7 +9,7 @@
     ['Becas y estudios',[['Aprender inglés (B1, B2, C1)','preparación inglés B2'],['Técnicas de estudio','técnicas de estudio libro'],['Material de estudio y papelería','material de estudio']]],
     ['Ayudas y emprendimiento',[['Guías para autónomos','guía autónomos libro'],['Contabilidad y finanzas personales','finanzas personales libro']]]
   ];
-  var P=[['Mini PC NiPoGi','https://amzn.to/4h0hxoW'],['Tarjeta de memoria Netac','https://amzn.to/49INyy2'],['Rastreador Qoosea','https://amzn.to/4k0y12w'],['Accesorios de seguridad Neuytiky','https://amzn.to/4uxRuev'],['Cinta adhesiva transparente multiusos','https://amzn.to/4unck05']];
+  var P=[['Mini PC NiPoGi AK1PLUS (Windows 11 Pro, 12 GB, 256 GB)','https://amzn.to/4h0hxoW'],['Tarjeta microSD Netac de 128 GB','https://amzn.to/49INyy2'],['Rastreador Qoosea para mascotas y objetos (sin suscripción)','https://amzn.to/4k0y12w'],['Kit de disfraz de agente de seguridad (Neuytiky)','https://amzn.to/4uxRuev'],['Cinta adhesiva de doble cara transparente (6 m)','https://amzn.to/4unck05']];
   var e=function(s){return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})};
   var h='<h2>Recursos para prepararte</h2><p class="aviso-af">Son enlaces de afiliado: si compras a través de ellos recibimos una pequeña comisión, sin coste extra para ti. No condiciona qué convocatorias mostramos.</p>';
   enl.forEach(function(x){if(/^https:\/\//.test(x.url))h+='<p><a href="'+e(x.url)+'" target="_blank" rel="sponsored noopener nofollow"><b>'+e(x.titulo)+'</b></a> — '+e(x.texto||'')+'</p>'});
@@ -30,9 +30,9 @@
   var tg=function(u){return u+(u.indexOf('?')<0?'?':'&')+'tag='+encodeURIComponent(tag)};
   var A=[
     {k:'Amazon Prime',t:'Prueba Amazon Prime gratis',d:'Envíos rápidos, Prime Video y más durante el periodo de prueba.',u:tg('https://www.amazon.es/pruebaprime'),b:'Probar gratis'},
-    {k:'Estudiantes',t:'Prime para estudiantes',d:'Prueba ampliada y precio reducido si estás estudiando.',u:tg('https://www.amazon.es/joinstudent'),b:'Ver oferta'},
-    {k:'Audiolibros',t:'Audible: audiolibros y podcasts',d:'Estudia o prepara entrevistas mientras vas de camino. Consulta la prueba disponible.',u:tg('https://www.amazon.es/hz/audible/mlp/mdp/discovery?actionCode=AMSTM1450129210001'),b:'Ver Audible'},
-    {k:'Lectura',t:'Kindle Unlimited',d:'Miles de libros y temarios digitales. Consulta la prueba disponible.',u:tg('https://www.amazon.es/kindleunlimited'),b:'Ver Kindle Unlimited'},
+    {k:'Estudiantes',t:'Prime para estudiantes',d:'Consulta las condiciones y la prueba disponibles para estudiantes.',u:tg('https://www.amazon.es/joinstudent'),b:'Ver oferta'},
+    {k:'Audiolibros',t:'Audible: audiolibros y podcasts',d:'Escucha audiolibros mientras vas de camino. Consulta la prueba disponible.',u:tg('https://www.amazon.es/hz/audible/mlp/mdp/discovery?actionCode=AMSTM1450129210001'),b:'Ver Audible'},
+    {k:'Lectura',t:'Kindle Unlimited',d:'Miles de libros digitales para leer en Kindle. Consulta la prueba disponible.',u:tg('https://www.amazon.es/kindleunlimited'),b:'Ver Kindle Unlimited'},
     {k:'Series y películas',t:'Prime Video',d:'Series y películas incluidas con Prime. Consulta la prueba disponible.',u:tg('https://www.primevideo.com/'),b:'Ver Prime Video'},
     {k:'Música',t:'Amazon Music Unlimited',d:'Música sin anuncios para concentrarte. Consulta la prueba disponible.',u:tg('https://www.amazon.es/gp/dmusic/promotions/AmazonMusicUnlimited'),b:'Ver Music Unlimited'},
     {k:'Oposiciones',t:'Temarios y libros de oposiciones',d:'Encuentra el temario de tu oposición en Amazon.',u:amz('temario oposiciones'),b:'Buscar temarios'},
@@ -41,8 +41,8 @@
     {k:'Idiomas',t:'Prepara inglés B1, B2 o C1',d:'Material para acreditar tu nivel de inglés.',u:amz('preparación inglés B2'),b:'Ver material'},
     {k:'Estudio',t:'Material de estudio y papelería',d:'Cuadernos, subrayadores y todo para tu preparación.',u:amz('material de estudio'),b:'Ver material'},
     {k:'Autónomos',t:'Guías para autónomos y emprendedores',d:'Aprende a gestionar tu actividad y tus ayudas.',u:amz('guía autónomos libro'),b:'Ver guías'},
-    {k:'Recomendado',t:'Mini PC NiPoGi',d:'Un equipo compacto para estudiar y teletrabajar.',u:'https://amzn.to/4h0hxoW',b:'Ver en Amazon'},
-    {k:'Recomendado',t:'Tarjeta de memoria Netac',d:'Almacenamiento extra para tus documentos y fotos.',u:'https://amzn.to/49INyy2',b:'Ver en Amazon'}
+    {k:'Recomendado',t:'Mini PC NiPoGi AK1PLUS',d:'Mini ordenador con Windows 11 Pro, 12 GB de RAM y 256 GB de SSD.',u:'https://amzn.to/4h0hxoW',b:'Ver en Amazon'},
+    {k:'Recomendado',t:'Tarjeta microSD Netac de 128 GB',d:'Almacenamiento extra para móvil, cámara o tableta.',u:'https://amzn.to/49INyy2',b:'Ver en Amazon'}
   ];
   var n=Math.floor(Math.random()*A.length);
   function ad(){var x=A[n++%A.length];
