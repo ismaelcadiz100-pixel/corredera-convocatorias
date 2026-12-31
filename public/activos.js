@@ -4,7 +4,7 @@
 (function () {
   if (window.__activos) return; window.__activos = 1;
   var b = crypto.getRandomValues(new Uint8Array(12)), sid = '';
-  for (var i = 0; i < b.length; i++) sid += (b[i] % 36).toString(36);
+  for (var i = 0; i < b.length; i++) sid += (b[i] + 256).toString(16).slice(1);
   var el = null, fallos = 0, parado = false, ultimo = 0, lider = false, n = 0, vistoPar = 0, bc = null;
   try { bc = new BroadcastChannel('activos'); } catch (e) {}
   var visible = function () { return document.visibilityState === 'visible'; };
