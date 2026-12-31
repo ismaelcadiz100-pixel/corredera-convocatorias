@@ -20,9 +20,10 @@ const IL = il ? ' https://*.infolinks.com https://*.infolinks.net' : '';
 export const csp = [
   "default-src 'self'",
   `script-src 'self' ${[...huellas].sort().join(' ')} https://static.cloudflareinsights.com https://news.google.com${IL}`,
-  `style-src 'self' 'unsafe-inline'${il ? ' https://*.infolinks.com' : ''}`,
+  `style-src 'self' 'unsafe-inline' https://news.google.com${il ? ' https://*.infolinks.com' : ''}`,
+  "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: https:",
-  `connect-src 'self' wss://convocatorias.xyz wss://www.convocatorias.xyz wss://corredera-convocatorias.pages.dev https://corredera-feeds.ismaelcadiz100.workers.dev https://cloudflareinsights.com https://news.google.com${il ? ' https://*.infolinks.com' : ''}`,
+  `connect-src 'self' wss://convocatorias.xyz wss://www.convocatorias.xyz wss://corredera-convocatorias.pages.dev https://corredera-feeds.ismaelcadiz100.workers.dev https://cloudflareinsights.com https://news.google.com https://play.google.com${il ? ' https://*.infolinks.com' : ''}`,
   `frame-src https://news.google.com https://accounts.google.com${il ? ' https://*.infolinks.com' : ''}`,
   "object-src 'none'", "base-uri 'self'", "form-action 'none'", "frame-ancestors 'none'",
   "manifest-src 'self'", "worker-src 'self'", 'upgrade-insecure-requests',
