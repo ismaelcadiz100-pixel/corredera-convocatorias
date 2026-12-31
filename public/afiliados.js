@@ -63,7 +63,6 @@
   function fijos(){
     document.querySelectorAll('.ads').forEach(function(o){if(!o.dataset.ok){o.dataset.ok=1;o.innerHTML=ad()+ad()}});
     var cnt=document.getElementById('cnt');
-    if(cnt&&!document.getElementById('ad-top')){var d=document.createElement('div');d.id='ad-top';d.className='ads';d.dataset.ok=1;d.innerHTML=ad()+ad();cnt.parentNode.parentNode.insertBefore(d,cnt.parentNode)}
     if(!cnt&&!document.getElementById('ad-top')){var tb=document.querySelector('main .tabs');if(tb){var d2=document.createElement('div');d2.id='ad-top';d2.className='ads';d2.dataset.ok=1;d2.innerHTML=ad();tb.after(d2)}}
     var f=document.querySelector('footer');
     if(f&&!document.getElementById('ad-pie')){var p=document.createElement('div');p.id='ad-pie';p.className='ads';p.dataset.ok=1;p.innerHTML=ad()+ad();f.parentNode.insertBefore(p,f)}
@@ -80,7 +79,7 @@
     try{
       L.querySelectorAll(':scope>.ad').forEach(function(a){a.remove()});
       var it=L.querySelectorAll(':scope>.item:not(.hueco)'),k=0;
-      for(var i=4;i<it.length;i+=5){var t=document.createElement('div');t.className='ad-fila';t.innerHTML=(k%2?ad()+ad():ad());it[i].after(t);if(++k>=24)break}
+      for(var i=2;i<it.length;i+=5){var t=document.createElement('div');t.className='ad-fila';t.innerHTML=(k%2&&k>1?ad()+ad():ad());it[i].after(t);if(++k>=24)break}
     }finally{busy=false}
   }
   fijos();
