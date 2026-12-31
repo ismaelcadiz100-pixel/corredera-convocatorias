@@ -15,8 +15,8 @@
   enl.forEach(function(x){if(/^https:\/\//.test(x.url))h+='<p><a href="'+e(x.url)+'" target="_blank" rel="sponsored noopener nofollow"><b>'+e(x.titulo)+'</b></a> — '+e(x.texto||'')+'</p>'});
   if(tag)G.forEach(function(g){h+='<h3>'+e(g[0])+'</h3><nav class="nav" aria-label="'+e(g[0])+'">'+g[1].map(function(i){return '<a href="'+e(amz(i[1]))+'" target="_blank" rel="sponsored noopener nofollow">'+e(i[0])+'</a>'}).join('')+'</nav>'});
   if(tag)h+='<h3>Otros productos recomendados</h3><nav class="nav" aria-label="Otros productos">'+P.map(function(i){return '<a href="'+e(i[1])+'" target="_blank" rel="sponsored noopener nofollow">'+e(i[0])+'</a>'}).join('')+'</nav>';
-  if(tag){var M=[['Prueba gratuita de Amazon Prime','https://www.amazon.es/pruebaprime'],['Amazon Prime para estudiantes','https://www.amazon.es/joinstudent']];
-    h+='<h3>Membresías con prueba gratuita</h3><nav class="nav" aria-label="Membresías">'+M.map(function(i){return '<a href="'+e(i[1]+'?tag='+encodeURIComponent(tag))+'" target="_blank" rel="sponsored noopener nofollow">'+e(i[0])+'</a>'}).join('')+'</nav>'}
+  if(tag){var M=[['Prueba gratuita de Amazon Prime','https://www.amazon.es/pruebaprime'],['Amazon Prime para estudiantes','https://www.amazon.es/joinstudent'],['Prueba gratuita de Prime Video','https://www.primevideo.com/'],['Prueba gratuita de Amazon Music Unlimited','https://www.amazon.es/gp/dmusic/promotions/AmazonMusicUnlimited'],['Prueba gratuita de Kindle Unlimited','https://www.amazon.es/kindleunlimited'],['Prueba gratuita de Audible (audiolibros)','https://www.amazon.es/hz/audible/mlp/mdp/discovery?actionCode=AMSTM1450129210001']];
+    h+='<h3>Membresías con prueba gratuita</h3><nav class="nav" aria-label="Membresías">'+M.map(function(i){return '<a href="'+e(i[1]+(i[1].indexOf('?')<0?'?':'&')+'tag='+encodeURIComponent(tag))+'" target="_blank" rel="sponsored noopener nofollow">'+e(i[0])+'</a>'}).join('')+'</nav>'}
   h+='<p><small>Como afiliado de Amazon, obtenemos ingresos por las compras adscritas que cumplen los requisitos aplicables.</small></p>';
   sec.innerHTML=h;sec.hidden=false;
 })();
