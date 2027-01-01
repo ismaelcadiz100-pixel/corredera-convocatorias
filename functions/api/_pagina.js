@@ -1,0 +1,5 @@
+// Página mínima para las respuestas de confirmar/baja (con su propia CSP: sin scripts).
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const pagina = (titulo, texto, status = 200, extra = '') => new Response(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(titulo)} · Corredera de Convocatorias</title>
+<style>body{font-family:system-ui,Arial,sans-serif;max-width:32rem;margin:12vh auto;padding:0 1rem;color:#1c2530}h1{font-size:1.4rem}a.b{display:inline-block;background:#0b6bcb;color:#fff;padding:.7rem 1.1rem;border-radius:8px;text-decoration:none}</style>
+<h1>${esc(titulo)}</h1><p>${esc(texto)}</p>${extra}<p><a href="/">Volver a convocatorias.xyz</a></p>`, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' } });
