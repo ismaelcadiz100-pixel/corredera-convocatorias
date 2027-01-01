@@ -351,5 +351,43 @@
   "u": "https://www.amazon.es/dp/B0DM5DK8SQ",
   "id": "mini-grabadora-magnetica-dizerlin-activada-por-voz",
   "w": "clase|curso|formaci|examen|estudi|reuni|entrevista|docente|máster"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Mira tu casa desde el móvil: cámara WiFi en un cargador USB",
+  "d": "Cargador USB funcional con cámara 1920x1080, detección de movimiento con aviso en la app, grabación en bucle y en microSD de hasta 128 GB (no incluida). Sin visión nocturna según la descripción del vendedor. Úsala solo en tu propio espacio y respetando la privacidad de los demás.",
+  "b": "Ver detalles en Amazon",
+  "u": "https://www.amazon.es/dp/B0HTCQ2GFV",
+  "g": "camara",
+  "id": "camara-wifi-full-hd-dentro-de-un-cargador-usb-surkos-charger",
+  "w": "camara|vigil|hogar"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Graba sin WiFi ni app: cámara con forma de mechero",
+  "d": "Pack con microSD de 32 GB, lector y adaptador OTG: graba vídeo Full HD con audio, sin WiFi ni app, con batería recargable y botón de grabación. Úsala solo en tu propio espacio y respetando la privacidad de los demás.",
+  "b": "Ver detalles en Amazon",
+  "u": "https://www.amazon.es/dp/B0H967RCL5",
+  "g": "camara",
+  "id": "camara-full-hd-con-forma-de-mechero-surkos-mdl01n",
+  "w": "camara|viaje"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Transcribe reuniones y clases con IA: grabadora NEWYES",
+  "d": "Transcripción y resumen con IA desde la app (13 idiomas), traducción en más de 140 idiomas y reducción de ruido, con grabación con un solo botón. Graba solo con permiso de las personas grabadas.",
+  "b": "Ver detalles en Amazon",
+  "u": "https://www.amazon.es/dp/B0G8FCDNV1",
+  "id": "grabadora-de-voz-con-ia-newyes",
+  "w": "clase|curso|formaci|examen|estudi|reuni|entrevista|docente|idioma"
+ },
+ {
+  "k": "Recomendado",
+  "t": "¿Te preocupa tu privacidad? Detector antiespía K19",
+  "d": "Detecta señales de RF de cámaras WiFi, micrófonos GSM y rastreadores, con buscador de lentes por LED rojo, alarma de vibración y batería recargable USB-C de hasta 1,5 horas. Incluye guía digital del fabricante.",
+  "b": "Ver detalles en Amazon",
+  "u": "https://www.amazon.es/dp/B0GZNHGYZF",
+  "id": "detector-antiespia-k19-camaras-microfonos-y-gps",
+  "w": "viaje|alquiler|vivienda|hotel"
  }
 ]
