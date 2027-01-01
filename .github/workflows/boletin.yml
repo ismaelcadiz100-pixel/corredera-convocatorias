@@ -1,0 +1,25 @@
+# Prepara el borrador del boletín semanal (NO envía nada). Se puede lanzar a mano desde Actions o sale solo los lunes.
+# El resultado se guarda en la rama "boletin": boletin.html (para pegar en el correo), boletin.txt y asunto.txt.
+name: Boletín semanal (borrador)
+on:
+  schedule: [{cron: '23 6 * * 1'}]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  borrador:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 20}
+      - run: node scripts/boletin.mjs boletin-salida
+      - name: Guardar el borrador en la rama "boletin"
+        run: |
+          git config user.name "convocatorias-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git checkout --orphan boletin
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          git add -f boletin-salida/boletin.html boletin-salida/boletin.txt boletin-salida/asunto.txt
+          git commit -qm "Borrador del boletín $(date -u +%F)"
+          git push -f origin boletin
