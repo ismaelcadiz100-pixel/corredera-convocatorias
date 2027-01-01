@@ -14,10 +14,10 @@ if (!bd) { bd = await cf('POST', '/d1/database', { name: BD }); console.log('Bas
 for (const q of readFileSync(new URL('../migraciones/suscriptores.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '').split(';').map((s) => s.trim()).filter(Boolean)) await cf('POST', `/d1/database/${bd.uuid}/query`, { sql: q });
 console.log('Esquema aplicado');
 const proyecto = await cf('GET', '/pages/projects/' + PROYECTO);
-const prod = proyecto.deployment_configs.production;
+const prod = proyecto.deployment_configs.production, prev = proyecto.deployment_configs.preview;
 if (prod.d1_databases?.DB_BOLETIN?.id === bd.uuid) console.log('Pages ya tiene la conexión DB_BOLETIN');
 else {
-  await cf('PATCH', '/pages/projects/' + PROYECTO, { deployment_configs: { production: { ...prod, d1_databases: { ...(prod.d1_databases || {}), DB_BOLETIN: { id: bd.uuid } } } } });
+  await cf('PATCH', '/pages/projects/' + PROYECTO, { deployment_configs: { preview: prev, production: { ...prod, d1_databases: { ...(prod.d1_databases || {}), DB_BOLETIN: { id: bd.uuid } } } } });
   const despues = (await cf('GET', '/pages/projects/' + PROYECTO)).deployment_configs.production;
   if (despues.d1_databases?.DB_BOLETIN?.id !== bd.uuid) throw new Error('La conexión DB_BOLETIN no quedó guardada');
   for (const k of Object.keys(prod.durable_object_namespaces || {})) if (!despues.durable_object_namespaces?.[k]) throw new Error('Se perdió la conexión ' + k + ' de Pages: revisar a mano');
