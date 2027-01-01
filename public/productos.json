@@ -1,0 +1,267 @@
+[
+ {
+  "k": "Amazon Prime",
+  "t": "Prueba Amazon Prime gratis",
+  "d": "Envíos rápidos, Prime Video y más durante el periodo de prueba.",
+  "b": "Probar gratis",
+  "u": "https://www.amazon.es/pruebaprime"
+ },
+ {
+  "k": "Estudiantes",
+  "t": "Prime para estudiantes",
+  "d": "Consulta las condiciones y la prueba disponibles para estudiantes.",
+  "b": "Ver oferta",
+  "u": "https://www.amazon.es/joinstudent"
+ },
+ {
+  "k": "Audiolibros",
+  "t": "Audible: audiolibros y podcasts",
+  "d": "Escucha audiolibros mientras vas de camino. Consulta la prueba disponible.",
+  "b": "Ver Audible",
+  "u": "https://www.amazon.es/hz/audible/mlp/mdp/discovery?actionCode=AMSTM1450129210001"
+ },
+ {
+  "k": "Lectura",
+  "t": "Kindle Unlimited",
+  "d": "Miles de libros digitales para leer en Kindle. Consulta la prueba disponible.",
+  "b": "Ver Kindle Unlimited",
+  "u": "https://www.amazon.es/kindleunlimited"
+ },
+ {
+  "k": "Series y películas",
+  "t": "Prime Video",
+  "d": "Series y películas incluidas con Prime. Consulta la prueba disponible.",
+  "b": "Ver Prime Video",
+  "u": "https://www.primevideo.com/"
+ },
+ {
+  "k": "Música",
+  "t": "Amazon Music Unlimited",
+  "d": "Música sin anuncios para concentrarte. Consulta la prueba disponible.",
+  "b": "Ver Music Unlimited",
+  "u": "https://www.amazon.es/gp/dmusic/promotions/AmazonMusicUnlimited"
+ },
+ {
+  "k": "Oposiciones",
+  "t": "Temarios y libros de oposiciones",
+  "d": "Encuentra el temario de tu oposición en Amazon.",
+  "b": "Buscar temarios",
+  "q": "temario oposiciones"
+ },
+ {
+  "k": "Oposiciones",
+  "t": "Libros de test y psicotécnicos",
+  "d": "Practica con tests antes del examen.",
+  "b": "Buscar tests",
+  "q": "test oposiciones"
+ },
+ {
+  "k": "Empleo",
+  "t": "Prepara tu entrevista de trabajo",
+  "d": "Libros para afrontar entrevistas y mejorar tu currículum.",
+  "b": "Ver libros",
+  "q": "entrevista de trabajo libro"
+ },
+ {
+  "k": "Idiomas",
+  "t": "Prepara inglés B1, B2 o C1",
+  "d": "Material para acreditar tu nivel de inglés.",
+  "b": "Ver material",
+  "q": "preparación inglés B2"
+ },
+ {
+  "k": "Estudio",
+  "t": "Material de estudio y papelería",
+  "d": "Cuadernos, subrayadores y todo para tu preparación.",
+  "b": "Ver material",
+  "q": "material de estudio"
+ },
+ {
+  "k": "Autónomos",
+  "t": "Guías para autónomos y emprendedores",
+  "d": "Aprende a gestionar tu actividad y tus ayudas.",
+  "b": "Ver guías",
+  "q": "guía autónomos libro"
+ },
+ {
+  "k": "Oposiciones",
+  "t": "Calculadoras y material de examen",
+  "d": "Calculadoras, bolígrafos y todo lo permitido para el día del examen. Comprueba antes las bases de tu convocatoria.",
+  "b": "Ver calculadoras",
+  "q": "calculadora científica"
+ },
+ {
+  "k": "Estudio",
+  "t": "Lámparas y accesorios de escritorio",
+  "d": "Una buena luz para estudiar o teletrabajar.",
+  "b": "Ver lámparas",
+  "q": "lámpara escritorio led"
+ },
+ {
+  "k": "Estudio",
+  "t": "Auriculares con micrófono",
+  "d": "Para entrevistas y pruebas por videollamada.",
+  "b": "Ver auriculares",
+  "q": "auriculares con micrófono"
+ },
+ {
+  "k": "Estudio",
+  "t": "Lectores Kindle",
+  "d": "Lleva tus temarios y libros en un solo dispositivo.",
+  "b": "Ver Kindle",
+  "q": "kindle"
+ },
+ {
+  "k": "Empleo",
+  "t": "Libros para mejorar tu currículum",
+  "d": "Guías para redactar un buen CV y buscar trabajo.",
+  "b": "Ver libros",
+  "q": "curriculum vitae libro"
+ },
+ {
+  "k": "Estudio",
+  "t": "Técnicas de estudio y memoria",
+  "d": "Libros para estudiar mejor y retener más.",
+  "b": "Ver libros",
+  "q": "técnicas de estudio libro"
+ },
+ {
+  "k": "Oposiciones",
+  "t": "Constitución y leyes básicas",
+  "d": "Códigos básicos para tus oposiciones.",
+  "b": "Ver códigos",
+  "q": "código básico constitución"
+ },
+ {
+  "k": "Idiomas",
+  "t": "Diccionarios y gramática",
+  "d": "Material para reforzar idiomas y acreditar tu nivel.",
+  "b": "Ver libros",
+  "q": "gramática inglesa libro"
+ },
+ {
+  "k": "Autónomos",
+  "t": "Finanzas personales y contabilidad",
+  "d": "Entiende tus cuentas y tus ayudas.",
+  "b": "Ver libros",
+  "q": "finanzas personales libro"
+ },
+ {
+  "k": "Estudio",
+  "t": "Mochilas y portátiles de estudio",
+  "d": "Material para llevar tus apuntes a todas partes.",
+  "b": "Ver mochilas",
+  "q": "mochila portátil"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Rastreador Qoosea para mascotas y objetos",
+  "d": "Rastreador sin suscripción para llaves, equipaje o mascotas.",
+  "b": "Ver en Amazon",
+  "u": "https://amzn.to/4k0y12w"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Cinta adhesiva de doble cara",
+  "d": "Cinta transparente de doble cara (6 m) para el hogar o la oficina.",
+  "b": "Ver en Amazon",
+  "u": "https://amzn.to/4unck05"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Kit de disfraz de agente de seguridad",
+  "d": "Accesorios de disfraz para fiestas y carnaval.",
+  "b": "Ver en Amazon",
+  "u": "https://amzn.to/4uxRuev"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Mini PC NiPoGi AK1PLUS",
+  "d": "Mini ordenador con Windows 11 Pro, 12 GB de RAM y 256 GB de SSD.",
+  "b": "Ver en Amazon",
+  "u": "https://amzn.to/4h0hxoW"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Reloj de pared con cámara oculta YCCNIU CYC30",
+  "d": "Vídeo Full HD 1080p a 30 fps, detección de movimiento, grabación en bucle en microSD (hasta 128 GB, no incluida), batería de 1000 mAh con hasta 10 h de grabación y sin necesidad de WiFi ni app. Úsala solo en tu propio espacio y respetando la privacidad de los demás.",
+  "b": "Ver en Amazon",
+  "u": "https://www.amazon.es/dp/B0HJZH3QYP",
+  "g": "camara"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Reloj con cámara HopeGem W5000 (1080p, 32 GB)",
+  "d": "Grabación de vídeo y audio en 1080p, memoria de 32 GB incorporada y encendido con pulsación larga del botón. Úsala solo en tu propio espacio y respetando la privacidad de los demás.",
+  "b": "Ver en Amazon",
+  "u": "https://www.amazon.es/dp/B0CNBZQFSL",
+  "g": "camara"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Despertador digital con cámara WiFi NexusGuard",
+  "d": "Cámara Full HD con visión nocturna infrarroja, aviso por movimiento en la app Tuya Smart, batería recargable y grabación en bucle en microSD (hasta 128 GB). Úsala solo en tu propio espacio y respetando la privacidad de los demás.",
+  "b": "Ver en Amazon",
+  "u": "https://www.amazon.es/dp/B0HQ4R761F",
+  "g": "camara"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Minicámara WiFi Yadayuki con forma de detector de humo",
+  "d": "Vídeo Full HD 1080p a 30 fps con visión a distancia desde el móvil, visión nocturna infrarroja, aviso por movimiento y grabación en bucle en microSD (hasta 128 GB, no incluida). Ojo: no detecta humo, es solo una cámara.",
+  "b": "Ver en Amazon",
+  "u": "https://www.amazon.es/dp/B0HNNP7HR7",
+  "g": "camara"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Gafas de sol con cámara Nisanuki (1080p, 32 GB)",
+  "d": "Lentes polarizadas con protección UV400, vídeo Full HD y fotos, grabación en bucle, tarjeta microSD de 32 GB incluida (ampliable a 256 GB según la ficha) y hasta 75 minutos de grabación continua.",
+  "b": "Ver en Amazon",
+  "u": "https://www.amazon.es/dp/B0HQZW43BH",
+  "g": "camara"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Minicámara pokurui con batería externa de 5000 mAh",
+  "d": "Vídeo Full HD 1080p a 30 fps, visión nocturna infrarroja, grabación en bucle en microSD (hasta 128 GB) y más de 17 horas de autonomía.",
+  "b": "Ver en Amazon",
+  "u": "https://www.amazon.es/dp/B0H7XGV1BY",
+  "g": "camara"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Móvil Blackview Wave 10 (Android 16)",
+  "d": "Pantalla de 6,88\" a 120 Hz, 256 GB de almacenamiento, 8 GB de RAM (ampliables con 24 GB virtuales), batería de 5000 mAh, doble SIM y 4G.",
+  "b": "Ver en Amazon",
+  "u": "https://link.amazon/B0e3K285d"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Portátil DIAKUOE de 15,6 pulgadas",
+  "d": "Pantalla Full HD de 15,6\", Core i5, 16 GB de RAM, 512 GB de SSD, Windows 11 y teclado retroiluminado con teclado numérico.",
+  "b": "Ver en Amazon",
+  "u": "https://link.amazon/B0cOcZrRj"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Calvin Klein Eternity para hombre",
+  "d": "Eau de parfum de 100 ml, fragancia fougère amaderada con salvia, geranio y vetiver.",
+  "b": "Ver en Amazon",
+  "u": "https://link.amazon/B01bz4yjL"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Calvin Klein Eternity para mujer",
+  "d": "Eau de parfum de 100 ml, fragancia floral y especiada con bergamota, lirio blanco y rosa blanca.",
+  "b": "Ver en Amazon",
+  "u": "https://link.amazon/B06ieB6b7"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Tarjeta microSD Netac de 128 GB",
+  "d": "Almacenamiento extra para móvil, cámara o tableta.",
+  "b": "Ver en Amazon",
+  "u": "https://amzn.to/49INyy2"
+ }
+]
