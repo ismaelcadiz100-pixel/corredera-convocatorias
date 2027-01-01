@@ -2,6 +2,7 @@
 // Añade anuncios de afiliado de Amazon a public/productos.json sin tocar código.
 // Uso:  node tools/anuncio.mjs lote.tsv        (un producto por línea, separado por tabuladores)
 //       columnas:  ASIN<TAB>Título<TAB>Descripción<TAB>grupo(opcional, p. ej. camara)
+// Después genera la página propia de cada anuncio (tools/generar.mjs).
 // El ASIN se convierte en https://www.amazon.es/dp/ASIN (la etiqueta de afiliado la pone afiliados.js).
 // Un ASIN ya publicado se omite. Usa solo datos verificados y ningún precio.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -20,3 +21,4 @@ for (const l of readFileSync(process.argv[2] || 0, 'utf8').split('\n')) {
 }
 writeFileSync(F, JSON.stringify(lista, null, 1) + '\n');
 console.log(nuevos + ' anuncios nuevos; total ' + lista.length);
+await import('./generar.mjs');

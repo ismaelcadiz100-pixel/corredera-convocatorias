@@ -45,14 +45,15 @@
     }
     return out}
   function cargar(l){
-    A=ordena(l.map(function(x){return {k:x.k,t:x.t,d:x.d,b:x.b,g:x.g,u:x.q?amz(x.q):tg(x.u)}}));
+    A=ordena(l.map(function(x){return {k:x.k,t:x.t,d:x.d,b:x.b,g:x.g,u:x.q?amz(x.q):tg(x.u),id:x.id}}));
     n=Math.floor(Math.random()*A.length);
     window.ANUNCIOS=A;arranca()}
   function arranca(){
   function ad(){var x=A[n++%A.length];
     return '<aside class="ad" aria-label="Publicidad"><span class="ad-e">Publicidad · '+e(x.k)+'</span><a class="ad-a" href="'+e(x.u)+'" target="_blank" rel="sponsored noopener nofollow"><b>'+e(x.t)+'</b><span>'+e(x.d)+'</span><i class="ad-b">'+e(x.b)+' ›</i></a></aside>'}
   function fijos(){
-    var tn=document.getElementById('tienda');if(tn&&!tn.dataset.ok){tn.dataset.ok=1;var z=n;tn.innerHTML=A.map(function(){return ad()}).join('');n=z}
+    var tn=document.getElementById('tienda');if(tn&&!tn.dataset.ok){tn.dataset.ok=1;var z=n,pos=0,ce=function(){var h='';for(var i=0;i<24&&pos<A.length;i++,pos++){n=pos;h+='<div class="ad-uno">'+ad()+(A[pos].id?'<a class="ficha" href="/p/'+e(A[pos].id)+'">Ver ficha</a>':'')+'</div>'}tn.insertAdjacentHTML('beforeend',h);n=z};ce();
+      if(window.IntersectionObserver){var sn=document.createElement('div');tn.after(sn);var io=new IntersectionObserver(function(r){if(r[0].isIntersecting){if(pos>=A.length){io.disconnect();return}ce()}},{rootMargin:'600px'});io.observe(sn)}else{while(pos<A.length)ce()}}
     document.querySelectorAll('.ads').forEach(function(o){if(!o.dataset.ok){o.dataset.ok=1;o.innerHTML=ad()+ad()}});
     var cnt=document.getElementById('cnt');
     if(!cnt&&!document.getElementById('ad-top')){var tb=document.querySelector('main .tabs');if(tb){var d2=document.createElement('div');d2.id='ad-top';d2.className='ads';d2.dataset.ok=1;d2.innerHTML=ad();tb.after(d2)}}
