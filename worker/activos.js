@@ -32,22 +32,26 @@ function duracion(ms) {
   const m = Math.round(s / 60);
   return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min';
 }
-const HOY0 = () => ({ e: 0, v: 0, c: 0, s: 0 });
+const HOY0 = () => ({ e: 0, v: 0, c: 0, s: 0, p: 0 });
+const MAX_DIAS = 7;
 
 export class Activos {
   constructor(state) {
-    this.state = state; this.dia = ''; this.n = 0; this.pend = 0; this.feed = []; this.hoy = HOY0(); this.salidas = {};
+    this.state = state; this.dia = ''; this.n = 0; this.pend = 0; this.feed = []; this.hoy = HOY0(); this.salidas = {}; this.hist = [];
     state.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     state.blockConcurrencyWhile(async () => {
-      const g = await state.storage.get(['dia', 'n', 'feed', 'hoy', 'salidas']);
-      this.dia = g.get('dia') || ''; this.n = g.get('n') || 0; this.feed = g.get('feed') || []; this.hoy = g.get('hoy') || HOY0(); this.salidas = g.get('salidas') || {};
+      const g = await state.storage.get(['dia', 'n', 'feed', 'hoy', 'salidas', 'hist']);
+      this.dia = g.get('dia') || ''; this.n = g.get('n') || 0; this.feed = g.get('feed') || []; this.hoy = g.get('hoy') || HOY0(); this.salidas = g.get('salidas') || {}; this.hist = g.get('hist') || [];
     });
   }
-  guardar() { return this.state.storage.put({ dia: this.dia, n: this.n, feed: this.feed, hoy: this.hoy, salidas: this.salidas }); }
+  guardar() { return this.state.storage.put({ dia: this.dia, n: this.n, feed: this.feed, hoy: this.hoy, salidas: this.salidas, hist: this.hist }); }
   hecho(m) { this.feed.unshift({ t: Date.now(), m }); if (this.feed.length > MAX_FEED) this.feed.length = MAX_FEED; }
   cambioDia(ahora) {
     const dia = new Date(ahora).toISOString().slice(0, 10);
-    if (dia !== this.dia) { this.dia = dia; this.n = 0; this.pend = 20; this.hoy = HOY0(); }
+    if (dia !== this.dia) {
+      if (this.dia) { this.hist.push(Object.assign({ d: this.dia }, this.hoy)); if (this.hist.length > MAX_DIAS) this.hist.splice(0, this.hist.length - MAX_DIAS); }
+      this.dia = dia; this.n = 0; this.pend = 20; this.hoy = HOY0();
+    }
   }
   async fetch(req) {
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('Se espera WebSocket', { status: 426 });
@@ -83,6 +87,7 @@ export class Activos {
     }
   }
   async difundir(cambio = true) {
+    this.cambioDia(Date.now());
     await this.salidasCaducadas();
     const v = this.vivos(), ks = new Set(), sec = {};
     let sinId = 0;
@@ -95,7 +100,8 @@ export class Activos {
     }
     const enGracia = Object.keys(this.salidas).filter((k) => !ks.has(k)).length;
     const total = ks.size + sinId + enGracia;
-    const msg = JSON.stringify({ n: total, sec, hoy: this.hoy, feed: this.feed });
+    if (total > (this.hoy.p || 0)) { this.hoy.p = total; cambio = true; }
+    const msg = JSON.stringify({ n: total, sec, hoy: this.hoy, hist: this.hist, feed: this.feed });
     for (const ws of v) { try { ws.send(msg); } catch {} }
     if (cambio) await this.guardar();
     let t = Infinity;
