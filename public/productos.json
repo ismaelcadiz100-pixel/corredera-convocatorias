@@ -409,5 +409,23 @@
   "g": "camara",
   "id": "camara-full-hd-en-un-adaptador-de-cargador-usb-tangmi-mh1",
   "w": "camara|viaje|hotel"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Lee «Espías», de Calder Walton, sobre la guerra de inteligencia del siglo XX",
+  "d": "Libro en español de Ediciones Salamina, tapa blanda, 542 páginas, traducido por Hugo A. Cañete Carrasco.",
+  "b": "Ver el libro en Amazon",
+  "u": "https://www.amazon.es/dp/8412676386",
+  "id": "espias-de-calder-walton-la-guerra-de-inteligencia-entre-el-e",
+  "w": "historia|militar|polic|guardia|seguridad|inteligencia|cni|defensa|ejército"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Graba clases y reuniones sin apps: grabadora USB con activación por voz",
+  "d": "Grabadora con activación por voz y sello de fecha y hora, hasta 24 horas de grabación continua y 25 días en espera, funciona como memoria USB en Windows y Mac. Graba solo con permiso de las personas grabadas.",
+  "b": "Ver detalles en Amazon",
+  "u": "https://www.amazon.es/dp/B09NT4HSZ4",
+  "id": "grabadora-de-audio-usb-police-tech-p-mq-u350",
+  "w": "clase|curso|formaci|examen|estudi|reuni|entrevista|docente|máster"
  }
 ]
