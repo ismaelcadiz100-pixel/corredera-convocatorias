@@ -1,1 +1,12 @@
-
+ticrob https://ticjob.es/robots.txt
+domrob https://www.domestika.org/robots.txt
+tecrob https://www.tecnoempleo.com/robots.txt
+ticfeed https://ticjob.es/rss
+hacerob https://www.hacesfalta.org/robots.txt
+hacer https://www.hacesfalta.org/oportunidades/remuneradas/
+eur1 https://euraxess.ec.europa.eu/jobs/search?job_country%5B%5D=788
+eur2 https://euraxess.ec.europa.eu/jobs/search?f%5B0%5D=job_country%3A788&f%5B1%5D=offer_type%3Ajob_offer
+eurr https://euraxess.ec.europa.eu/robots.txt
+galof https://emprego.xunta.gal/portal/es/demandante/busqueda-ofertas
+andof https://www.juntadeandalucia.es/servicioandaluzdeempleo/web/candidatura/es/ofertas
+melh https://bomemelilla.es/
