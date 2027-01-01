@@ -1,13 +1,1 @@
-huep2 https://bop.dphuesca.es/publica/consulta-de-bops/buscador/BOP-30-12-2026/?reloaded&page=2
-huep3 https://bop.dphuesca.es/publica/consulta-de-bops/buscador/BOP-30-12-2026/index.html?reloaded&page=3
-leop2 https://bop.dipuleon.es/publica/consulta-de-bops/buscador/BOP-30-12-2026/?reloaded&page=2
-melp https://bomemelilla.es/bomes
-bogyest https://egoitza.gipuzkoa.eus/gao-bog/castell/bog/2026/12/28/bc261228.htm
-bogrob https://egoitza.gipuzkoa.eus/robots.txt
-sev28 https://bopsevilla.dipusevilla.es/publica/consulta-de-bops/buscador/BOP-28-12-2026/
-gra28 https://bop.dipgra.es/publica/consulta-de-bops/buscador/BOP-28-12-2026/
-sev0 https://bopsevilla.dipusevilla.es/publica/consulta-de-bops/buscador/BOP-01-01-2027/
-leon29 https://bop.dipuleon.es/publica/consulta-de-bops/buscador/BOP-29-12-2026/
-cad30 https://www.bopcadiz.es/calendario/
-canof2 https://empleacantabria.es/ofertas-cantabria
-doerss https://doe.juntaex.es/rss/rss.php?seccion=3
+
