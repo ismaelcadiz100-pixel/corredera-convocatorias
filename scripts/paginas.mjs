@@ -13,6 +13,8 @@ const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,
 const esc = (s) => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const num = (n) => n.toLocaleString('es-ES', { useGrouping: 'always' });
 const visible = (z) => ({ 'Coruña': 'A Coruña' }[z] || z);
+// Nombre con el que la gente busca al gobierno de cada comunidad ("ayudas junta de andalucia"): va en el título y en el texto de su página.
+const GOBIERNO = { 'Andalucía': 'Junta de Andalucía', 'Galicia': 'Xunta de Galicia', 'Asturias': 'Principado de Asturias', 'Canarias': 'Gobierno de Canarias', 'Cataluña': 'Generalitat de Catalunya', 'Comunidad Valenciana': 'Generalitat Valenciana', 'Aragón': 'Gobierno de Aragón', 'Extremadura': 'Junta de Extremadura', 'Castilla-La Mancha': 'Junta de Castilla-La Mancha', 'Castilla y León': 'Junta de Castilla y León', 'Murcia': 'Región de Murcia', 'Comunidad de Madrid': 'Comunidad de Madrid', 'Navarra': 'Gobierno de Navarra', 'País Vasco': 'Gobierno Vasco', 'La Rioja': 'Gobierno de La Rioja', 'Baleares': 'Govern balear', 'Cantabria': 'Gobierno de Cantabria' };
 const enZona = (z) => ({ 'Baleares': 'en Baleares', 'Comunidad de Madrid': 'en la Comunidad de Madrid', 'Comunidad Valenciana': 'en la Comunidad Valenciana' }[z] || 'en ' + visible(z));
 const dia = (f) => new Date(f).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' });
 const isoDia = (f) => new Date(f).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
@@ -149,13 +151,13 @@ export async function generaPaginas(DIR, items, { actualizado, activas, reserva,
     const cn = {}; for (const x of l) cn[x.categoria] = (cn[x.categoria] || 0) + 1;
     const tabs = `<nav class="tabs" aria-label="Tipo de convocatoria"><a href="${zona ? '/zona/' + slug(zona) : '/'}"${cat || especial ? '' : ' aria-current="page"'}>Todas</a>${Object.entries(CATS).map(([c, n]) => `<a href="/${c}${zona ? '/' + slug(zona) : ''}" style="--c:${COL[c]}"${c === cat ? ' aria-current="page"' : ''}>${svg(c)}${n}${zona || cat || especial ? '' : ` <small>${num(cn[c] || 0)}</small>`}</a>`).join('')}<a href="/hoy"${ruta === '/hoy' ? ' aria-current="page"' : ''}>Hoy</a><a href="/cierran-esta-semana"${ruta === '/cierran-esta-semana' ? ' aria-current="page"' : ''}>Cierran esta semana</a><a href="/zona">Territorios</a><a href="/estadisticas">Estadísticas</a></nav>`;
     const reparto = cat ? '' : cuenta(l, (x) => CATS[x.categoria]).map(([n, v]) => `${n.toLowerCase()} (${num(v)})`).join(', ');
-    const cuerpo = `${l.length ? `<p>${reparto ? `Por tipo: ${esc(reparto)}. ` : ''}Medios y boletines que más han publicado: ${esc(medios.join(', '))}.</p>` : ''}
+    const cuerpo = `${zona && GOBIERNO[zona] && l.length ? `<p>Convocatorias y ayudas de la ${esc(GOBIERNO[zona])} y de los ayuntamientos y diputaciones de ${esc(visible(zona))}, con los plazos abiertos y las últimas novedades.</p>` : ''}${l.length ? `<p>${reparto ? `Por tipo: ${esc(reparto)}. ` : ''}Medios y boletines que más han publicado: ${esc(medios.join(', '))}.</p>` : ''}
 <div class="bot"><a class="p" href="${esc(buscar)}">Buscar y filtrar</a><a href="https://wa.me/?text=${encodeURIComponent(h1 + ' ' + WEB + ruta)}" target="_blank" rel="noopener">Compartir</a>${rss ? `<a href="${rss}">RSS</a>` : ''}</div>
 ${pronto.length && !especial ? `<h2>Cierran pronto</h2><div class="rej">${pronto.map(carta).join('\n')}</div>` : ''}
 <h2>${seccion || 'Lo último'}</h2>${l.length ? `<div class="rej tres">${l.slice(0, POR_PAGINA).map(carta).join('\n')}</div>` : ''}${l.length ? '' :  '<p>Ahora mismo no hay ninguna. Prueba con otra categoría o con un territorio cercano.</p>'}${l.length > POR_PAGINA ? `<p><a href="${esc(buscar)}">Ver las ${num(l.length)} en el buscador</a></p>` : ''}
 ${noticias.length ? `<h2>Noticias relacionadas</h2><div class="rej">${noticias.slice(0, 10).map(carta).join('\n')}</div>` : ''}
 ${zona ? `<h2>Más ${enZona(zona)}</h2>${navCats(zona, cat)}${cercanas(zona).length ? `<h2>Cerca</h2>${navZonas(cat, cercanas(zona))}` : ''}` : `<h2>Otras categorías</h2>${navCats('', cat)}<h2>Por comunidad</h2>${navZonas(cat, comunidades)}<h2>Por provincia</h2>${navZonas(cat, TERRITORIOS.filter((z) => PADRE[z]))}`}`;
-    pon(ruta + '.html', marco({ ruta, h1, titulo: `${h1} · últimos 7 días`, desc, cuerpo, indexar, miga, rss, tabs, cat }));
+    pon(ruta + '.html', marco({ ruta, h1, titulo: especial ? `${h1} · últimos 7 días` : `${h1} ${isoDia(actualizado).slice(0, 4)} · ${GOBIERNO[zona] && GOBIERNO[zona] !== visible(zona) ? GOBIERNO[zona] : 'plazos abiertos'}`, desc, cuerpo, indexar, miga, rss, tabs, cat }));
     if (indexar) sitio.push([ruta, todo[0].fecha]);
   }
 
