@@ -21,26 +21,20 @@
     if (!el) {
       el = t('button', 'position:fixed;left:10px;bottom:10px;z-index:5;background:rgba(20,30,50,.9);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:7px 10px;border-radius:99px;border:0;box-shadow:0 1px 6px rgba(0,0,0,.25);cursor:pointer');
       el.id = 'activos'; el.type = 'button'; el.setAttribute('aria-expanded', 'false'); el.title = 'Ver la actividad en tiempo real';
-      el.onclick = function () { abiertoPanel = !abiertoPanel; el.setAttribute('aria-expanded', abiertoPanel ? 'true' : 'false'); pintar(); };
+      el.onclick = function (ev) { ev.stopPropagation(); abiertoPanel = !abiertoPanel; el.setAttribute('aria-expanded', abiertoPanel ? 'true' : 'false'); pintar(); };
       document.body.appendChild(el);
     }
     el.textContent = '';
     el.appendChild(t('span', 'color:#3ddc84;margin-right:6px', '●'));
     el.appendChild(document.createTextNode(est.n + (est.n === 1 ? ' activo ahora' : ' activos ahora')));
     if (!abiertoPanel) { if (panel) { panel.remove(); panel = null; } return; }
-    if (!panel) { panel = t('div', 'position:fixed;left:10px;bottom:46px;z-index:6;width:min(320px,calc(100vw - 20px));max-height:60vh;overflow:auto;background:rgba(20,30,50,.96);color:#fff;font:13px/1.35 system-ui,sans-serif;padding:12px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.35)'); panel.id = 'activos-panel'; panel.setAttribute('role', 'region'); panel.setAttribute('aria-label', 'Actividad en tiempo real'); document.body.appendChild(panel); }
+    if (!panel) { panel = t('div', 'position:fixed;left:10px;bottom:46px;z-index:6;width:min(260px,calc(100vw - 20px));background:rgba(20,30,50,.96);color:#fff;font:13px/1.35 system-ui,sans-serif;padding:10px 12px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none'); panel.id = 'activos-panel'; panel.setAttribute('role', 'status'); document.body.appendChild(panel); }
     panel.textContent = '';
-    panel.appendChild(t('div', 'font-weight:700;margin-bottom:6px', 'Actividad en tiempo real'));
-    var sec = est.sec || {}, ks = Object.keys(sec).sort(function (a, b) { return sec[b] - sec[a]; });
-    panel.appendChild(t('div', 'opacity:.75;margin-bottom:4px', 'Viendo ahora'));
-    if (!ks.length) panel.appendChild(t('div', 'margin-bottom:6px', '—'));
-    ks.forEach(function (k) { panel.appendChild(t('div', '', '• ' + k + ': ' + sec[k])); });
+    var sec = est.sec || {}, ks = Object.keys(sec).sort(function (a, b) { return sec[b] - sec[a]; }).slice(0, 3);
+    if (ks.length) panel.appendChild(t('div', 'margin-bottom:4px', ks.map(function (k) { return k + ' ' + sec[k]; }).join(' · ')));
     var h = est.hoy || {};
-    panel.appendChild(t('div', 'margin:8px 0 4px;opacity:.75', 'Hoy'));
-    panel.appendChild(t('div', '', (h.e || 0) + ' entradas · ' + (h.v || 0) + ' páginas vistas · ' + (h.c || 0) + ' convocatorias abiertas · ' + (h.s || 0) + ' salidas'));
-    panel.appendChild(t('div', 'margin:8px 0 4px;opacity:.75', 'Últimos hechos'));
-    (est.feed || []).slice(0, 12).forEach(function (f) { var d = t('div', 'margin-bottom:3px'); d.appendChild(t('span', 'opacity:.6;margin-right:6px', hace(Date.now() - f.t))); d.appendChild(document.createTextNode(String(f.m))); panel.appendChild(d); });
-    panel.appendChild(t('div', 'margin-top:8px;opacity:.6;font-size:11px', 'Datos anónimos y en conjunto, sin seguir a nadie. Más en Privacidad.'));
+    panel.appendChild(t('div', 'opacity:.8;margin-bottom:4px', 'Hoy: ' + (h.e || 0) + ' entradas · ' + (h.c || 0) + ' convocatorias abiertas'));
+    (est.feed || []).slice(0, 3).forEach(function (f) { var d = t('div', 'opacity:.9'); d.appendChild(t('span', 'opacity:.6;margin-right:6px', hace(Date.now() - f.t))); d.appendChild(document.createTextNode(String(f.m))); panel.appendChild(d); });
   }
   function quitar() { if (el) { el.remove(); el = null; } if (panel) { panel.remove(); panel = null; } }
   function parar() { parado = true; clearTimeout(timer); clearInterval(ping); quitar(); try { if (ws) ws.close(); } catch (e) {} if (bc) bc.postMessage({ k: 'off' }); }
@@ -70,6 +64,8 @@
     if (mirando) { if (visible()) vistoPar = ahora; desde = ahora; if (dormido) { dormido = false; conectar(); } else if (!ws) conectar(); }
     else if (!dormido && ahora - desde > 300000) { dormido = true; cerrar(); }
   }
+  // El panel se cierra al pulsar en cualquier punto de la pantalla.
+  document.addEventListener('click', function () { if (abiertoPanel) { abiertoPanel = false; if (el) el.setAttribute('aria-expanded', 'false'); pintar(); } });
   // Abrir una convocatoria = pulsar un enlace hacia fuera de la web (salvo donaciones y publicidad de afiliados).
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if (!a) return;
