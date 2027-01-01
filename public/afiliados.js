@@ -65,6 +65,16 @@
     {k:'Recomendado',t:'Calvin Klein Eternity para mujer',d:'Eau de parfum de 100 ml, fragancia floral y especiada con bergamota, lirio blanco y rosa blanca.',u:'https://link.amazon/B06ieB6b7',b:'Ver en Amazon'},
     {k:'Recomendado',t:'Tarjeta microSD Netac de 128 GB',d:'Almacenamiento extra para móvil, cámara o tableta.',u:'https://amzn.to/49INyy2',b:'Ver en Amazon'}
   ];
+  // Orden: contenido útil para quien busca empleo, becas u oposiciones, con un producto recomendado cada tres anuncios y sin cámaras seguidas.
+  (function(){
+    var orden=['Portátil','Eternity para hombre','Despertador','Móvil','Eternity para mujer','Gafas','Mini PC','Rastreador','Minicámara pokurui','Tarjeta microSD','Minicámara WiFi','Cinta','Kit de disfraz'];
+    var R=A.filter(function(x){return x.k!=='Recomendado'}),S=A.filter(function(x){return x.k==='Recomendado'});
+    function pos(x){for(var i=0;i<orden.length;i++)if(x.t.indexOf(orden[i])>-1)return i;return 99}
+    S.sort(function(a,b){return pos(a)-pos(b)});
+    var out=[],i=0,j=0;
+    while(i<R.length||j<S.length){for(var k=0;k<2&&i<R.length;k++)out.push(R[i++]);if(j<S.length)out.push(S[j++])}
+    A=out;
+  })();
   var n=Math.floor(Math.random()*A.length);
   function ad(){var x=A[n++%A.length];
     return '<aside class="ad" aria-label="Publicidad"><span class="ad-e">Publicidad · '+e(x.k)+'</span><a class="ad-a" href="'+e(x.u)+'" target="_blank" rel="sponsored noopener nofollow"><b>'+e(x.t)+'</b><span>'+e(x.d)+'</span><i class="ad-b">'+e(x.b)+' ›</i></a></aside>'}
