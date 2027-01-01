@@ -5,7 +5,8 @@
   "d": "Envíos rápidos, Prime Video y más durante el periodo de prueba.",
   "b": "Probar gratis",
   "u": "https://www.amazon.es/pruebaprime",
-  "id": "prueba-amazon-prime-gratis"
+  "id": "prueba-amazon-prime-gratis",
+  "fijo": true
  },
  {
   "k": "Estudiantes",
@@ -13,7 +14,8 @@
   "d": "Consulta las condiciones y la prueba disponibles para estudiantes.",
   "b": "Ver oferta",
   "u": "https://www.amazon.es/joinstudent",
-  "id": "prime-para-estudiantes"
+  "id": "prime-para-estudiantes",
+  "fijo": true
  },
  {
   "k": "Audiolibros",
@@ -21,7 +23,8 @@
   "d": "Escucha audiolibros mientras vas de camino. Consulta la prueba disponible.",
   "b": "Ver Audible",
   "u": "https://www.amazon.es/hz/audible/mlp/mdp/discovery?actionCode=AMSTM1450129210001",
-  "id": "audible-audiolibros-y-podcasts"
+  "id": "audible-audiolibros-y-podcasts",
+  "fijo": true
  },
  {
   "k": "Lectura",
@@ -30,7 +33,8 @@
   "b": "Ver Kindle Unlimited",
   "u": "https://www.amazon.es/kindleunlimited",
   "id": "kindle-unlimited",
-  "w": "oposici|estudi|beca"
+  "w": "oposici|estudi|beca",
+  "fijo": true
  },
  {
   "k": "Series y películas",
@@ -38,7 +42,8 @@
   "d": "Series y películas incluidas con Prime. Consulta la prueba disponible.",
   "b": "Ver Prime Video",
   "u": "https://www.primevideo.com/",
-  "id": "prime-video"
+  "id": "prime-video",
+  "fijo": true
  },
  {
   "k": "Música",
@@ -46,7 +51,8 @@
   "d": "Música sin anuncios para concentrarte. Consulta la prueba disponible.",
   "b": "Ver Music Unlimited",
   "u": "https://www.amazon.es/gp/dmusic/promotions/AmazonMusicUnlimited",
-  "id": "amazon-music-unlimited"
+  "id": "amazon-music-unlimited",
+  "fijo": true
  },
  {
   "k": "Oposiciones",
