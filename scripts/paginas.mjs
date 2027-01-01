@@ -3,6 +3,7 @@
 import { mkdir, writeFile, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { TERRITORIOS, PADRE } from './zonas.mjs';
+import { ver } from './version.mjs';
 
 const WEB = 'https://convocatorias.xyz', POR_PAGINA = 40, MINIMO_INDEXAR = 5;
 export const CATS = { empleo: 'Empleo', 'empleo-publico': 'Empleo público', oposiciones: 'Oposiciones', ayudas: 'Ayudas', becas: 'Becas', subvenciones: 'Subvenciones' };
@@ -84,7 +85,7 @@ function marco({ ruta, titulo, desc, h1, cuerpo, indexar = true, miga = [], rss,
 <body><a class="skip" href="#main">Saltar al contenido</a><header${cat ? ` style="background:linear-gradient(135deg,${COL[cat]},color-mix(in srgb,${COL[cat]} 55%,#000))"` : ''}><div class="w"><nav class="miga" aria-label="Ruta">${migas.slice(0, -1).map(([n, u]) => `<a href="${u}">${esc(n)}</a>`).join(' › ')}</nav>${cat ? `<div class="hcat"><span class="big">${svg(cat)}</span><h1>${esc(h1)}</h1></div>` : `<h1>${esc(h1)}</h1>`}<div>${esc(desc)}</div></div></header>
 <main id="main">${tabs}${cuerpo}</main>
 <footer><button class="lnk" id="tm" hidden></button> · <button class="lnk" id="cl" hidden></button><br>Corredera de Convocatorias · <a href="/">Buscador</a> · <a href="/estadisticas">Estadísticas</a> · <a href="/legal#aviso">Aviso legal</a> · <a href="/legal#privacidad">Privacidad</a><br>Cada enlace lleva a la fuente original: comprueba siempre las bases y los plazos oficiales.</footer>${CAFE}<script>${SCRIPT_BOTONES}</script>
-<script src="/config.js"></script><script src="/afiliados.js" defer></script><script src="/activos.js" defer></script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"8a11158106d44a8aa41089e414e3b4bf"}'></script></body></html>`;
+<script src="/config.js?v=${ver('config.js')}"></script><script src="/afiliados.js?v=${ver('afiliados.js')}" defer></script><script src="/activos.js?v=${ver('activos.js')}" defer></script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"8a11158106d44a8aa41089e414e3b4bf"}'></script></body></html>`;
 }
 
 // Mapa de cuadros: cada provincia (o comunidad de una sola provincia) en su sitio aproximado, con la matrícula como etiqueta
