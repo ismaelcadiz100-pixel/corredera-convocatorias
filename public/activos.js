@@ -16,6 +16,9 @@
   var visible = function () { return document.visibilityState === 'visible'; };
   function t(tag, css, txt) { var x = document.createElement(tag); if (css) x.style.cssText = css; if (txt != null) x.textContent = txt; return x; }
   function hace(ms) { var s = Math.max(0, Math.round(ms / 1000)); return s < 5 ? 'ahora' : s < 60 ? 'hace ' + s + ' s' : s < 3600 ? 'hace ' + Math.round(s / 60) + ' min' : 'hace ' + Math.round(s / 3600) + ' h'; }
+  // Si el aviso de cookies está a la vista, el contador se coloca encima para no quedar tapado.
+  function suelo() { var k = document.getElementById('ck'); return 10 + (k && !k.hidden && k.offsetHeight ? k.offsetHeight + 12 : 0); }
+  function ajustar() { var b = suelo(); if (el) el.style.bottom = b + 'px'; if (panel) panel.style.bottom = (b + 36) + 'px'; }
   function pintar() {
     if (!est || typeof est.n !== 'number' || est.n < 1) return;
     if (!el) {
@@ -24,11 +27,13 @@
       el.onclick = function (ev) { ev.stopPropagation(); abiertoPanel = !abiertoPanel; el.setAttribute('aria-expanded', abiertoPanel ? 'true' : 'false'); pintar(); };
       document.body.appendChild(el);
     }
+    ajustar();
     el.textContent = '';
     el.appendChild(t('span', 'color:#3ddc84;margin-right:6px', '●'));
     el.appendChild(document.createTextNode(est.n + (est.n === 1 ? ' activo ahora' : ' activos ahora')));
     if (!abiertoPanel) { if (panel) { panel.remove(); panel = null; } return; }
     if (!panel) { panel = t('div', 'position:fixed;left:10px;bottom:46px;z-index:6;width:min(260px,calc(100vw - 20px));background:rgba(20,30,50,.96);color:#fff;font:13px/1.35 system-ui,sans-serif;padding:10px 12px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none'); panel.id = 'activos-panel'; panel.setAttribute('role', 'status'); document.body.appendChild(panel); }
+    ajustar();
     panel.textContent = '';
     var sec = est.sec || {}, ks = Object.keys(sec).sort(function (a, b) { return sec[b] - sec[a]; }).slice(0, 3);
     if (ks.length) panel.appendChild(t('div', 'margin-bottom:4px', ks.map(function (k) { return k + ' ' + sec[k]; }).join(' · ')));
@@ -65,6 +70,8 @@
     if (mirando) { if (visible()) vistoPar = ahora; desde = ahora; if (dormido) { dormido = false; conectar(); } else if (!ws) conectar(); }
     else if (!dormido && ahora - desde > 300000) { dormido = true; cerrar(); }
   }
+  window.addEventListener('resize', ajustar);
+  try { var kk = document.getElementById('ck'); if (kk) new MutationObserver(ajustar).observe(kk, { attributes: true }); } catch (e) {}
   // El panel se cierra al pulsar en cualquier punto de la pantalla.
   document.addEventListener('click', function () { if (abiertoPanel) { abiertoPanel = false; if (el) el.setAttribute('aria-expanded', 'false'); pintar(); } });
   // Abrir una convocatoria = pulsar un enlace hacia fuera de la web (salvo donaciones y publicidad de afiliados).
