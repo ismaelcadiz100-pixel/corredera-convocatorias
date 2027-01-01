@@ -57,20 +57,20 @@
     n=Math.floor(Math.random()*A.length);
     window.ANUNCIOS=A;arranca()}
   function arranca(){
-  // Anuncio según el contexto (sección y texto de la convocatoria de al lado). No se sigue ni se guarda nada del visitante.
+  // Anuncio al azar en cada visita o recarga, con preferencia por los que encajan con la sección y la convocatoria de al lado (los que ya salieron pesan menos). No se sigue ni se guarda nada del visitante.
   var TEMAS=[[/oposici|temario|examen|tribunal|auxiliar|administrativ|cuerpo|plazas?|opositor|celador|bombero|polic/,['Oposiciones','Estudio']],
     [/empleo|trabajo|contrat|bolsa|vacante|técnic|puesto|oferta|personal|laboral|peón|limpieza|docente/,['Empleo','Estudio']],
     [/beca|estudi|universit|máster|master|formaci|curso|erasmus|alumn|matrícula|doctor/,['Estudio','Estudiantes','Idiomas','Lectura','Audiolibros']],
     [/ayuda|subvenci|autónom|autonom|emprend|pyme|empresa|comercio|negocio|cooperativa/,['Autónomos','Empleo']],
     [/idioma|inglés|ingles|euskera|catal[aà]n|gallego|valenciano|lengua/,['Idiomas']]];
   var usos={},paso=0,ant='';
-  function punt(x,tx){var s=0;TEMAS.forEach(function(r){if(r[0].test(tx)&&r[1].indexOf(x.k)>-1)s+=2});if(x.w&&new RegExp(x.w).test(tx))s+=3;return s}
+  function punt(x,tx){var s=0;TEMAS.forEach(function(r){if(r[0].test(tx)&&r[1].indexOf(x.k)>-1)s+=2});if(x.w&&new RegExp(x.w).test(tx))s+=1;return s}
   function elige(ctx){
     var tx=(ctx||'').toLowerCase(),prod=(paso++%3===2),best=null,bs=-1;
     A.forEach(function(x){
       if(prod!==(x.k==='Recomendado'))return;
       if(x.g&&x.g===ant)return;
-      var s=punt(x,tx)*10-(usos[x.u]||0)*4+Math.random();
+      var s=punt(x,tx)*2+Math.random()*8-(usos[x.u]||0)*12;
       if(s>bs){bs=s;best=x}});
     if(!best)best=A[n++%A.length];
     usos[best.u]=(usos[best.u]||0)+1;ant=best.g||'';return best}
@@ -105,6 +105,15 @@
     }finally{busy=false}
   }
   fijos();
+  // Rotación: cada pocos segundos un anuncio cambia por otro distinto. Se pausa con la pestaña oculta, con el ratón o el foco encima y para quien reduce el movimiento.
+  var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');
+  setInterval(function(){
+    if(document.hidden||(RM&&RM.matches))return;
+    var l=[].filter.call(document.querySelectorAll('aside.ad'),function(x){return !x.closest('#ad-subs,#tienda,.ad-uno')&&!x.matches(':hover')&&!x.contains(document.activeElement)});
+    if(!l.length)return;
+    var o=l[Math.floor(Math.random()*l.length)],it=o.closest('.ad-fila,.ads'),pv=it&&it.previousElementSibling;
+    var d=document.createElement('div');d.innerHTML=ad(SEC+' '+(pv?(pv.textContent||'').slice(0,300):''));o.replaceWith(d.firstChild)
+  },9000);
   if(L&&window.MutationObserver){var tm=0;new MutationObserver(function(m){
     if(busy)return;if(m.every(function(x){return [].every.call(x.addedNodes,function(nn){return nn.classList&&nn.classList.contains('ad-fila')})&&[].every.call(x.removedNodes,function(nn){return nn.classList&&nn.classList.contains('ad-fila')})}))return;
     clearTimeout(tm);tm=setTimeout(enLista,60)}).observe(L,{childList:true});enLista()}
