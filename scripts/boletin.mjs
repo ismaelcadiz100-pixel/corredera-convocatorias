@@ -15,7 +15,7 @@ const largo = (u) => (!u ? '' : u[0] === '~' ? 'https://news.google.com/rss/arti
 const desde = Date.now() - DIAS * 864e5, vistos = new Set();
 const todas = lista.items
   .map((f) => ({ titulo: f[1], t: f[2] * 6e4, cat: TIPOS[f[3]], fuente: lista.fuentes[f[4]], plazas: f[6], importe: f[7], cierre: f[8], enlace: largo(f[10]) }))
-  .filter((d) => d.cat && d.t >= desde && /^https?:/.test(d.enlace) && !d.enlace.includes('news.google.com'))
+  .filter((d) => d.cat && d.t >= desde && /^https?:/.test(d.enlace) && new URL(d.enlace).hostname !== 'news.google.com')
   .filter((d) => { const k = d.titulo.toLowerCase().replace(/\W+/g, ' ').trim(); if (vistos.has(k)) return false; vistos.add(k); return true; });
 // Solo enlaces directos a la fuente (los de Google News son redirecciones largas). Primero las que traen datos útiles (plazas, importe, fecha de cierre) y después las más recientes.
 const valor = (d) => (d.plazas ? 2 : 0) + (d.importe ? 2 : 0) + (d.cierre ? 2 : 0);
