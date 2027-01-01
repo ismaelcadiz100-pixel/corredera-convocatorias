@@ -9,7 +9,7 @@
     ['Becas y estudios',[['Aprender inglés (B1, B2, C1)','preparación inglés B2'],['Técnicas de estudio','técnicas de estudio libro'],['Material de estudio y papelería','material de estudio']]],
     ['Ayudas y emprendimiento',[['Guías para autónomos','guía autónomos libro'],['Contabilidad y finanzas personales','finanzas personales libro']]]
   ];
-  var P=[['Mini PC NiPoGi AK1PLUS (Windows 11 Pro, 12 GB, 256 GB)','https://amzn.to/4h0hxoW'],['Tarjeta microSD Netac de 128 GB','https://amzn.to/49INyy2'],['Rastreador Qoosea para mascotas y objetos (sin suscripción)','https://amzn.to/4k0y12w'],['Kit de disfraz de agente de seguridad (Neuytiky)','https://amzn.to/4uxRuev'],['Cinta adhesiva de doble cara transparente (6 m)','https://amzn.to/4unck05']];
+  var P=[['Mini PC NiPoGi AK1PLUS (Windows 11 Pro, 12 GB, 256 GB)','https://amzn.to/4h0hxoW'],['Tarjeta microSD Netac de 128 GB','https://amzn.to/49INyy2'],['Eternity','https://link.amazon/B01bz4yjL'],['Rastreador Qoosea para mascotas y objetos (sin suscripción)','https://amzn.to/4k0y12w'],['Kit de disfraz de agente de seguridad (Neuytiky)','https://amzn.to/4uxRuev'],['Cinta adhesiva de doble cara transparente (6 m)','https://amzn.to/4unck05']];
   var e=function(s){return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})};
   var h='<h2>Recursos para prepararte</h2><p class="aviso-af">Son enlaces de afiliado: si compras a través de ellos recibimos una pequeña comisión, sin coste extra para ti. No condiciona qué convocatorias mostramos.</p>';
   enl.forEach(function(x){if(/^https:\/\//.test(x.url))h+='<p><a href="'+e(x.url)+'" target="_blank" rel="sponsored noopener nofollow"><b>'+e(x.titulo)+'</b></a> — '+e(x.texto||'')+'</p>'});
@@ -55,6 +55,7 @@
     {k:'Recomendado',t:'Cinta adhesiva de doble cara',d:'Cinta transparente de doble cara (6 m) para el hogar o la oficina.',u:'https://amzn.to/4unck05',b:'Ver en Amazon'},
     {k:'Recomendado',t:'Kit de disfraz de agente de seguridad',d:'Accesorios de disfraz para fiestas y carnaval.',u:'https://amzn.to/4uxRuev',b:'Ver en Amazon'},
     {k:'Recomendado',t:'Mini PC NiPoGi AK1PLUS',d:'Mini ordenador con Windows 11 Pro, 12 GB de RAM y 256 GB de SSD.',u:'https://amzn.to/4h0hxoW',b:'Ver en Amazon'},
+    {k:'Recomendado',t:'Eternity',d:'Producto recomendado en Amazon España.',u:'https://link.amazon/B01bz4yjL',b:'Ver en Amazon'},
     {k:'Recomendado',t:'Tarjeta microSD Netac de 128 GB',d:'Almacenamiento extra para móvil, cámara o tableta.',u:'https://amzn.to/49INyy2',b:'Ver en Amazon'}
   ];
   var n=Math.floor(Math.random()*A.length);
