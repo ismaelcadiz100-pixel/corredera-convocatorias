@@ -1,26 +1,26 @@
 [
  {
   "k": "Amazon Prime",
-  "t": "Prueba Amazon Prime gratis",
-  "d": "Envíos rápidos, Prime Video y más durante el periodo de prueba.",
-  "b": "Probar gratis",
+  "t": "Prueba Amazon Prime y recibe tus compras más rápido",
+  "d": "Envíos rápidos, Prime Video y más mientras dura la prueba. Mira en Amazon las condiciones vigentes.",
+  "b": "Ver la prueba",
   "u": "https://www.amazon.es/pruebaprime",
   "id": "prueba-amazon-prime-gratis",
   "fijo": true
  },
  {
   "k": "Estudiantes",
-  "t": "Prime para estudiantes",
-  "d": "Consulta las condiciones y la prueba disponibles para estudiantes.",
-  "b": "Ver oferta",
+  "t": "¿Estudias? Mira Prime para estudiantes",
+  "d": "Amazon ofrece una modalidad para estudiantes con prueba. Consulta allí requisitos y condiciones.",
+  "b": "Ver condiciones",
   "u": "https://www.amazon.es/joinstudent",
   "id": "prime-para-estudiantes",
   "fijo": true
  },
  {
   "k": "Audiolibros",
-  "t": "Audible: audiolibros y podcasts",
-  "d": "Escucha audiolibros mientras vas de camino. Consulta la prueba disponible.",
+  "t": "Estudia y repasa escuchando: Audible",
+  "d": "Audiolibros y podcasts para aprovechar trayectos y ratos libres. Consulta la prueba disponible.",
   "b": "Ver Audible",
   "u": "https://www.amazon.es/hz/audible/mlp/mdp/discovery?actionCode=AMSTM1450129210001",
   "id": "audible-audiolibros-y-podcasts",
@@ -28,8 +28,8 @@
  },
  {
   "k": "Lectura",
-  "t": "Kindle Unlimited",
-  "d": "Miles de libros digitales para leer en Kindle. Consulta la prueba disponible.",
+  "t": "Lee sin cargar libros: Kindle Unlimited",
+  "d": "Libros digitales para leer en Kindle o en el móvil. Consulta la prueba disponible.",
   "b": "Ver Kindle Unlimited",
   "u": "https://www.amazon.es/kindleunlimited",
   "id": "kindle-unlimited",
@@ -38,7 +38,7 @@
  },
  {
   "k": "Series y películas",
-  "t": "Prime Video",
+  "t": "Desconecta entre estudios: Prime Video",
   "d": "Series y películas incluidas con Prime. Consulta la prueba disponible.",
   "b": "Ver Prime Video",
   "u": "https://www.primevideo.com/",
@@ -47,8 +47,8 @@
  },
  {
   "k": "Música",
-  "t": "Amazon Music Unlimited",
-  "d": "Música sin anuncios para concentrarte. Consulta la prueba disponible.",
+  "t": "Música para concentrarte: Amazon Music Unlimited",
+  "d": "Escucha sin anuncios mientras estudias o preparas tu candidatura. Consulta la prueba disponible.",
   "b": "Ver Music Unlimited",
   "u": "https://www.amazon.es/gp/dmusic/promotions/AmazonMusicUnlimited",
   "id": "amazon-music-unlimited",
@@ -56,80 +56,80 @@
  },
  {
   "k": "Oposiciones",
-  "t": "Temarios y libros de oposiciones",
-  "d": "Encuentra el temario de tu oposición en Amazon.",
-  "b": "Buscar temarios",
+  "t": "Empieza por el temario de tu oposición",
+  "d": "Busca en Amazon el temario de tu cuerpo o escala y compara ediciones.",
+  "b": "Buscar mi temario",
   "q": "temario oposiciones",
   "id": "temarios-y-libros-de-oposiciones"
  },
  {
   "k": "Oposiciones",
-  "t": "Libros de test y psicotécnicos",
-  "d": "Practica con tests antes del examen.",
+  "t": "Practica con tests antes del examen",
+  "d": "Libros de test y psicotécnicos para entrenar con preguntas como las del examen.",
   "b": "Buscar tests",
   "q": "test oposiciones",
   "id": "libros-de-test-y-psicotecnicos"
  },
  {
   "k": "Empleo",
-  "t": "Prepara tu entrevista de trabajo",
-  "d": "Libros para afrontar entrevistas y mejorar tu currículum.",
+  "t": "Llega preparado a la entrevista",
+  "d": "Libros para afrontar entrevistas y presentarte con seguridad.",
   "b": "Ver libros",
   "q": "entrevista de trabajo libro",
   "id": "prepara-tu-entrevista-de-trabajo"
  },
  {
   "k": "Idiomas",
-  "t": "Prepara inglés B1, B2 o C1",
-  "d": "Material para acreditar tu nivel de inglés.",
+  "t": "Acredita tu nivel de inglés",
+  "d": "Material para preparar B1, B2 o C1 y sumar en tu candidatura.",
   "b": "Ver material",
   "q": "preparación inglés B2",
   "id": "prepara-ingles-b1-b2-o-c1"
  },
  {
   "k": "Estudio",
-  "t": "Material de estudio y papelería",
-  "d": "Cuadernos, subrayadores y todo para tu preparación.",
+  "t": "Todo para tu estudio en un mismo sitio",
+  "d": "Cuadernos, subrayadores y papelería para organizar tu preparación.",
   "b": "Ver material",
   "q": "material de estudio",
   "id": "material-de-estudio-y-papeleria"
  },
  {
   "k": "Autónomos",
-  "t": "Guías para autónomos y emprendedores",
-  "d": "Aprende a gestionar tu actividad y tus ayudas.",
+  "t": "¿Vas a emprender? Empieza con una buena guía",
+  "d": "Aprende a gestionar tu actividad y a moverte entre ayudas y obligaciones.",
   "b": "Ver guías",
   "q": "guía autónomos libro",
   "id": "guias-para-autonomos-y-emprendedores"
  },
  {
   "k": "Oposiciones",
-  "t": "Calculadoras y material de examen",
-  "d": "Calculadoras, bolígrafos y todo lo permitido para el día del examen. Comprueba antes las bases de tu convocatoria.",
+  "t": "El material del día del examen",
+  "d": "Calculadoras y bolígrafos. Comprueba antes qué permiten las bases de tu convocatoria.",
   "b": "Ver calculadoras",
   "q": "calculadora científica",
   "id": "calculadoras-y-material-de-examen"
  },
  {
   "k": "Estudio",
-  "t": "Lámparas y accesorios de escritorio",
-  "d": "Una buena luz para estudiar o teletrabajar.",
+  "t": "Una buena luz rinde más horas de estudio",
+  "d": "Lámparas LED para estudiar o teletrabajar con menos fatiga visual.",
   "b": "Ver lámparas",
   "q": "lámpara escritorio led",
   "id": "lamparas-y-accesorios-de-escritorio"
  },
  {
   "k": "Estudio",
-  "t": "Auriculares con micrófono",
-  "d": "Para entrevistas y pruebas por videollamada.",
+  "t": "Para entrevistas y pruebas por videollamada",
+  "d": "Auriculares con micrófono para que te oigan bien.",
   "b": "Ver auriculares",
   "q": "auriculares con micrófono",
   "id": "auriculares-con-microfono"
  },
  {
   "k": "Estudio",
-  "t": "Lectores Kindle",
-  "d": "Lleva tus temarios y libros en un solo dispositivo.",
+  "t": "Todo tu temario en un solo dispositivo",
+  "d": "Lleva tus libros y apuntes contigo en un lector Kindle.",
   "b": "Ver Kindle",
   "q": "kindle",
   "id": "lectores-kindle",
@@ -137,48 +137,48 @@
  },
  {
   "k": "Empleo",
-  "t": "Libros para mejorar tu currículum",
-  "d": "Guías para redactar un buen CV y buscar trabajo.",
+  "t": "Mejora tu currículum antes de enviarlo",
+  "d": "Guías para redactar un buen CV y buscar trabajo con método.",
   "b": "Ver libros",
   "q": "curriculum vitae libro",
   "id": "libros-para-mejorar-tu-curriculum"
  },
  {
   "k": "Estudio",
-  "t": "Técnicas de estudio y memoria",
-  "d": "Libros para estudiar mejor y retener más.",
+  "t": "Estudia mejor, no solo más horas",
+  "d": "Libros de técnicas de estudio y memoria para retener más.",
   "b": "Ver libros",
   "q": "técnicas de estudio libro",
   "id": "tecnicas-de-estudio-y-memoria"
  },
  {
   "k": "Oposiciones",
-  "t": "Constitución y leyes básicas",
-  "d": "Códigos básicos para tus oposiciones.",
+  "t": "Los códigos que necesitas para tus oposiciones",
+  "d": "Constitución y legislación básica en códigos de consulta.",
   "b": "Ver códigos",
   "q": "código básico constitución",
   "id": "constitucion-y-leyes-basicas"
  },
  {
   "k": "Idiomas",
-  "t": "Diccionarios y gramática",
-  "d": "Material para reforzar idiomas y acreditar tu nivel.",
+  "t": "Refuerza tus idiomas",
+  "d": "Diccionarios y gramáticas para mejorar y acreditar tu nivel.",
   "b": "Ver libros",
   "q": "gramática inglesa libro",
   "id": "diccionarios-y-gramatica"
  },
  {
   "k": "Autónomos",
-  "t": "Finanzas personales y contabilidad",
-  "d": "Entiende tus cuentas y tus ayudas.",
+  "t": "Entiende tus cuentas y tus ayudas",
+  "d": "Libros de finanzas personales y contabilidad para tomar mejores decisiones.",
   "b": "Ver libros",
   "q": "finanzas personales libro",
   "id": "finanzas-personales-y-contabilidad"
  },
  {
   "k": "Estudio",
-  "t": "Mochilas y portátiles de estudio",
-  "d": "Material para llevar tus apuntes a todas partes.",
+  "t": "Lleva tus apuntes a todas partes",
+  "d": "Mochilas y portátiles para estudiar o trabajar fuera de casa.",
   "b": "Ver mochilas",
   "q": "mochila portátil",
   "id": "mochilas-y-portatiles-de-estudio"

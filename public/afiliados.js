@@ -33,6 +33,14 @@
   var e=function(s){return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})};
   var amz=function(q){return 'https://www.amazon.es/s?k='+encodeURIComponent(q)+'&tag='+encodeURIComponent(tag)};
   var tg=function(u){return /[?&]tag=/.test(u)?u:u+(u.indexOf('?')<0?'?':'&')+'tag='+encodeURIComponent(tag)};
+
+  if(!document.getElementById('ad-estilo')){var st=document.createElement('style');st.id='ad-estilo';st.textContent=
+   '.ad{border-left:4px solid var(--ac,#0b6bcb);border-style:solid;border-width:1px 1px 1px 4px;border-color:var(--bd,#e3e7ee);border-left-color:var(--ac,#0b6bcb);background:linear-gradient(135deg,var(--card,#fff),color-mix(in srgb,var(--ac,#0b6bcb) 6%,var(--card,#fff)))}'+
+   '.ad-a b{font-size:1.05rem;line-height:1.25}.ad-a{gap:6px}'+
+   '.ad-b{align-self:flex-start;font-style:normal;font-weight:600;font-size:.92rem;padding:7px 14px;border-radius:999px;border:1.5px solid var(--ac,#0b6bcb);color:var(--ac,#0b6bcb)}'+
+   '.ad-a:focus-visible{outline:3px solid var(--ac,#0b6bcb);outline-offset:2px;border-radius:10px}'+
+   '@media(prefers-reduced-motion:no-preference){.ad{animation:ad-in .5s ease both;transition:transform .2s ease,box-shadow .2s ease}.ad:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12)}.ad-b{transition:background .2s ease}.ad-a:hover .ad-b{background:color-mix(in srgb,var(--ac,#0b6bcb) 14%,transparent)}@keyframes ad-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}';
+   document.head.appendChild(st)}
   var A=[],n=0;
   // Orden: dos anuncios útiles para quien busca empleo, becas u oposiciones por cada producto, y productos del mismo grupo (p. ej. cámaras) nunca seguidos.
   function ordena(l){
