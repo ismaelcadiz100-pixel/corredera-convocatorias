@@ -35,12 +35,20 @@
   var tg=function(u){return /[?&]tag=/.test(u)?u:u+(u.indexOf('?')<0?'?':'&')+'tag='+encodeURIComponent(tag)};
 
   if(!document.getElementById('ad-estilo')){var st=document.createElement('style');st.id='ad-estilo';st.textContent=
-   '.ad{border-left:4px solid var(--ac,#0b6bcb);border-style:solid;border-width:1px 1px 1px 4px;border-color:var(--bd,#e3e7ee);border-left-color:var(--ac,#0b6bcb);background:linear-gradient(135deg,var(--card,#fff),color-mix(in srgb,var(--ac,#0b6bcb) 6%,var(--card,#fff)))}'+
-   '.ad-a b{font-size:1.05rem;line-height:1.25}.ad-a{gap:6px}'+
-   '.ad-b{align-self:flex-start;font-style:normal;font-weight:600;font-size:.92rem;padding:7px 14px;border-radius:999px;border:1.5px solid var(--ac,#0b6bcb);color:var(--ac,#0b6bcb)}'+
-   '.ad-a:focus-visible{outline:3px solid var(--ac,#0b6bcb);outline-offset:2px;border-radius:10px}'+
-   '@media(prefers-reduced-motion:no-preference){.ad{animation:ad-in .5s ease both;transition:transform .2s ease,box-shadow .2s ease}.ad:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12)}.ad-b{transition:background .2s ease}.ad-a:hover .ad-b{background:color-mix(in srgb,var(--ac,#0b6bcb) 14%,transparent)}@keyframes ad-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}';
+   '.ad{position:relative;overflow:hidden;border:1px solid var(--bd,#e3e7ee);border-radius:14px;background:linear-gradient(135deg,var(--card,#fff),color-mix(in srgb,var(--ac,#0b6bcb) 7%,var(--card,#fff)))}'+
+   '.ad::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--ac,#0b6bcb),color-mix(in srgb,var(--ac,#0b6bcb) 35%,#fff),var(--ac,#0b6bcb));background-size:100% 300%}'+
+   '.ad-e{padding-left:18px}'+
+   '.ad-a{display:grid;grid-template-columns:46px 1fr;column-gap:12px;row-gap:4px;align-items:start;padding:4px 14px 14px 18px}'+
+   '.ad-a>b,.ad-a>span:not(.ad-i),.ad-a>i{grid-column:2}'+
+   '.ad-i{grid-column:1;grid-row:1/4;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:23px;background:color-mix(in srgb,var(--ac,#0b6bcb) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac,#0b6bcb) 25%,transparent)}'+
+   '.ad-a b{font-size:1.05rem;line-height:1.25}'+
+   '.ad-b{justify-self:start;font-style:normal;font-weight:600;font-size:.92rem;padding:8px 16px;border-radius:999px;border:1.5px solid var(--ac,#0b6bcb);color:var(--ac,#0b6bcb);margin-top:4px}'+
+   '.ad-a:focus-visible{outline:3px solid var(--ac,#0b6bcb);outline-offset:2px;border-radius:12px}'+
+   '@media(min-width:760px){.ad-a{grid-template-columns:54px 1fr}.ad-i{width:54px;height:54px;font-size:27px}}'+
+   '@media(prefers-reduced-motion:no-preference){.ad{animation:ad-in .55s cubic-bezier(.2,.7,.2,1) both;transition:transform .25s ease,box-shadow .25s ease}.ad:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.14)}.ad::before{animation:ad-sheen 7s ease-in-out infinite alternate}.ad-i{transition:transform .3s ease}.ad:hover .ad-i{transform:scale(1.08) rotate(-4deg)}.ad-b{transition:background .2s ease,transform .2s ease}.ad-a:hover .ad-b{background:color-mix(in srgb,var(--ac,#0b6bcb) 14%,transparent);transform:translateX(2px)}@keyframes ad-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}@keyframes ad-sheen{from{background-position:0 0}to{background-position:0 100%}}}';
    document.head.appendChild(st)}
+  var ICO={'Oposiciones':'🏛️','Empleo':'💼','Estudio':'✏️','Idiomas':'🌍','Autónomos':'🧾','Amazon Prime':'📦','Estudiantes':'🎓','Audiolibros':'🎧','Lectura':'📖','Series y películas':'🎬','Música':'🎵','Recomendado':'🛍️'};
+  function ico(k){return '<span class="ad-i" aria-hidden="true">'+(ICO[k]||'⭐')+'</span>'}
   var A=[],n=0;
   // Orden: dos anuncios útiles para quien busca empleo, becas u oposiciones por cada producto, y productos del mismo grupo (p. ej. cámaras) nunca seguidos.
   function ordena(l){
@@ -75,8 +83,8 @@
     if(!best)best=A[n++%A.length];
     usos[best.u]=(usos[best.u]||0)+1;ant=best.g||'';return best}
   function ad(ctx){var x=elige(ctx);
-    return '<aside class="ad" aria-label="Publicidad"><span class="ad-e">Publicidad · '+e(x.k)+'</span><a class="ad-a" href="'+e(x.u)+'" target="_blank" rel="sponsored noopener nofollow"><b>'+e(x.t)+'</b><span>'+e(x.d)+'</span><i class="ad-b">'+e(x.b)+' ›</i></a></aside>'}
-  function adFijo(x){return '<aside class="ad" aria-label="Publicidad"><span class="ad-e">Publicidad · '+e(x.k)+'</span><a class="ad-a" href="'+e(x.u)+'" target="_blank" rel="sponsored noopener nofollow"><b>'+e(x.t)+'</b><span>'+e(x.d)+'</span><i class="ad-b">'+e(x.b)+' ›</i></a></aside>'}
+    return '<aside class="ad" aria-label="Publicidad"><span class="ad-e">Publicidad · '+e(x.k)+'</span><a class="ad-a" href="'+e(x.u)+'" target="_blank" rel="sponsored noopener nofollow">'+ico(x.k)+'<b>'+e(x.t)+'</b><span>'+e(x.d)+'</span><i class="ad-b">'+e(x.b)+' ›</i></a></aside>'}
+  function adFijo(x){return '<aside class="ad" aria-label="Publicidad"><span class="ad-e">Publicidad · '+e(x.k)+'</span><a class="ad-a" href="'+e(x.u)+'" target="_blank" rel="sponsored noopener nofollow">'+ico(x.k)+'<b>'+e(x.t)+'</b><span>'+e(x.d)+'</span><i class="ad-b">'+e(x.b)+' ›</i></a></aside>'}
   var SEC=location.pathname.replace(/[\/-]+/g,' ');
   function fijos(){
     var h1=document.querySelector('h1'),CX=SEC+' '+(h1?h1.textContent:'');
