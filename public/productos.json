@@ -29,7 +29,8 @@
   "d": "Miles de libros digitales para leer en Kindle. Consulta la prueba disponible.",
   "b": "Ver Kindle Unlimited",
   "u": "https://www.amazon.es/kindleunlimited",
-  "id": "kindle-unlimited"
+  "id": "kindle-unlimited",
+  "w": "oposici|estudi|beca"
  },
  {
   "k": "Series y películas",
@@ -125,7 +126,8 @@
   "d": "Lleva tus temarios y libros en un solo dispositivo.",
   "b": "Ver Kindle",
   "q": "kindle",
-  "id": "lectores-kindle"
+  "id": "lectores-kindle",
+  "w": "oposici|estudi|beca"
  },
  {
   "k": "Empleo",
@@ -181,7 +183,8 @@
   "d": "Rastreador sin suscripción para llaves, equipaje o mascotas.",
   "b": "Ver en Amazon",
   "u": "https://amzn.to/4k0y12w",
-  "id": "rastreador-qoosea-para-mascotas-y-objetos"
+  "id": "rastreador-qoosea-para-mascotas-y-objetos",
+  "w": "transporte|reparto|conductor|logístic|mensajer"
  },
  {
   "k": "Recomendado",
@@ -205,7 +208,8 @@
   "d": "Mini ordenador con Windows 11 Pro, 12 GB de RAM y 256 GB de SSD.",
   "b": "Ver en Amazon",
   "u": "https://amzn.to/4h0hxoW",
-  "id": "mini-pc-nipogi-ak1plus"
+  "id": "mini-pc-nipogi-ak1plus",
+  "w": "informát|administrativ|teletrabajo|oficina"
  },
  {
   "k": "Recomendado",
@@ -267,7 +271,8 @@
   "d": "Pantalla de 6,88\" a 120 Hz, 256 GB de almacenamiento, 8 GB de RAM (ampliables con 24 GB virtuales), batería de 5000 mAh, doble SIM y 4G.",
   "b": "Ver en Amazon",
   "u": "https://link.amazon/B0e3K285d",
-  "id": "movil-blackview-wave-10-android-16"
+  "id": "movil-blackview-wave-10-android-16",
+  "w": "empleo|trabajo|comercial"
  },
  {
   "k": "Recomendado",
@@ -275,7 +280,8 @@
   "d": "Pantalla Full HD de 15,6\", Core i5, 16 GB de RAM, 512 GB de SSD, Windows 11 y teclado retroiluminado con teclado numérico.",
   "b": "Ver en Amazon",
   "u": "https://link.amazon/B0cOcZrRj",
-  "id": "portatil-diakuoe-de-15-6-pulgadas"
+  "id": "portatil-diakuoe-de-15-6-pulgadas",
+  "w": "oposici|administrativ|teletrabajo|informát|estudi|máster"
  },
  {
   "k": "Recomendado",
@@ -283,7 +289,8 @@
   "d": "Eau de parfum de 100 ml, fragancia fougère amaderada con salvia, geranio y vetiver.",
   "b": "Ver en Amazon",
   "u": "https://link.amazon/B01bz4yjL",
-  "id": "calvin-klein-eternity-para-hombre"
+  "id": "calvin-klein-eternity-para-hombre",
+  "w": "entrevista|comercial|atención|vendedor|dependiente"
  },
  {
   "k": "Recomendado",
@@ -291,7 +298,8 @@
   "d": "Eau de parfum de 100 ml, fragancia floral y especiada con bergamota, lirio blanco y rosa blanca.",
   "b": "Ver en Amazon",
   "u": "https://link.amazon/B06ieB6b7",
-  "id": "calvin-klein-eternity-para-mujer"
+  "id": "calvin-klein-eternity-para-mujer",
+  "w": "entrevista|comercial|atención|vendedora|dependient"
  },
  {
   "k": "Recomendado",
@@ -299,6 +307,16 @@
   "d": "Almacenamiento extra para móvil, cámara o tableta.",
   "b": "Ver en Amazon",
   "u": "https://amzn.to/49INyy2",
-  "id": "tarjeta-microsd-netac-de-128-gb"
+  "id": "tarjeta-microsd-netac-de-128-gb",
+  "w": "estudi|beca|audiovisual"
+ },
+ {
+  "k": "Recomendado",
+  "t": "Bolígrafo grabadora de voz con IA LIMU (64 GB)",
+  "d": "Graba hasta 20 horas por carga, con 64 GB de memoria, transcripción, resúmenes y traducción con IA desde la app (iOS y Android), sin suscripción según la ficha. Útil para clases, entrevistas y reuniones; pide permiso antes de grabar a otras personas.",
+  "b": "Ver en Amazon",
+  "u": "https://www.amazon.es/dp/B0H4RTT847",
+  "id": "boligrafo-grabadora-de-voz-con-ia-limu-64-gb",
+  "w": "oposici|estudi|beca|curso|formaci|entrevista|máster|docente|clase"
  }
 ]
