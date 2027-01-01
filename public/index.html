@@ -321,7 +321,7 @@ lista().then(([j,l])=>{
   $('terr').innerHTML='<option value="">Toda España</option>'+Object.entries(zc).sort((a,b)=>a[0].localeCompare(b[0],'es')).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${n})</option>`).join('');
   const zt=UP.get('t');if(zt){const ops=[...$('terr').options],o=ops.find(o=>o.value===zt)||ops.find(o=>o.value&&norm(o.value).endsWith(norm(zt)));if(!o)$('terr').add(new Option(zt+' (0)',zt));$('terr').value=o?o.value:zt}
   const hoy=datos.filter(d=>Date.now()-d.t<DIA).length;
-  $('act').innerHTML=`<b>${num(datos.length)}</b> convocatorias en 7 días · <button class="hb" id="h24" aria-label="Ver solo las de las últimas 24 horas"><b>${num(hoy)}</b> en 24 horas</button><br>${num(j.activas)} fuentes activas · actualizado ${hace(Date.parse(j.actualizado))}`;
+  $('act').innerHTML=`<b>${num(datos.length)}</b> convocatorias en 7 días · <button class="hb" id="h24"><b>${num(hoy)}</b> en 24 horas</button><br>${num(j.activas)} fuentes activas · actualizado ${hace(Date.parse(j.actualizado))}`;
   // Lo publicado desde la última visita (solo cuenta si pasó más de media hora)
   const ant=Number(ls.get('visita'))||0;if(!ant||Date.now()-ant>18e5){const n=ant?filtra(false).filter(d=>d.t>ant).length:0;if(n){$('novt').textContent=`${num(n)} ${n===1?'nueva':'nuevas'} desde tu última visita`;$('nov').hidden=false;$('novb').onclick=()=>{soloG=false;desdeV=desdeV?0:ant;$('novb').textContent=desdeV?'Ver todas':'Ver solo lo nuevo';repinta()}}ls.set('visita',Date.now())}
   $('h24').onclick=()=>{$('plazo').value='1';soloG=false;repinta();$('busca').scrollIntoView()};
