@@ -6,7 +6,7 @@
 // Norma "10 de cada 10": solo cuenta como fuente activa la que en su última comprobación dio al menos
 // MINIMO convocatorias de los últimos 7 días, de medios fiables (y, si es de una zona, que hablen de esa zona).
 // Las demás pasan a reserva y se vuelven a probar solas; si dan noticias, entran.
-import { LECTORES, PASOS, SECCIONES, PAUSA } from './oficiales.mjs';
+import { LECTORES, PASOS, SECCIONES, PAUSA, SIGUE } from './oficiales.mjs';
 import { fichasOficiales } from './fichas.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { candidatas } from './candidatas.mjs';
@@ -86,7 +86,7 @@ function aclara(f, b) {
 async function baja(f, url) {
   const json = /^(bdns|jcyl)/.test(f.id), propio = LECTORES[f.lector];
   const r = await fetch(url, { headers: { 'user-agent': f.directa ? AGENTE : 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', 'accept-language': 'es-ES,es', ...(json ? { accept: 'application/json' } : f.lector === 'boe' ? { accept: 'application/xml' } : {}) }, signal: AbortSignal.timeout(propio ? 60000 : 20000) });
-  if (r.status === 404 && f.lector === 'boe') { await r.body?.cancel(); return ''; } // festivos: ese día no hay BOE
+  if (r.status === 404 && /^(boe|saga|gipuzkoa)$/.test(f.lector)) { await r.body?.cancel(); return ''; } // festivos: ese día no hay boletín
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const buf = await r.arrayBuffer();
   const juego = ((r.headers.get('content-type') || '').match(/charset=["']?([\w-]+)/i) || new TextDecoder('latin1').decode(buf.slice(0, 200)).match(/encoding=["']([\w-]+)/i) || [])[1] || 'utf-8';
@@ -97,7 +97,7 @@ async function baja(f, url) {
 // Boletines que se leen en varios pasos: portada -> sumarios -> secciones, con la pausa que pide cada web
 async function leePasos(f, xml, url) {
   const leer = LECTORES[f.lector], sigue = PASOS[f.lector], pausa = PAUSA[f.lector] || 1000; if (!sigue) return leer(xml, url);
-  const r = f.lector === 'bdns' ? leer(xml, url) : [];
+  const r = SIGUE.has(f.lector) ? leer(xml, url) : [];
   for (const u of sigue(xml, !hora(f), url)) {
     await dormir(pausa); const t = await baja(f, u), dentro = SECCIONES[f.lector]?.(t);
     if (dentro) for (const v of dentro) { await dormir(pausa); r.push(...leer(await baja(f, v), v)); } else r.push(...leer(t, u));
@@ -139,7 +139,7 @@ const noticias = (f) => (estado[f.id] || [0, 0])[1], hora = (f) => (estado[f.id]
 // Como cada consulta ya mira los 7 días anteriores, son dos semanas sin una sola noticia; un fallo de red suelto no la descarta.
 // Los boletines oficiales no se descartan nunca: hay secciones que pasan semanas sin publicar.
 const SILENCIO = 7 * 24 * H, vacia = (e) => e && !e[1] ? e[2] || e[0] : 0;
-const descartada = (f) => { const e = estado[f.id]; return !f.oficial && !!vacia(e) && e[0] - vacia(e) >= SILENCIO; };
+const descartada = (f) => { const e = estado[f.id]; return (!f.oficial || f.portal) && !!vacia(e) && e[0] - vacia(e) >= SILENCIO; };
 const apunta = (f, n, hora = Date.now()) => { estado[f.id] = n ? [hora, n] : [hora, 0, vacia(estado[f.id]) || hora]; };
 
 // Si una web oficial no responde ni con reintentos, sus demás canales se dejan para la siguiente vuelta y no frenan al resto
@@ -214,7 +214,7 @@ async function fichasBdns() {
   console.log(`Fichas BDNS: ${bien} bien (${conCierre} con fecha de cierre), ${mal} mal, ${cola.length} pendientes`);
 }
 // Los boletines van primero y solos: si coinciden con cientos de webs a la vez, la red del ejecutor se satura y fallan
-const oficiales = carril('Oficiales', candidatas.oficiales.filter((f) => inicio - hora(f) > (f.cada ? f.cada * H - 10 * MIN : /^bdns-[1-9]/.test(f.id) ? 3 * H : 10 * MIN)), 3, 500);
+const oficiales = carril('Oficiales', candidatas.oficiales.filter((f) => !descartada(f) && inicio - hora(f) > (f.cada ? f.cada * H - 10 * MIN : /^bdns-[1-9]/.test(f.id) ? 3 * H : 10 * MIN)), 3, 500);
 const fichas = oficiales.then(() => Promise.all([fichasBdns(), fichasOficiales([...almacen.values()], inicio + LIMITE)])).catch((e) => console.log('Fichas:', e.message));
 await Promise.all([fichas, conTope(oficiales.then(carrilDirecto).then(() => descubre(guardado, publicadas, inicio + LIMITE, (u) => noticias({ id: claveCanal(u) }) > 0)), LIMITE + 60000).catch((e) => console.log('RSS propios:', e.message)), carril('Google', turnos(candidatas.google), 1, 1200)]);
 

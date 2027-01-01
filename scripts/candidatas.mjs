@@ -84,7 +84,7 @@ const oficiales = [
   ...[0, 1, 2, 3, 4, 5].map((n) => [`bdns-${n}`, 'Base Nacional de Subvenciones', `https://www.infosubvenciones.es/bdnstrans/api/convocatorias/ultimas?vpd=GE&page=${n}&pageSize=200`]),
 ].map(([id, nombre, url, zonas]) => ({ id, nombre, url, zonas, cat: id.startsWith('bdns') ? 'subvenciones' : /^(jcyl|cantabria)/.test(id) ? 'empleo-publico' : 'auto', oficial: true, motor: 'oficial' }));
 // Registros con formato propio (BOE completo, boletines autonómicos y provinciales, Cataluña y Euskadi)
-oficiales.push(...REGISTROS.map(([id, nombre, url, zonas, lector, cada]) => ({ id, nombre, url, zonas, lector, cada, cat: lector === 'bdns' ? 'subvenciones' : 'empleo-publico', oficial: true, motor: 'oficial' })));
+oficiales.push(...REGISTROS.map(([id, nombre, url, zonas, lector, cada, cat]) => ({ id, nombre, url, zonas, lector, cada, cat: cat || (lector === 'bdns' ? 'subvenciones' : 'empleo-publico'), oficial: true, motor: lector === 'portal' ? 'directo' : 'oficial', portal: lector === 'portal' })));
 // Identificadores siempre únicos: si dos fuentes coinciden, la segunda lleva sufijo
 const usados = new Set();
 for (const f of [...oficiales, ...google]) { let id = f.id, n = 2; while (usados.has(id)) id = `${f.id}-${n++}`; f.id = id; usados.add(id); }

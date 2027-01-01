@@ -14,9 +14,12 @@ const slug = (s) => sinTildes(s).toLowerCase().replace(/[^a-z0-9]+/g, '');
 const { grandes, todos } = JSON.parse(readFileSync(new URL('./municipio-provincia.json', import.meta.url)));
 
 // Webs que mirar: las que ya dan noticias, la prensa conocida y las oficiales; después, la web de cada municipio de España
+// Webs especializadas (sindicatos, oposiciones, cámaras, fundaciones…) cuyo RSS dio convocatorias al probarlas el 1-ene-2027
+const ESPECIALIZADAS = JSON.parse(readFileSync(new URL('./especializadas.json', import.meta.url)));
+
 export function webs(publicadas) {
   const r = new Map(), pon = (h, extra = {}) => { h = h.replace(/^www\./, ''); if (h && !r.has(h) && !hostBloqueado(h) && !/(^|\.)(google|bing|msn|yahoo|facebook|twitter|x|youtube|instagram|linkedin)\.\w+$/.test(h)) r.set(h, extra); };
-  for (const h of [...FUERTES, ...BOLETINES, ...MEDIANOS, ...MEDIOS, ...PRENSA, ...WEBS]) pon(h);
+  for (const h of [...FUERTES, ...BOLETINES, ...MEDIANOS, ...MEDIOS, ...PRENSA, ...WEBS, ...ESPECIALIZADAS]) pon(h);
   for (const x of publicadas) { const h = x.host || ''; if (h && (hostEspanol(h) || x.zonas?.length)) pon(h); }
   for (const [n, z] of [...Object.entries(grandes), ...Object.entries(todos)]) pon(`${slug(n)}.es`, { municipio: n, zona: z });
   return r;
