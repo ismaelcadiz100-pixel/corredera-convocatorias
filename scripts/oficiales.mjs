@@ -139,7 +139,7 @@ function bdns(json) {
 // Sevilla, Granada, León y Huesca comparten programa: una página por boletín (y varias si trae muchos anuncios)
 function saga(html, url) {
   return html.split(/<li class="elementoListado/).slice(1).map((b) => { const c = (n) => texto((b.match(new RegExp(`campo_${n}">\\s*<div class="container">([\\s\\S]*?)</div>`)) || [])[1]), q = c(1);
-    const quien = !q || /ayuntamiento|diputaci|comarca|consorcio|mancomunidad|universidad|junta|delegaci|consejer|patronato|entidad|ministerio|instituto|organismo|agencia|comunidad|servicio|empresa|fundaci|sociedad|\bS\.? ?[AL]\b|\d/i.test(q) ? q : `Ayuntamiento de ${nombre(q)}`;
+    const quien = !q || /ayuntamiento|diputaci|comarca|consorcio|mancomunidad|universidad|junta|delegaci|consejer|patronato|entidad|ministerio|instituto|organismo|agencia|comunidad|servicio|empresa|fundaci|recursos|gerencia|gesti[oó]n|urbanismo|[aá]rea\b|grupo|asociaci|sociedad|\bS\.? ?[AL]\b|\d/i.test(q) ? q : `Ayuntamiento de ${nombre(q)}`;
     return anuncio(texto((b.match(/<h3 class="titulo_elemento">([\s\S]*?)<\/h3>/) || [])[1]), quien, new URL(simbolos((b.match(/href="([^"]+)"/) || [])[1] || ''), url).href, Date.parse(fechaEs(b.slice(0, 1500)))); }).filter((x) => x.titulo && !EXTRACTO.test(x.titulo));
 }
 // Cádiz: portada con el último boletín
