@@ -32,9 +32,10 @@
     panel.textContent = '';
     var sec = est.sec || {}, ks = Object.keys(sec).sort(function (a, b) { return sec[b] - sec[a]; }).slice(0, 3);
     if (ks.length) panel.appendChild(t('div', 'margin-bottom:4px', ks.map(function (k) { return k + ' ' + sec[k]; }).join(' · ')));
-    var h = est.hoy || {};
-    panel.appendChild(t('div', 'opacity:.8;margin-bottom:4px', 'Hoy: ' + (h.e || 0) + ' entradas · ' + (h.c || 0) + ' convocatorias abiertas'));
-    (est.feed || []).slice(0, 3).forEach(function (f) { var d = t('div', 'opacity:.9'); d.appendChild(t('span', 'opacity:.6;margin-right:6px', hace(Date.now() - f.t))); d.appendChild(document.createTextNode(String(f.m))); panel.appendChild(d); });
+    var h = est.hoy || {}, hi = est.hist || [], tot = h.e || 0;
+    hi.forEach(function (d) { tot += d.e || 0; });
+    var linea = 'Hoy ' + (h.e || 0) + ' entradas' + (hi.length ? ' · ayer ' + (hi[hi.length - 1].e || 0) + ' · ' + (hi.length + 1) + ' días: ' + tot : '') + ' · pico ' + (h.p || est.n);
+    panel.appendChild(t('div', 'opacity:.8', linea));
   }
   function quitar() { if (el) { el.remove(); el = null; } if (panel) { panel.remove(); panel = null; } }
   function parar() { parado = true; clearTimeout(timer); clearInterval(ping); quitar(); try { if (ws) ws.close(); } catch (e) {} if (bc) bc.postMessage({ k: 'off' }); }
