@@ -8,6 +8,9 @@ const lista = JSON.parse(readFileSync(F, 'utf8'));
 const tag = readFileSync(new URL('config.js', R), 'utf8').match(/AMAZON_TAG:\s*"([^"]+)"/)?.[1] || '';
 const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+// Las suscripciones de Amazon son fijas (norma de Ismael): no se pueden quitar del catálogo.
+const FIJAS = ['Amazon Prime', 'Estudiantes', 'Audiolibros', 'Lectura', 'Series y películas', 'Música'];
+for (const k of FIJAS) if (!lista.some((x) => x.k === k && x.fijo)) { console.error('Falta la suscripción fija: ' + k); process.exit(1); }
 const usados = new Set(lista.map((x) => x.id).filter(Boolean));
 for (const x of lista) if (!x.id) { let b = slug(x.t), i = 2, id = b; while (usados.has(id)) id = b + '-' + i++; x.id = id; usados.add(id); }
 writeFileSync(F, JSON.stringify(lista, null, 1) + '\n');
