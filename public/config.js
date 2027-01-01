@@ -9,6 +9,8 @@ window.CONFIG = {
   AMAZON_TAG: "k206-21",
   // Otros programas (opcional): [{titulo:"...", url:"https://...", texto:"..."}]
   AFILIADOS_EXTRA: [],
+  // Boletín semanal por correo: pon true cuando la base de datos y el envío estén listos (muestra el formulario)
+  BOLETIN_ACTIVO: false,
   INFOLINKS_PID: "",
   INFOLINKS_WSID: "0"
 };
