@@ -11,7 +11,7 @@ const cf = async (metodo, ruta, cuerpo) => {
 };
 let bd = (await cf('GET', '/d1/database?name=' + BD)).find((d) => d.name === BD);
 if (!bd) { bd = await cf('POST', '/d1/database', { name: BD }); console.log('Base de datos creada'); } else console.log('La base de datos ya existe');
-for (const q of readFileSync(new URL('../migraciones/suscriptores.sql', import.meta.url), 'utf8').split(';').map((s) => s.replace(/--.*$/gm, '').trim()).filter(Boolean)) await cf('POST', `/d1/database/${bd.uuid}/query`, { sql: q });
+for (const q of readFileSync(new URL('../migraciones/suscriptores.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '').split(';').map((s) => s.trim()).filter(Boolean)) await cf('POST', `/d1/database/${bd.uuid}/query`, { sql: q });
 console.log('Esquema aplicado');
 const proyecto = await cf('GET', '/pages/projects/' + PROYECTO);
 const prod = proyecto.deployment_configs.production;
