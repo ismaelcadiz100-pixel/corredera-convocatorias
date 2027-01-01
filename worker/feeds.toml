@@ -1,0 +1,10 @@
+# Worker "corredera-feeds": sirve los datos de la portada con CORS. Se despliega desde GitHub con .github/workflows/feeds.yml.
+# La copia de respaldo vive en el KV "corredera-convocatorias" (enlace KV); solo se lee, nunca se escribe desde aquí.
+name = "corredera-feeds"
+main = "worker.js"
+compatibility_date = "2024-09-23"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "KV"
+id = "867e813e3fb2430ab918b78223e0a621"
