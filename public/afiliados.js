@@ -82,9 +82,10 @@
       if(s>bs){bs=s;best=x}});
     if(!best)best=A[n++%A.length];
     usos[best.u]=(usos[best.u]||0)+1;ant=best.g||'';return best}
+  var NAD=0;
   function ad(ctx){var x=elige(ctx);
-    return '<aside class="ad" role="group" aria-label="Publicidad"><span class="ad-e">Publicidad · '+e(x.k)+'</span><a class="ad-a" href="'+e(x.u)+'" target="_blank" rel="sponsored noopener nofollow">'+ico(x.k)+'<b>'+e(x.t)+'</b><span>'+e(x.d)+'</span><i class="ad-b">'+e(x.b)+' ›</i></a></aside>'}
-  function adFijo(x){return '<aside class="ad" role="group" aria-label="Publicidad"><span class="ad-e">Publicidad · '+e(x.k)+'</span><a class="ad-a" href="'+e(x.u)+'" target="_blank" rel="sponsored noopener nofollow">'+ico(x.k)+'<b>'+e(x.t)+'</b><span>'+e(x.d)+'</span><i class="ad-b">'+e(x.b)+' ›</i></a></aside>'}
+    return '<aside class="ad" aria-label="Publicidad '+(++NAD)+'"><span class="ad-e">Publicidad · '+e(x.k)+'</span><a class="ad-a" href="'+e(x.u)+'" target="_blank" rel="sponsored noopener nofollow">'+ico(x.k)+'<b>'+e(x.t)+'</b><span>'+e(x.d)+'</span><i class="ad-b">'+e(x.b)+' ›</i></a></aside>'}
+  function adFijo(x){return '<aside class="ad" aria-label="Publicidad '+(++NAD)+'"><span class="ad-e">Publicidad · '+e(x.k)+'</span><a class="ad-a" href="'+e(x.u)+'" target="_blank" rel="sponsored noopener nofollow">'+ico(x.k)+'<b>'+e(x.t)+'</b><span>'+e(x.d)+'</span><i class="ad-b">'+e(x.b)+' ›</i></a></aside>'}
   var SEC=location.pathname.replace(/[\/-]+/g,' ');
   function fijos(){
     var h1=document.querySelector('h1'),CX=SEC+' '+(h1?h1.textContent:'');
