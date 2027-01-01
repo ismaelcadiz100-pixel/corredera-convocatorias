@@ -66,6 +66,18 @@ input[type=search],select{padding:10px 12px;border:1px solid var(--bd);border-ra
 .chip{border:1px solid var(--bd);background:var(--card);padding:0 14px;min-height:44px;border-radius:99px;font-size:.92rem;white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--tx)}
 .chip small{color:var(--mut);font-size:.82rem}.chip.on,.chip[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}.chip.on small,.chip[aria-pressed=true] small{color:#fff}
 
+.cats{gap:8px;padding:8px 16px 10px;scroll-snap-type:x proximity;scroll-padding:0 16px}
+.cat{flex:none;scroll-snap-align:start;min-width:104px;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i n" "i c";column-gap:10px;align-items:center;text-align:left;padding:8px 14px 8px 8px;min-height:56px;border:1px solid var(--bd);border-left:4px solid var(--k);background:var(--card);border-radius:14px;color:var(--tx);transition:transform .15s,box-shadow .15s,border-color .15s}
+.cat .ci{grid-area:i;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 14%,var(--card));color:var(--k)}.cat .ic{width:21px;height:21px;vertical-align:0}
+.cat .cn{grid-area:n;font-weight:650;font-size:.95rem;line-height:1.15;white-space:nowrap;align-self:end;overflow-wrap:normal}.cat small{grid-area:c;color:var(--mut);font-size:.8rem;font-variant-numeric:tabular-nums;align-self:start}
+.cat:hover{box-shadow:0 3px 12px color-mix(in srgb,var(--k) 25%,transparent);transform:translateY(-1px)}
+.cat[aria-pressed=true]{background:var(--k);border-color:var(--k);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--k) 35%,transparent)}.cat[aria-pressed=true] .ci{background:#fff3;color:#fff}.cat[aria-pressed=true] small{color:#fffe}
+.cat:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media(prefers-color-scheme:dark){:root:not([data-tema=claro]) .cat .ci{color:color-mix(in srgb,var(--k) 55%,#fff)}:root:not([data-tema=claro]) .cat[aria-pressed=true] .ci{color:#fff}}:root[data-tema=oscuro] .cat .ci{color:color-mix(in srgb,var(--k) 55%,#fff)}:root[data-tema=oscuro] .cat[aria-pressed=true] .ci{color:#fff}
+@media(min-width:760px){.cats{flex-wrap:nowrap;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));overflow:visible;margin:0;padding:8px 0 10px}.cat{min-width:0;padding:8px 6px 8px 8px;column-gap:8px}.cat .cn{font-size:.88rem;white-space:normal;overflow-wrap:normal;hyphens:none}}
+@media(min-width:760px) and (max-width:1000px){.cats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(forced-colors:active){.cat{border:1px solid CanvasText}.cat[aria-pressed=true]{outline:3px solid Highlight}}
+
 .res-n{display:flex;gap:4px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:6px 0 10px;font-size:.92rem;color:var(--mut)}#cnt b{color:var(--tx)}
 .lnk{background:none;border:0;color:var(--ac);text-decoration:underline;padding:8px 0;min-height:44px}
 #nov{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--new);border-radius:12px;padding:2px 14px;margin-bottom:10px;display:flex;gap:0 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -124,7 +136,7 @@ footer{color:var(--mut);font-size:.85rem;text-align:center;padding:16px 16px cal
 <label>Plazas<select id="plz"><option value="0">Cualquier número</option><option value="2">2 o más</option><option value="10">10 o más</option><option value="50">50 o más</option><option value="100">100 o más</option></select></label>
 <label>Fuente<select id="fuente"><option value="">Todas las fuentes</option></select></label>
 <div class="pie"><button class="chip" id="csv">Descargar en Excel (CSV)</button><a class="chip" id="rssl" href="/rss/todo.xml">RSS de esta selección</a><button class="chip" id="cb">Compartir esta búsqueda</button><button class="chip" id="rec">Recordar estos filtros</button><button class="chip" id="lim">Quitar filtros</button></div></div></div>
-<div class="chips" id="chips" role="group" aria-label="Categorías"></div>
+<div class="chips cats" id="chips" role="group" aria-label="Categorías"></div>
 <div class="chips" role="group" aria-label="Ver"><button class="chip" id="sem" aria-pressed="false">Cierran esta semana</button><button class="chip" id="cie" aria-pressed="false">Con fecha de cierre</button><button class="chip" id="gua" aria-pressed="false">Guardadas</button><button class="chip" id="not" aria-pressed="false">Incluir noticias</button><a class="chip" href="/estadisticas">Estadísticas</a><button class="chip" id="vc" aria-pressed="false">Vista compacta</button><button class="chip" id="ins" hidden>Instalar la app</button></div>
 <div id="nov" hidden><span id="novt"></span><button class="lnk" id="novb">Ver solo lo nuevo</button></div>
 <div class="res-n"><span id="cnt" role="status" aria-live="polite">Cargando convocatorias…</span></div>
@@ -232,7 +244,7 @@ function vacio(){
 function pinta(){
   const todas=filtra(true),l=ordena(cat==='todas'?todas.slice():todas.filter(d=>d.categoria===cat));vistas=l;
   const c={};todas.forEach(d=>c[d.categoria]=(c[d.categoria]||0)+1);
-  const x=$('chips').scrollLeft;$('chips').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${k===cat}">${ic(k)}${v} <small>${num(k==='todas'?todas.length:c[k]||0)}</small></button>`).join('');$('chips').scrollLeft=x;
+  const x=$('chips').scrollLeft;$('chips').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="cat" data-k="${k}" style="--k:${COL[k]||'var(--brand)'}" aria-pressed="${k===cat}"><span class="ci">${ic(k)}</span><span class="cn">${v}</span><small>${num(k==='todas'?todas.length:c[k]||0)}</small></button>`).join('');$('chips').scrollLeft=x;
   $('cnt').innerHTML=`<b>${num(l.length)}</b> ${conN?(l.length===1?'resultado, con noticias':'resultados, con noticias'):l.length===1?'convocatoria':'convocatorias'}${$('terr').value?' en '+esc($('terr').value):''}`;
   $('lista').innerHTML=l.slice(0,vis).map(carta).join('')||vacio();
   $('gua').innerHTML=`Guardadas <small>${guardadas.length}</small>`;$('gua').setAttribute('aria-pressed',soloG);$('cie').setAttribute('aria-pressed',soloC);$('sem').setAttribute('aria-pressed',soloS);pintaSug();$('not').setAttribute('aria-pressed',conN);
@@ -271,7 +283,7 @@ $('lista').onclick=async e=>{
     if(soloG)pinta();else{b.setAttribute('aria-pressed',!ya);$('gua').innerHTML=`Guardadas <small>${guardadas.length}</small>`}
   }else try{if(navigator.share)await navigator.share({title:d.titulo,text:d.titulo,url:d.enlace});else{await navigator.clipboard.writeText(d.enlace);avisa('Enlace copiado')}}catch(_){}
 };
-$('chips').onclick=e=>{const k=e.target.closest('.chip')?.dataset.k;if(k){cat=k;repinta()}};
+$('chips').onclick=e=>{const k=e.target.closest('.cat')?.dataset.k;if(k){cat=k;repinta()}};
 let tm;$('q').oninput=()=>{clearTimeout(tm);tm=setTimeout(repinta,150)};$('q').onkeydown=e=>{if(e.key==='Enter')$('q').blur()};
 ['plazo','fuente','orden','terr','plz'].forEach(i=>$(i).onchange=repinta);$('mas').onclick=()=>{vis+=30;pinta()};
 $('fil').onclick=()=>{const p=$('panel');p.hidden=!p.hidden;$('fil').setAttribute('aria-expanded',!p.hidden)};
