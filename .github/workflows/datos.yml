@@ -79,18 +79,18 @@ jobs:
     steps:
       - run: gh workflow run indexnow.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
         env: {GH_TOKEN: '${{ github.token }}'}
-  # Pausa de 6 h: el entorno "pausa" tiene un temporizador de espera de 360 min (se pone en los ajustes del repositorio).
+  # Pausa de 6 h: el entorno "pausa-6h" tiene un temporizador de espera de 360 min (se pone en los ajustes del repositorio).
   # Tras una descarga correcta espera y lanza la siguiente. Una sola espera viva, y si el temporizador falta (no pasaron ~6 h desde el inicio) NO relanza: sin bucles.
   siguiente:
     needs: datos
     if: ${{ needs.datos.result == 'success' && github.event_name != 'push' }}
     runs-on: ubuntu-latest
-    environment: pausa
+    environment: pausa-6h
     concurrency: {group: siguiente, cancel-in-progress: true}  # una sola espera viva: la más reciente
     steps:
       - run: |
           inicio=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
           paso=$(( $(date +%s) - $(date -d "$inicio" +%s) ))
-          if [ "$paso" -lt 20000 ]; then echo "Solo han pasado $paso s desde el inicio: falta el temporizador de pausa; no se relanza (sin bucles)"; exit 0; fi
+          if [ "$paso" -lt 20000 ]; then echo "Solo han pasado $paso s desde el inicio: falta el temporizador de pausa-6h; no se relanza (sin bucles)"; exit 0; fi
           gh workflow run datos.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f origen=pausa
         env: {GH_TOKEN: '${{ github.token }}'}
