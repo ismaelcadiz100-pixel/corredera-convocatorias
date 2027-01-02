@@ -6,6 +6,7 @@ on:
   schedule: [{cron: '17 */6 * * *'}]
   workflow_dispatch:
     inputs:
+      origen: {description: 'Lo pone la pausa de 6 h (no tocar)', type: string, default: ''}
       forzar: {description: 'Publicar aunque haya una caída brusca de convocatorias (solo si la caída es real)', type: boolean, default: false}
   push:
     branches: [claude/project-thread-05kwa8]
@@ -22,12 +23,17 @@ jobs:
       - id: p
         run: |
           seguir=1
-          if [ "$EVENTO" = schedule ]; then
-            ultima=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/datos.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].run_started_at // empty' || true)
-            if [ -n "$ultima" ] && [ $(( $(date +%s) - $(date -d "$ultima" +%s) )) -lt 18000 ]; then seguir=0; echo "Descarga buena hace menos de 5 h ($ultima): no se repite"; fi
+          # Solo el cron y la pausa pasan por la puerta; lo lanzado a mano o por la vigilancia siempre descarga.
+          # La referencia es la fecha real de lo publicado en la rama datos (no el estado de las ejecuciones).
+          if [ "$EVENTO" = schedule ] || [ "$ORIGEN" = pausa ]; then
+            ultima=$(gh api "repos/$GITHUB_REPOSITORY/branches/datos" --jq .commit.commit.committer.date || true)
+            if [ -n "$ultima" ] && [ $(( $(date +%s) - $(date -d "$ultima" +%s) )) -lt 18000 ]; then seguir=0; echo "Datos publicados a las $ultima (hace menos del límite): no se repite"; fi
           fi
           echo "seguir=$seguir" >> "$GITHUB_OUTPUT"
-        env: {GH_TOKEN: '${{ github.token }}', EVENTO: '${{ github.event_name }}'}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENTO: ${{ github.event_name }}
+          ORIGEN: ${{ github.event.inputs.origen }}
   datos:
     needs: puerta
     if: ${{ needs.puerta.outputs.seguir == '1' }}
@@ -80,11 +86,11 @@ jobs:
     if: ${{ needs.datos.result == 'success' && github.event_name != 'push' }}
     runs-on: ubuntu-latest
     environment: pausa-6h
-    concurrency: {group: siguiente, cancel-in-progress: false}
+    concurrency: {group: siguiente, cancel-in-progress: true}  # una sola espera viva: la más reciente
     steps:
       - run: |
           inicio=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
           paso=$(( $(date +%s) - $(date -d "$inicio" +%s) ))
           if [ "$paso" -lt 20000 ]; then echo "Solo han pasado $paso s desde el inicio: falta el temporizador de pausa-6h; no se relanza (sin bucles)"; exit 0; fi
-          gh workflow run datos.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
+          gh workflow run datos.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f origen=pausa
         env: {GH_TOKEN: '${{ github.token }}'}
