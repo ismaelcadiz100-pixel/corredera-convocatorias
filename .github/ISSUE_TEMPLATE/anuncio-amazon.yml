@@ -1,0 +1,27 @@
+name: Publicar un anuncio de Amazon
+description: Pega el enlace del producto; el robot lo valida, lo publica y cierra esta incidencia (solo funciona si la abre el propietario).
+title: "Anuncio de Amazon"
+body:
+  - type: input
+    id: enlace
+    attributes:
+      label: Enlace de Amazon
+      description: El enlace del producto (amazon.es/dp/… o amzn.to/…). La etiqueta de afiliado se pone sola.
+    validations: {required: true}
+  - type: input
+    id: titulo
+    attributes:
+      label: Título del anuncio
+      description: Máximo 90 caracteres. Sin precios.
+    validations: {required: true}
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: Descripción
+      description: Una o dos frases con datos verificados del producto. Máximo 200 caracteres. Sin precios ni promesas.
+    validations: {required: true}
+  - type: input
+    id: grupo
+    attributes:
+      label: Grupo (opcional)
+      description: Por ejemplo camara. Déjalo vacío si no sabes qué poner.

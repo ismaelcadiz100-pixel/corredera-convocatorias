@@ -1,0 +1,10 @@
+name: Añadir una fuente de convocatorias
+description: Pega la web (o su RSS); el robot la añade y la comprueba solo (solo funciona si la abre el propietario).
+title: "Fuente nueva"
+body:
+  - type: input
+    id: web
+    attributes:
+      label: Web o RSS de la fuente
+      description: La dirección de la web, por ejemplo https://www.ejemplo.es o su enlace RSS. Se comprueba sola; si no da convocatorias, se descarta sola.
+    validations: {required: true}

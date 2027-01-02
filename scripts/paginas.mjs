@@ -72,7 +72,18 @@ export const SCRIPT_TEMA = 'try{var d=document.documentElement,t=localStorage.ge
 export const SCRIPT_BOTONES = "(function(){var d=document.documentElement,P=['azul','verde','violeta','ámbar','rosa','grafito'],K=['azul','verde','violeta','ambar','rosa','grafito'],T=['auto','claro','oscuro'],N={auto:'automático',claro:'claro',oscuro:'oscuro'};function g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}function s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}var t=g('tema')||'auto',c=g('paleta')||'azul';if(K.indexOf(c)<0)c='azul';var bt=document.getElementById('tm'),bc=document.getElementById('cl');if(!bt||!bc)return;function p(){if(t==='auto')delete d.dataset.tema;else d.dataset.tema=t;if(c==='azul')delete d.dataset.paleta;else d.dataset.paleta=c;bt.textContent='Tema: '+N[t];bc.textContent='Color: '+P[K.indexOf(c)]}bt.hidden=bc.hidden=false;bt.onclick=function(){t=T[(T.indexOf(t)+1)%3];s('tema',t);p()};bc.onclick=function(){c=K[(K.indexOf(c)+1)%K.length];s('paleta',c);p()};p()})();";
 const PAYPAL = 'R64JX2KZR25WL';
 const CAFE = `<aside aria-label="Donaciones"><a id="cafe" href="https://www.paypal.com/donate/?hosted_button_id=${PAYPAL}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.5 2.5 0 0 1 0 5h-2M7 2v3M10 2v3M13 2v3"/></svg><b>Donar un café</b></a></aside>`;
+// Recorta por palabras sin dejar cabos sueltos: primero quita el último tramo tras « · » o «: », si aún pasa, corta en un espacio.
+const recorta = (t, max) => {
+  if (t.length <= max) return t;
+  for (const sep of [' · ', ': ']) { const i = t.lastIndexOf(sep); if (i > 15 && t.slice(0, i).length <= max) return t.slice(0, i); }
+  const c = t.slice(0, max - 1); const i = c.lastIndexOf(' ');
+  return (i > max * 0.6 ? c.slice(0, i) : c).replace(/[\s,;:·.-]+$/, '') + '…';
+};
 function marco({ ruta, titulo, desc, h1, cuerpo, indexar = true, miga = [], rss, tabs, cat }) {
+  // Reglas SEO automáticas: título <=60 y descripción <=155 caracteres, y descripción única (lleva el nombre de la página delante).
+  titulo = recorta(titulo, 60);
+  if (!desc.toLowerCase().includes(h1.toLowerCase())) desc = `${h1}: ${desc}`;
+  desc = recorta(desc, 155);
   tabs ??= `<nav class="tabs" aria-label="Tipo de convocatoria"><a href="/">Todas</a>${Object.entries(CATS).map(([c, n]) => `<a href="/${c}" style="--c:${COL[c]}">${svg(c)}${n}</a>`).join('')}<a href="/hoy"${ruta === '/hoy' ? ' aria-current="page"' : ''}>Hoy</a><a href="/cierran-esta-semana"${ruta === '/cierran-esta-semana' ? ' aria-current="page"' : ''}>Cierran esta semana</a><a href="/zona"${ruta === '/zona' ? ' aria-current="page"' : ''}>Territorios</a><a href="/estadisticas"${ruta === '/estadisticas' ? ' aria-current="page"' : ''}>Estadísticas</a></nav>`;
   const migas = [['Inicio', '/'], ...miga, [h1, ruta]];
   const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: migas.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: WEB + u })) };
