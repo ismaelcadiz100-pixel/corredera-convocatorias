@@ -1,5 +1,5 @@
 # Una descarga cada 6 horas (a las 00:17, 06:17, 12:17 y 18:17 UTC; dura unos 35 min). GitHub recomienda no programar a la hora en punto
-# y admite retrasos: si un horario se pierde, la vigilancia (vigilancia.yml, 4 veces al día) la relanza. Sin cadenas que se relancen solas.
+# y admite retrasos: si un horario se pierde, la vigilancia (vigilancia.yml, 4 veces al día) la relanza. Refuerzo opcional: la pausa de 6 h (job siguiente, necesita el entorno pausa-6h con temporizador de 360 min).
 # Corredera de Noticias descarga en el :48 de las horas pares: aquí no coinciden.
 name: Datos (fuentes RSS)
 on:
@@ -14,7 +14,23 @@ permissions:
   contents: write
   actions: write
 jobs:
+  # El horario de GitHub (cron) es el respaldo: si ya hubo una descarga buena hace menos de 5 h (por ejemplo la de la pausa), no se repite.
+  puerta:
+    runs-on: ubuntu-latest
+    outputs: {seguir: '${{ steps.p.outputs.seguir }}'}
+    steps:
+      - id: p
+        run: |
+          seguir=1
+          if [ "$EVENTO" = schedule ]; then
+            ultima=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/datos.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].run_started_at // empty' || true)
+            if [ -n "$ultima" ] && [ $(( $(date +%s) - $(date -d "$ultima" +%s) )) -lt 18000 ]; then seguir=0; echo "Descarga buena hace menos de 5 h ($ultima): no se repite"; fi
+          fi
+          echo "seguir=$seguir" >> "$GITHUB_OUTPUT"
+        env: {GH_TOKEN: '${{ github.token }}', EVENTO: '${{ github.event_name }}'}
   datos:
+    needs: puerta
+    if: ${{ needs.puerta.outputs.seguir == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency: {group: datos}
@@ -56,4 +72,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: gh workflow run indexnow.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
+        env: {GH_TOKEN: '${{ github.token }}'}
+  # Pausa de 6 h: el entorno "pausa-6h" tiene un temporizador de espera de 360 min (se pone en los ajustes del repositorio).
+  # Tras una descarga correcta espera y lanza la siguiente. Una sola espera viva, y si el temporizador falta (no pasaron ~6 h desde el inicio) NO relanza: sin bucles.
+  siguiente:
+    needs: datos
+    if: ${{ needs.datos.result == 'success' && github.event_name != 'push' }}
+    runs-on: ubuntu-latest
+    environment: pausa-6h
+    concurrency: {group: siguiente, cancel-in-progress: false}
+    steps:
+      - run: |
+          inicio=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
+          paso=$(( $(date +%s) - $(date -d "$inicio" +%s) ))
+          if [ "$paso" -lt 20000 ]; then echo "Solo han pasado $paso s desde el inicio: falta el temporizador de pausa-6h; no se relanza (sin bucles)"; exit 0; fi
+          gh workflow run datos.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
         env: {GH_TOKEN: '${{ github.token }}'}
