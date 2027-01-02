@@ -5,6 +5,9 @@ const REPO = process.env.GITHUB_REPOSITORY || 'ismaelcadiz100-pixel/corredera-co
 const MUESTRA = 40;
 const fallos = [], avisos = [];
 const mal = (m) => fallos.push(m);
+const reparado = [];
+const TOKEN = process.env.GITHUB_TOKEN;
+const lanza = async (fichero) => { if (!TOKEN) return false; const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${fichero}/dispatches`, { method: 'POST', headers: { authorization: `Bearer ${TOKEN}`, accept: 'application/vnd.github+json', 'user-agent': 'vigilancia-convocatorias/1.0' }, body: JSON.stringify({ ref: process.env.GITHUB_REF_NAME || 'claude/project-thread-05kwa8' }) }); return r.status === 204; };
 const get = async (u, o = {}) => { try { return await fetch(u, { redirect: 'follow', signal: AbortSignal.timeout(20000), ...o, headers: { 'user-agent': 'vigilancia-convocatorias/1.0', ...(o.headers || {}) } }); } catch (e) { return { ok: false, status: 0, text: async () => '' }; } };
 const sinEtiquetas = (s) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
 
@@ -51,16 +54,38 @@ if (n404.status !== 404) mal(`una URL inexistente devuelve ${n404.status} en vez
 
 // 5. cadena de GitHub Actions
 const gh = async (ruta) => { const r = await get(`https://api.github.com/repos/${REPO}/${ruta}`, { headers: { accept: 'application/vnd.github+json', ...(process.env.GITHUB_TOKEN ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}) } }); return r.ok ? r.json() : null; };
-const corridas = async (fichero) => (await gh(`actions/workflows/${fichero}/runs?per_page=30`))?.workflow_runs || [];
+const corridas = async (fichero) => (await gh(`actions/workflows/${fichero}/runs?per_page=30`))?.workflow_runs || null;
 const reciente = async (fichero, nombre, horas) => {
-  const ok = (await corridas(fichero)).find((x) => x.conclusion === 'success' && Date.now() - Date.parse(x.updated_at) < horas * 3600e3);
-  if (!ok) mal(`«${nombre}»: sin ejecución correcta en las últimas ${horas} h`);
+  const l = await corridas(fichero);
+  if (!l) { avisos.push(`no se pudo consultar la API de GitHub para «${nombre}»`); return; }
+  if (l.find((x) => x.conclusion === 'success' && Date.now() - Date.parse(x.updated_at) < horas * 3600e3)) return;
+  if (l.some((x) => x.status !== 'completed')) return; // ya hay una en marcha
+  if (await lanza(fichero)) reparado.push(`«${nombre}» llevaba más de ${horas} h sin terminar bien: relanzada automáticamente`);
+  else mal(`«${nombre}»: sin ejecución correcta en las últimas ${horas} h y no se pudo relanzar`);
 };
 await reciente('datos.yml', 'Datos (fuentes RSS)', 3);
 await reciente('indexnow.yml', 'Avisar a buscadores (IndexNow)', 12);
-const desp = (await corridas('desplegar.yml')).filter((x) => x.status === 'completed');
-if (desp[0]?.conclusion === 'failure') mal('el último despliegue en Cloudflare Pages ha fallado');
+const desp = ((await corridas('desplegar.yml')) || []).filter((x) => x.status === 'completed');
+if (desp[0]?.conclusion === 'failure') { if (await lanza('desplegar.yml')) reparado.push('el último despliegue en Cloudflare Pages falló: relanzado automáticamente'); else mal('el último despliegue en Cloudflare Pages ha fallado'); }
 
+// 6. Marcha atrás: si la web no responde (dos comprobaciones seguidas) y el último despliegue es de hace menos de 3 h,
+// Cloudflare vuelve al despliegue anterior que terminó bien.
+if (!pr.ok || !sm.ok) {
+  await new Promise((r) => setTimeout(r, 60000));
+  const otra = await get(WEB + '/');
+  if (!otra.ok && process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID) {
+    const cf = async (m, ruta) => { const r = await get(`https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/pages/projects/${process.env.CF_PAGES_PROJECT || 'corredera-convocatorias'}/${ruta}`, { method: m, headers: { authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` } }); return r.ok ? r.json() : null; };
+    const lista = (await cf('GET', 'deployments?env=production'))?.result || [];
+    const [actual, ...antes] = lista;
+    const buena = antes.find((d) => d.latest_stage?.name === 'deploy' && d.latest_stage?.status === 'success');
+    if (actual && buena && Date.now() - Date.parse(actual.created_on) < 3 * 3600e3) {
+      const r = await cf('POST', `deployments/${buena.id}/rollback`);
+      mal(r?.success ? `la web no respondía: Cloudflare ha vuelto al despliegue anterior (${buena.id.slice(0, 8)}, ${buena.created_on})` : 'la web no responde y la marcha atrás automática falló');
+    } else mal('la web no responde y no hay un despliegue reciente al que volver');
+  } else if (!otra.ok) mal('la web no responde (sin credenciales de Cloudflare para volver atrás)');
+}
+
+reparado.forEach((a) => console.log('REPARADO', a));
 avisos.forEach((a) => console.log('AVISO', a));
 fallos.forEach((f) => console.log('FALLO', f));
 console.log(fallos.length ? `${fallos.length} fallos` : 'Todo correcto');

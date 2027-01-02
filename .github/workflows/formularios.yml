@@ -1,0 +1,35 @@
+name: Formularios de la web (anuncio de Amazon y fuentes nuevas)
+# Se abre una incidencia desde el móvil (Issues > New issue) y este robot la valida, publica y cierra.
+# Solo funciona si la abre el propietario; lo escrito se trata siempre como texto (scripts/formulario.mjs).
+on:
+  issues: {types: [opened]}
+permissions: {contents: write, issues: write, actions: write}
+concurrency: {group: formularios}
+jobs:
+  procesar:
+    if: github.event.issue.user.login == 'ismaelcadiz100-pixel' && github.actor == 'ismaelcadiz100-pixel'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: '${{ github.event.repository.default_branch }}' }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 20 }
+      - id: f
+        run: node scripts/formulario.mjs
+      - name: Publicar el cambio
+        if: steps.f.outputs.hecho == 'true'
+        env: { RAMA: '${{ github.event.repository.default_branch }}', GH_TOKEN: '${{ github.token }}' }
+        run: |
+          git config user.name "convocatorias-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -qm "Formulario #${{ github.event.issue.number }}: cambio publicado desde el móvil"
+          for i in 1 2 3; do git pull -q --rebase origin "$RAMA" && git push -q origin "HEAD:$RAMA" && break; sleep 5; done
+          if git diff --name-only HEAD~1 | grep -q '^public/'; then gh workflow run desplegar.yml --repo "$GITHUB_REPOSITORY" --ref "$RAMA"; fi
+      - name: Responder y cerrar la incidencia
+        if: always() && steps.f.outcome != 'skipped'
+        env: { GH_TOKEN: '${{ github.token }}', MENSAJE: '${{ steps.f.outputs.mensaje }}', N: '${{ github.event.issue.number }}' }
+        run: |
+          [ -n "$MENSAJE" ] || MENSAJE="Algo ha fallado al procesar esta incidencia; mira la ejecución del robot en la pestaña Actions."
+          gh api "repos/$GITHUB_REPOSITORY/issues/$N/comments" -f body="$MENSAJE"
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$N" -f state=closed
