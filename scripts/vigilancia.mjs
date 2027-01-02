@@ -85,6 +85,34 @@ if (!pr.ok || !sm.ok) {
   } else if (!otra.ok) mal('la web no responde (sin credenciales de Cloudflare para volver atrás)');
 }
 
+// 7. Que nada se pare con el tiempo.
+// a) GitHub desactiva los workflows programados de un repo público tras 60 días sin actividad. Volver a «activar» cada workflow programado
+//    (es la llamada que usan los mantenedores para reiniciar ese plazo) no cuesta nada y no cambia nada si ya está activo.
+if (TOKEN) {
+  const ws = (await gh('actions/workflows?per_page=100'))?.workflows || [];
+  let n = 0;
+  for (const w of ws) {
+    if (w.state === 'disabled_inactivity' && !/vigilancia/.test(w.path)) avisos.push(`«${w.name}» estaba desactivado por inactividad`);
+    if (!['active', 'disabled_inactivity'].includes(w.state) || w.path.startsWith('dynamic/')) continue;
+    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${w.id}/enable`, { method: 'PUT', headers: { authorization: `Bearer ${TOKEN}`, accept: 'application/vnd.github+json', 'user-agent': 'vigilancia-convocatorias/1.0' } });
+    if (r.status === 204) n++; else avisos.push(`no se pudo reactivar «${w.name}» (HTTP ${r.status})`);
+    if (w.state === 'disabled_inactivity' && r.status === 204) reparado.push(`«${w.name}» estaba desactivado por inactividad: reactivado`);
+  }
+  console.log(`workflows reactivados/comprobados: ${n}`);
+}
+// b) Caducidad del token de Cloudflare: si tiene fecha de caducidad y quedan menos de 30 días, falla para que GitHub avise por correo.
+if (process.env.CLOUDFLARE_API_TOKEN) {
+  const v = await get('https://api.cloudflare.com/client/v4/user/tokens/verify', { headers: { authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` } });
+  const j = v.ok ? await v.json().catch(() => null) : null;
+  const vale = j?.result;
+  if (vale?.status && vale.status !== 'active') mal(`el token de Cloudflare está «${vale.status}»: hay que crear otro y guardarlo en los secretos de GitHub (CLOUDFLARE_API_TOKEN)`);
+  else if (vale?.expires_on) {
+    const dias = Math.floor((Date.parse(vale.expires_on) - Date.now()) / 864e5);
+    console.log(`token de Cloudflare: caduca en ${dias} días`);
+    if (dias < 30) mal(`el token de Cloudflare caduca en ${dias} días (${vale.expires_on}): hay que crear otro y guardarlo en los secretos de GitHub (CLOUDFLARE_API_TOKEN)`);
+  } else console.log('token de Cloudflare: sin fecha de caducidad (o no consultable)');
+}
+
 reparado.forEach((a) => console.log('REPARADO', a));
 avisos.forEach((a) => console.log('AVISO', a));
 fallos.forEach((f) => console.log('FALLO', f));
