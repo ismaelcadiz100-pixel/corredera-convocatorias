@@ -1,5 +1,5 @@
 # Una descarga cada 6 horas (a las 00:17, 06:17, 12:17 y 18:17 UTC; dura unos 35 min). GitHub recomienda no programar a la hora en punto
-# y admite retrasos: si un horario se pierde, la vigilancia (vigilancia.yml, 4 veces al día) la relanza. Refuerzo opcional: la pausa de 6 h (job siguiente, necesita el entorno pausa-6h con temporizador de 360 min).
+# y admite retrasos: si un horario se pierde, la vigilancia (vigilancia.yml, 4 veces al día) la relanza. Refuerzo opcional: la pausa de 6 h (job siguiente, necesita el entorno pausa con temporizador de 360 min).
 # Corredera de Noticias descarga en el :48 de las horas pares: aquí no coinciden.
 name: Datos (fuentes RSS)
 on:
@@ -79,18 +79,18 @@ jobs:
     steps:
       - run: gh workflow run indexnow.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
         env: {GH_TOKEN: '${{ github.token }}'}
-  # Pausa de 6 h: el entorno "pausa-6h" tiene un temporizador de espera de 360 min (se pone en los ajustes del repositorio).
+  # Pausa de 6 h: el entorno "pausa" tiene un temporizador de espera de 360 min (se pone en los ajustes del repositorio).
   # Tras una descarga correcta espera y lanza la siguiente. Una sola espera viva, y si el temporizador falta (no pasaron ~6 h desde el inicio) NO relanza: sin bucles.
   siguiente:
     needs: datos
     if: ${{ needs.datos.result == 'success' && github.event_name != 'push' }}
     runs-on: ubuntu-latest
-    environment: pausa-6h
+    environment: pausa
     concurrency: {group: siguiente, cancel-in-progress: true}  # una sola espera viva: la más reciente
     steps:
       - run: |
           inicio=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
           paso=$(( $(date +%s) - $(date -d "$inicio" +%s) ))
-          if [ "$paso" -lt 20000 ]; then echo "Solo han pasado $paso s desde el inicio: falta el temporizador de pausa-6h; no se relanza (sin bucles)"; exit 0; fi
+          if [ "$paso" -lt 20000 ]; then echo "Solo han pasado $paso s desde el inicio: falta el temporizador de pausa; no se relanza (sin bucles)"; exit 0; fi
           gh workflow run datos.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f origen=pausa
         env: {GH_TOKEN: '${{ github.token }}'}
