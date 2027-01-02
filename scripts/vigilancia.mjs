@@ -63,8 +63,8 @@ const reciente = async (fichero, nombre, horas) => {
   if (await lanza(fichero)) reparado.push(`«${nombre}» llevaba más de ${horas} h sin terminar bien: relanzada automáticamente`);
   else mal(`«${nombre}»: sin ejecución correcta en las últimas ${horas} h y no se pudo relanzar`);
 };
-await reciente('datos.yml', 'Datos (fuentes RSS)', 3);
-await reciente('indexnow.yml', 'Avisar a buscadores (IndexNow)', 12);
+await reciente('datos.yml', 'Datos (fuentes RSS)', 8);
+await reciente('indexnow.yml', 'Avisar a buscadores (IndexNow)', 14);
 const desp = ((await corridas('desplegar.yml')) || []).filter((x) => x.status === 'completed');
 if (desp[0]?.conclusion === 'failure') { if (await lanza('desplegar.yml')) reparado.push('el último despliegue en Cloudflare Pages falló: relanzado automáticamente'); else mal('el último despliegue en Cloudflare Pages ha fallado'); }
 
