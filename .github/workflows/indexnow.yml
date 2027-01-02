@@ -1,6 +1,5 @@
 name: Avisar a buscadores (IndexNow)
 on:
-  schedule: [{cron: '23 */6 * * *'}]
   workflow_dispatch:
   push:
     branches: [claude/project-thread-05kwa8]
