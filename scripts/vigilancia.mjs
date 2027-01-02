@@ -58,8 +58,13 @@ const corridas = async (fichero) => (await gh(`actions/workflows/${fichero}/runs
 const reciente = async (fichero, nombre, horas) => {
   const l = await corridas(fichero);
   if (!l) { avisos.push(`no se pudo consultar la API de GitHub para «${nombre}»`); return; }
-  if (l.find((x) => x.conclusion === 'success' && Date.now() - Date.parse(x.updated_at) < horas * 3600e3)) return;
-  if (l.some((x) => x.status !== 'completed')) return; // ya hay una en marcha
+  // La referencia real de "datos buenos" es la fecha de lo publicado en la rama datos (una ejecución saltada o en espera de la pausa no cuenta).
+  if (fichero === 'datos.yml') {
+    const b = await gh('branches/datos');
+    const f = b?.commit?.commit?.committer?.date;
+    if (f && Date.now() - Date.parse(f) < horas * 3600e3) return;
+  } else if (l.find((x) => x.conclusion === 'success' && Date.now() - Date.parse(x.updated_at) < horas * 3600e3)) return;
+  if (l.some((x) => x.status === 'in_progress' || x.status === 'queued' || x.status === 'pending')) return; // ya hay una en marcha (una esperando la pausa no cuenta)
   if (await lanza(fichero)) reparado.push(`«${nombre}» llevaba más de ${horas} h sin terminar bien: relanzada automáticamente`);
   else mal(`«${nombre}»: sin ejecución correcta en las últimas ${horas} h y no se pudo relanzar`);
 };
