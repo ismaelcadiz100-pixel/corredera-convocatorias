@@ -1,0 +1,6 @@
+# Los cambios en los workflows, en los scripts que se ejecutan con secretos y en la configuración de la web necesitan al propietario.
+/.github/ @ismaelcadiz100-pixel
+/scripts/ @ismaelcadiz100-pixel
+/worker/ @ismaelcadiz100-pixel
+/functions/ @ismaelcadiz100-pixel
+/public/_headers @ismaelcadiz100-pixel
