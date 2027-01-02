@@ -5,6 +5,8 @@ name: Datos (fuentes RSS)
 on:
   schedule: [{cron: '17 */6 * * *'}]
   workflow_dispatch:
+    inputs:
+      forzar: {description: 'Publicar aunque haya una caída brusca de convocatorias (solo si la caída es real)', type: boolean, default: false}
   push:
     branches: [claude/project-thread-05kwa8]
     paths: ['scripts/**', '.github/workflows/datos.yml']
@@ -24,11 +26,22 @@ jobs:
         run: |
           mkdir -p public/data
           git fetch --depth=1 origin datos
+          git rev-parse FETCH_HEAD > /tmp/datos-anterior.sha
+          git show FETCH_HEAD:public/data/convocatorias.json > /tmp/anterior.json 2>/dev/null || true
           for f in estado almacen historial directas; do git show FETCH_HEAD:public/data/$f.json > /tmp/$f.json 2>/dev/null && mv /tmp/$f.json public/data/$f.json || true; done
-      - run: node scripts/actualizar.mjs
-        env: {MINUTOS: 35}
+      # Si la descarga falla (red, una web caída...) se reintenta UNA vez con menos tiempo; nunca más, para no crear bucles.
+      - name: Descargar y preparar los datos
+        run: node scripts/actualizar.mjs || { echo "Primer intento fallido; se reintenta una vez"; sleep 120; MINUTOS=10 node scripts/actualizar.mjs; }
+        env: {MINUTOS: 30}
+      # Nada se publica si los datos están vacíos, dañados o caen de golpe: se quedan los últimos buenos.
+      - name: Validar antes de publicar
+        run: node scripts/validar.mjs
+        env:
+          FORZAR: ${{ github.event.inputs.forzar == 'true' && '1' || '' }}
       - name: Publicar en la rama "datos"
         run: |
+          # Copia de seguridad de la publicación anterior (la última buena) por si hiciera falta volver atrás.
+          git fetch -q --depth=1 origin datos && git push -q -f origin FETCH_HEAD:refs/heads/datos-anterior || true
           git config user.name "convocatorias-bot"
           git config user.email "bot@users.noreply.github.com"
           git checkout --orphan datos
